@@ -3,7 +3,7 @@
 TheWishin's Tekken 5 Rollback and Tekken Tag Rollback projects modified material from
 Tekken5NativeRecomp v0.2.0, including earlier Tekken 4 Native Recomp work and Apache-2.0
 patches to ps2-web-recomp. The upstream releases are separate projects. The following
-changes describe this port through 0.1.0-beta.1.
+changes describe this port through 0.1.0-beta.2.
 
 - Adapted disc validation, extraction and translation metadata for the supported USA releases.
   Added game-specific profiles, recipes and entry points.

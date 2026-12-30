@@ -1,12 +1,12 @@
 # Tekken 5 Rollback
 
-**0.1.0-beta.1 · Windows x64** · Projet open source de TheWishin.
+**0.1.0-beta.2 · Windows x64** · Projet open source de TheWishin.
 
 Joue à la version PlayStation 2 de Tekken 5 sur PC à partir d’une image ISO
 de ton propre disque original **Tekken 5 USA (SLUS-21059 v1.00)**.
 L’archive ne contient ni le jeu, ni l’image du disque, ni le BIOS.
 
-1. Extrais tout le contenu de `Tekken5-Rollback-v0.1.0-beta.1-Windows-x64.zip`
+1. Extrais tout le contenu de `Tekken5-Rollback-v0.1.0-beta.2-Windows-x64.zip`
    dans un nouveau dossier où tu peux écrire.
    Aucun autre lanceur ni outil n’est nécessaire : Python et le compilateur sont inclus.
 2. Ouvre **Tekken 5 Rollback.exe**. Dans **Compiler → Parcourir…**, choisis ton ISO,

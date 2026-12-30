@@ -1,6 +1,10 @@
-# Tekken Tag Rollback 0.1.0-beta.1
+# Tekken Tag Rollback 0.1.0-beta.2
 
-This first public beta is an open-source Windows x64 project by TheWishin. The launcher builds the PS2 game on your PC from your own disc. We'd like two players on separate PCs to try a casual online match and compare what they see.
+**New in this version:** the package no longer contains its own start program. You start the launcher with **Start Tekken Tag Rollback.cmd**, a short text file that anybody can read. Microsoft's virus scanner wrongly reported `Tekken Tag Rollback.exe` as a threat and could block it. On AMD graphics cards the game could close in the first fight because of a fault in AMD's driver for Windows; the launcher now avoids it. The game itself has not changed: players with 0.1.0-beta.1 and 0.1.0-beta.2 can still meet online.
+
+**If you have 0.1.0-beta.1:** its update button can't install this version. It says that the update is “damaged or not genuine”, only because the old launcher expects the removed start program. Your copy stays as it is. Download the ZIP once and extract it to a new folder. To keep your saves and settings, copy the folder `save` and the file `launcher\settings.json` from the old folder into it. Then build the game again. Updates in OpenRecomp-FGC and RecompLauncher work as usual.
+
+This public beta is an open-source Windows x64 project by TheWishin. The launcher builds the PS2 game on your PC from your own disc. We'd like two players on separate PCs to try a casual online match and compare what they see.
 
 **Each player needs an ISO of their own original Tekken Tag Tournament disc (USA, SLUS-20001 v2.00).** Use the ISO with 2,048 bytes per sector (634,030,080 bytes in all). Renaming a raw CD image does not convert it. The ZIP contains no game data or translated game code. Keep the ISO in place after building.
 
@@ -18,7 +22,7 @@ This first public beta is an open-source Windows x64 project by TheWishin. The l
 You need a graphics card with Vulkan or Direct3D 12. A card that offers only Direct3D 11 is too slow for Tekken Tag.
 
 1. Use the Windows player ZIP for this release on both PCs. Extract the whole ZIP into a new folder you can write to. No other launcher or tools needed: Python and the compiler are included.
-2. Run `Tekken Tag Rollback.exe` from that folder. On **Build**, click **Browse…**, choose your ISO and press **BUILD GAME**. Wait for “Build finished. You can play now.”
+2. Double-click `Start Tekken Tag Rollback.cmd` in that folder. On **Build**, click **Browse…**, choose your ISO and press **BUILD GAME**. Wait for “Build finished. You can play now.”
 3. Open **Play offline** and click **PLAY OFFLINE**. Check movement, attacks and sound. Close the game window and leave the launcher open.
 
 ## Try one match together

@@ -219,14 +219,35 @@ def checked_stub(game):
     return path, pin
 
 
+def start_program(game, dest):
+    """Put the file a player double-clicks into the package; returns what release.json says about it.
+
+    That is the checked program, or, when the profile names a .cmd, the readable script of launcher/stub/start_script.py
+    with the window's icon as a file beside the launcher.
+    """
+    sys.path.insert(0, str(ROOT / "launcher" / "stub"))
+    sys.path.insert(0, str(ROOT / "launcher"))
+    import build_launcher_stub
+    import start_script
+    profile = build_launcher_stub.load(game, ROOT)
+    if not start_script.wanted(profile):
+        stub, pin = checked_stub(game)
+        copy(stub, dest / stub.name)
+        return {"stub_sha256": pin["sha256"], "stub_built": pin["built"]}
+    script = dest / profile.launcher_exe
+    script.write_bytes(start_script.text(profile))
+    (dest / "launcher").mkdir(exist_ok=True)
+    (dest / "launcher/launcher.ico").write_bytes(build_launcher_stub.icon(profile))
+    return {"start_sha256": sha256(script)}
+
+
 # Used by the lobby server and its relay nodes only, although it lies beside the client's modules: never in a package.
 SERVER_ONLY = {"lobby/ps2lobby/relayctl.py"}
 
 
 def stage_front_end(args, dest):
     profile = json.loads((dest / f"games/{args.game}/profile.json").read_text(encoding="utf-8"))
-    stub, pin = checked_stub(args.game)
-    copy(stub, dest / stub.name)
+    start = start_program(args.game, dest)
     # Only launcher and lobby client code and data. No other lobby subtree, never the server.
     for directory in ("launcher", "lobby/ps2lobby"):
         for src in (ROOT / directory).rglob("*"):
@@ -269,8 +290,7 @@ def stage_front_end(args, dest):
                                                       source=asset.replace("-Windows-x64.zip", "-source.zip")),
                                     encoding="utf-8", newline="\n")
     runtime = dest / "bin/runtime"
-    release.update(stub_sha256=pin["sha256"], stub_built=pin["built"],
-                   runtime_sha256=sha256(runtime / "ps2play.exe"),
+    release.update(start, runtime_sha256=sha256(runtime / "ps2play.exe"),
                    tools_sha256={exe: sha256(dest / "bin/tools" / exe)
                                  for exe in ("eerecomp.exe", "vurecomp.exe", "t5disc.exe")},
                    source_commit=args.commit)
@@ -319,7 +339,10 @@ def check_release(args, dest, profile):
     if not any(arg.startswith("--iso={input:game}") for arg in manifest["prepare"]["args"]):
         raise ValueError("The setup step must take the disc as one argument")
     # Every program finds its DLLs in Windows or beside itself: no Visual Studio, no redistributable to install.
-    for exe in sorted(dest.glob("bin/*/*.exe")) + [dest / profile["exe"]["launcher"]]:
+    start = dest / profile["exe"]["launcher"]
+    if start.suffix != ".exe" and sorted(dest.glob("*.exe")):
+        raise ValueError("A package that starts with a script must not hold a start program as well")
+    for exe in sorted(dest.glob("bin/*/*.exe")) + [start] * (start.suffix == ".exe"):
         for dll in imports(exe):
             base = dll.lower().removesuffix(".dll")
             if base in WINDOWS_DLLS or base.startswith(("api-ms-win-", "ext-ms-")):
@@ -350,7 +373,8 @@ THIRD_PARTY_SKIP = {"glslang/Test", "glslang/gtests", "SPIRV-Cross/reference", "
                     "SPIRV-Cross/shaders-ue4", "SPIRV-Cross/shaders-other", "SPIRV-Cross/shaders-no-opt",
                     "SPIRV-Cross/shaders-hlsl-no-opt", "SPIRV-Cross/shaders-msl-no-opt",
                     "SPIRV-Cross/shaders-ue4-no-opt", "SPIRV-Cross/tests-other", "SDL3/test", "SDL3/examples",
-                    "SDL3/Xcode", "SDL3/android-project", "SDL3/docs", "Vulkan-Headers/registry",
+                    "SDL3/Xcode", "SDL3/android-project", "SDL3/docs", "SDL3/AGENTS.md",
+                    "SDL3/CLAUDE.md", "Vulkan-Headers/registry",
                     "Vulkan-Headers/tests"}
 SOURCE_README = """# Corresponding source of Tekken 5 Rollback and Tekken Tag Rollback {version}
 
@@ -445,7 +469,7 @@ def third_party_files(references):
         def wanted(rel):
             parts = rel.split("/")
             return (not {part.lower() for part in parts[:-1]} & {".git", "build", "__pycache__", ".github"}
-                    and not any(name + "/" + "/".join(parts[:k]) in THIRD_PARTY_SKIP for k in range(1, len(parts)))
+                    and not any(name + "/" + "/".join(parts[:k]) in THIRD_PARTY_SKIP for k in range(1, len(parts) + 1))
                     and Path(rel).suffix.lower() not in SOURCE_SUFFIXES | {".exe"})
         if (folder / ".git").exists():
             for rel, data in committed(folder):

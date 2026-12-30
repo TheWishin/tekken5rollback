@@ -1,4 +1,4 @@
-# Corresponding source and licence review · 0.1.0-beta.1
+# Corresponding source and licence review · 0.1.0 betas
 
 Applies separately to Tekken 5 Rollback and Tekken Tag Rollback for Windows x64.
 This is an engineering review of the available sources and planned package. It is a

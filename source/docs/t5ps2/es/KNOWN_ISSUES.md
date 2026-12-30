@@ -1,4 +1,4 @@
-# Tekken 5 Rollback · Problemas conocidos de 0.1.0-beta.1
+# Tekken 5 Rollback · Problemas conocidos de 0.1.0-beta.2
 
 Prueba un combate corto sin conexión antes de [jugar en línea](ONLINE.md). Conserva tu ISO. Cierra el juego y haz una copia de `save/` antes de cambiar de versión.
 

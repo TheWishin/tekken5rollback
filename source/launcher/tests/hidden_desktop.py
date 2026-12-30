@@ -36,7 +36,7 @@ WAIT_TIMEOUT = 0x102
 
 
 def run(cmd, log=None, env=None, cwd=None, timeout=300, name=None):
-    """Exit code of `cmd` (a list) run on a new desktop; output goes to the file `log`. 124 after `timeout` s
+    """Exit code of `cmd` (a list, or a command line as it is) run on a new desktop; output goes to the file `log`. 124 after `timeout` s
     (the process tree is then ended)."""
     user32 = ctypes.WinDLL("user32", use_last_error=True)
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -73,7 +73,7 @@ def run(cmd, log=None, env=None, cwd=None, timeout=300, name=None):
         if env is not None:
             block = ctypes.create_unicode_buffer("".join("%s=%s\0" % kv for kv in sorted(env.items())) + "\0")
         pi = PROCESS_INFORMATION()
-        line = ctypes.create_unicode_buffer(subprocess.list2cmdline([str(c) for c in cmd]))
+        line = ctypes.create_unicode_buffer((cmd if isinstance(cmd, str) else subprocess.list2cmdline([str(c) for c in cmd])))
         if not kernel32.CreateProcessW(None, line, None, None, inherit,
                                        CREATE_UNICODE_ENVIRONMENT | BELOW_NORMAL | CREATE_NO_WINDOW,
                                        block, cwd, ctypes.byref(si), ctypes.byref(pi)):

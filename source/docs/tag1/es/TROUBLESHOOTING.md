@@ -5,7 +5,7 @@
 ## El lanzador no se abre o falta un archivo
 
 Cierra las demás copias. Extrae todo el ZIP de Windows x64 en otra carpeta vacía donde puedas guardar archivos.
-Ejecuta **Tekken Tag Rollback.exe** desde esa carpeta. Si desapareció un archivo, revisa el historial de protección
+Ejecuta **Start Tekken Tag Rollback.cmd** desde esa carpeta. Si desapareció un archivo, revisa el historial de protección
 de Seguridad de Windows. Mantén la protección activa y verifica el paquete antes de confiar en un archivo bloqueado.
 
 ## El juego rechaza la ISO o ya no la encuentra

@@ -140,13 +140,37 @@ class CoreTests(unittest.TestCase):
         opts = dict(fullscreen=True, resolution="4k", filter="smooth", renderer="vulkan",
                     show_fps=True, aspect="16:9", vsync=False, volume=19, sound=False, aa=False, unlock_all=False)
         base = {"OTHER": "keep", "PS2G_NET": "unused", "PS2G_CTL_DIR": "unused", "PS2G_ISO": "stale"}
-        with patch.dict(os.environ, PS2G_WINDOW_BACKGROUND="1"):
+        with patch.dict(os.environ, PS2G_WINDOW_BACKGROUND="1"), patch.object(core, "present_cards", return_value=[]):
             env = core.game_env(opts, base=base)
         expected = dict(INTERNAL_RES="4k", FULLSCREEN="1", FILTER="smooth", RENDERER="vulkan", FPS="1",
                         ASPECT="16:9", VSYNC="0", VOLUME="19", AUDIO_MUTE="1", WINDOW_BACKGROUND="1", AA="off", UNLOCK_ALL="0",
                         CONTROLS=core.CONTROLS_FILE)
         self.assertEqual(env, {"OTHER": "keep", **{"PS2G_" + k: v for k, v in expected.items()}})
         self.assertEqual(core.game_env({"language": "de"}, base={})["PS2G_LANG"], "de")
+
+    def test_general_shaders_on_amd_cards(self):
+        amd, intel, nvidia = ("1002", "744C"), ("8086", "4680"), ("10DE", "2204")
+        log = self.settings.with_name("last_run.log")
+        for cards, line, draws in (([], "", False), ([nvidia], "", False), ([intel], "", False), ([amd], "", True),
+                                   ([amd, amd], "", True), ([intel, amd], "", True), ([amd, nvidia], "", False),
+                                   ([amd, nvidia], "vendor NVIDIA (0x10DE)", False), ([amd, nvidia], "vendor AMD (0x1002)", True),
+                                   ([nvidia], "vendor AMD (0x1002)", False)):
+            log.write_text("[hw] device profile: a card, %s device 0x1234" % line, encoding="ascii")
+            with self.subTest(cards=cards, line=line), patch.object(core, "present_cards", return_value=cards), \
+                    patch.object(core, "LAST_RUN_LOG", str(log)):
+                self.assertIs(core.amd_draws(), draws)
+                for renderer in ("auto", "vulkan", "d3d12", "d3d11", "software"):
+                    env = core.game_env({"renderer": renderer}, base={})
+                    self.assertEqual(env.get("COREGS_CORE2_SPECIALIZE"),
+                                     "0" if draws and renderer in ("auto", "vulkan") else None, renderer)
+                self.assertEqual(core.game_env({}, base={"COREGS_CORE2_SPECIALIZE": "1"})["COREGS_CORE2_SPECIALIZE"], "1")
+        log.unlink()
+        with patch.object(core, "present_cards", return_value=[amd, nvidia]), patch.object(core, "LAST_RUN_LOG", str(log)):
+            self.assertIs(core.amd_draws(), False)
+
+    def test_windows_names_the_cards(self):
+        for vendor, device in core.present_cards():
+            self.assertRegex(vendor + device, "^[0-9A-F]{8}$")
 
     def test_loading_text_in_the_players_language(self):
         self.assertEqual(set(core.LOADING), {"en", "de", "es", "fr", "pt-BR", "ja", "ko"})

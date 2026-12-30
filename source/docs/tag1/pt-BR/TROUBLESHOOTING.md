@@ -10,7 +10,7 @@ Os nomes de arquivos e os números podem variar.
 ## Nada abre ou falta um arquivo
 
 Feche as outras cópias do programa. Extraia todo o ZIP para Windows x64 em uma nova pasta onde você possa gravar arquivos.
-Abra **Tekken Tag Rollback.exe** nessa pasta. Se um arquivo sumiu, confira o histórico de proteção no aplicativo Segurança do Windows.
+Abra **Start Tekken Tag Rollback.cmd** nessa pasta. Se um arquivo sumiu, confira o histórico de proteção no aplicativo Segurança do Windows.
 Mantenha a proteção ativada e confira a procedência do pacote antes de confiar em um arquivo bloqueado.
 
 ## O programa recusou o disco ou não encontra a ISO

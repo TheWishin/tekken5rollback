@@ -1,6 +1,8 @@
-# Tekken 5 Rollback 0.1.0-beta.1
+# Tekken 5 Rollback 0.1.0-beta.2
 
-This first public beta is an open-source Windows x64 project by TheWishin. The launcher builds the PS2 game on your PC from your own disc. We'd like two players on separate PCs to try a casual online match and compare what they see.
+**New in this version:** on AMD graphics cards the game could close in the first fight because of a fault in AMD's driver for Windows. The launcher now avoids it. The game itself has not changed: players with 0.1.0-beta.1 and 0.1.0-beta.2 can still meet online.
+
+This public beta is an open-source Windows x64 project by TheWishin. The launcher builds the PS2 game on your PC from your own disc. We'd like two players on separate PCs to try a casual online match and compare what they see.
 
 **Each player needs an ISO of their own original Tekken 5 disc (USA, SLUS-21059 v1.00).** This beta is for the original PS2 game. Dark Resurrection is a separate title. The ZIP contains no game data or translated game code. Keep the ISO in place after building.
 

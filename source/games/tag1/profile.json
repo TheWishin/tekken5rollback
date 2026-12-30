@@ -25,8 +25,11 @@
   },
   "players_per_side": 2,
   "exe": {
-    "launcher": "Tekken Tag Rollback.exe",
-    "player": "ps2play.exe"
+    "launcher": "Start Tekken Tag Rollback.cmd",
+    "player": "ps2play.exe",
+    "removed": {
+      "Tekken Tag Rollback.exe": "877d211eb775499ccf1fd104c886a3de2b398e23c6d02a356ddabf188b5b56a3"
+    }
   },
   "window_title": "TEKKEN TAG TOURNAMENT",
   "colours": {

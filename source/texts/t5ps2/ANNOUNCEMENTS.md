@@ -1,4 +1,4 @@
-# Tekken 5 Rollback 0.1.0-beta.1
+# Tekken 5 Rollback 0.1.0-beta.2
 
 ## Discord
 
@@ -6,7 +6,7 @@
 
 Do both players see the same fighters, hits and round scores? We'd love to hear how a casual online match goes on two different PCs.
 
-Each player needs the same **0.1.0-beta.1** player ZIP and an ISO of their own original **Tekken 5 (USA, SLUS-21059 v1.00)** disc. The launcher builds the game on your PC. The ZIP includes no game data.
+Each player needs the same **0.1.0-beta.2** player ZIP and an ISO of their own original **Tekken 5 (USA, SLUS-21059 v1.00)** disc. The launcher builds the game on your PC. The ZIP includes no game data.
 
 Start with an offline round. Then open **Play online**, join the same lobby and use **Challenge** under **Players online**. The release notes walk both players through the test.
 
@@ -16,4 +16,4 @@ An unofficial open-source project by TheWishin.
 
 ## Tweet
 
-Tekken 5 Rollback 0.1.0-beta.1 by TheWishin is open for testing on Windows x64. Try a casual challenge with a friend. Do you both see the same hits and winner? Bring your own Tekken 5 USA disc ISO (SLUS-21059 v1.00). Online play is experimental.
+Tekken 5 Rollback 0.1.0-beta.2 by TheWishin is open for testing on Windows x64. Try a casual challenge with a friend. Do you both see the same hits and winner? Bring your own Tekken 5 USA disc ISO (SLUS-21059 v1.00). Online play is experimental.

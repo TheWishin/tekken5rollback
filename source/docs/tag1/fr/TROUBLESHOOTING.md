@@ -5,7 +5,7 @@
 ## Le lanceur ne s’ouvre pas ou un fichier manque
 
 Ferme les autres instances du lanceur. Extrais tout le ZIP Windows x64 dans un nouveau dossier
-où tu peux écrire, puis lance **Tekken Tag Rollback.exe** depuis ce dossier.
+où tu peux écrire, puis lance **Start Tekken Tag Rollback.cmd** depuis ce dossier.
 Si un fichier a disparu, consulte l’historique de protection de Sécurité Windows.
 Laisse la protection activée et vérifie l’origine de l’archive avant d’autoriser un fichier bloqué.
 

@@ -232,11 +232,14 @@ class App(tk.Tk):
         init(self.settings.get("language", "auto"))
         info = core.version_info(self.settings)
         self.title(window_title(info))
-        # Native releases use the same icon on the window and on the file.
-        exe = os.path.join(core.ROOT, P.launcher_exe)
+        # Native releases use the same icon on the window and on the start program. A package that starts with a
+        # .cmd has no program to take it from and brings the icon as a file.
+        icons = (P.launcher_exe, os.path.join("launcher", "launcher.ico"))
+        icon = next((f for f in (os.path.join(core.ROOT, name) for name in icons)
+                     if f.lower().endswith((".exe", ".ico")) and os.path.isfile(f)), None)
         try:
-            if os.path.isfile(exe):
-                self.iconbitmap(default=exe)
+            if icon:
+                self.iconbitmap(default=icon)
             else:
                 self._source_icon()
         except tk.TclError:

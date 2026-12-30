@@ -49,7 +49,8 @@ def key(settings):
     except (OSError, TypeError):
         return None
     s = core.clean_settings(dict(core.DEFAULTS, **{k: v for k, v in settings.items() if k in core.DEFAULTS}))
-    return [core.P.id, stat.st_size, stat.st_mtime_ns, s["renderer"], s["resolution"], bool(s["aa"]), s["filter"], cards()]
+    wanted = [core.P.id, stat.st_size, stat.st_mtime_ns, s["renderer"], s["resolution"], bool(s["aa"]), s["filter"], cards()]
+    return wanted + ["general"] if core.amd_draws() else wanted     # other shaders than an earlier version prepared
 
 
 def fits(settings):

@@ -1,14 +1,16 @@
 # SPDX-License-Identifier: MIT
-"""Check the icons and, on Windows, exercise built launchers with private Python.
+"""Check the icons and the start files and, on Windows, exercise them with private Python.
 
-Set PS2L_STUB_DIR to the build output folder and PS2L_PORTABLE_PYTHON to the
-portable python/ directory for integration tests. Set TEMP to the test workspace.
+A game starts with a built program (ps2_stub.c) or with a readable script (start.cmd), as its profile says.
+Set PS2L_PORTABLE_PYTHON to the portable python/ directory for integration tests, and PS2L_STUB_DIR to the
+build output folder for the built program. Set TEMP to the test workspace.
 """
 import json
 import os
 from pathlib import Path
 import shutil
 import struct
+import subprocess
 import sys
 import time
 import unittest
@@ -16,12 +18,17 @@ import unittest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "stub"))
 import build_launcher_stub as stub
+import start_script
+
+GAMES = ("t5ps2", "tag1")
+PROGRAMS = [game for game in GAMES if not start_script.wanted(stub.load(game))]
+SCRIPTS = [game for game in GAMES if start_script.wanted(stub.load(game))]
 
 
 class Icons(unittest.TestCase):
     @unittest.skipUnless(os.getenv("PS2L_STUB_DIR"), "requires built stubs")
     def test_embedded_icons(self):
-        for game in ("t5ps2", "tag1"):
+        for game in PROGRAMS:
             with self.subTest(game=game):
                 profile = stub.load(game)
                 exe = (Path(os.environ["PS2L_STUB_DIR"]) / profile.launcher_exe).read_bytes()
@@ -57,6 +64,26 @@ class Icons(unittest.TestCase):
         self.assertNotEqual(*images)
 
 
+class Script(unittest.TestCase):
+    def test_text(self):
+        for game in SCRIPTS:
+            with self.subTest(game=game):
+                profile = stub.load(game)
+                self.assertRegex(profile.launcher_exe, r"^Start [\w ]+\.cmd$")
+                data = start_script.text(profile)
+                text = data.decode("ascii")
+                self.assertNotIn("@GAME", text)
+                self.assertEqual(text.count("\n"), text.count("\r\n"))
+                self.assertTrue(text.startswith("@echo off\r\n") and text.endswith("\r\n"))
+                self.assertIn(f'set "PS2L_GAME={game}"\r\n', text)
+                self.assertNotRegex(text.lower(), "powershell|http|reg |del |copy ")      # it starts one program, nothing else
+
+    def test_only_plain_names(self):
+        for name, game in (("A & B", "tag1"), ("Caf\u00e9", "tag1"), ("Game", "a b"), ("100%", "tag1")):
+            with self.subTest(name=name, game=game), self.assertRaises(ValueError):
+                start_script.text(type("P", (), dict(name=name, id=game, path="profile.json")))
+
+
 PROBE = """
 import json, os, sys
 from pathlib import Path
@@ -67,8 +94,7 @@ Path("result.tmp").replace("result.json")
 """
 
 
-@unittest.skipUnless(sys.platform == "win32" and os.getenv("PS2L_STUB_DIR") and
-                     os.getenv("PS2L_PORTABLE_PYTHON"), "requires built stubs and portable Python")
+@unittest.skipUnless(sys.platform == "win32" and os.getenv("PS2L_PORTABLE_PYTHON"), "requires portable Python")
 class PortableLaunch(unittest.TestCase):
     @staticmethod
     def install_probe_runtime(source, dest):
@@ -98,11 +124,41 @@ class PortableLaunch(unittest.TestCase):
         finally:
             _winapi.CloseHandle(handle)
 
-    def test_start_and_recover(self):
+    @unittest.skipUnless(os.getenv("PS2L_STUB_DIR"), "requires built stubs")
+    def test_program_starts_and_recovers(self):
+        def put(root, game):
+            exe = root / stub.load(game).launcher_exe
+            shutil.copyfile(Path(os.environ["PS2L_STUB_DIR"]) / exe.name, exe)
+            return [exe]
+        self.start_and_recover(PROGRAMS, put, ["--screenshot", 'a \u00e9 "b" c.png', "--tab", "2"])
+
+    def test_script_starts_and_recovers(self):
+        """As the Explorer runs a double-clicked .cmd, in a folder whose name is hard for a batch file."""
+        def put(root, game):
+            script = root / stub.load(game).launcher_exe
+            script.write_bytes(start_script.text(stub.load(game)))
+            return f'"{os.environ["COMSPEC"]}" /d /c ""{script}" {{}}"'
+        self.start_and_recover(SCRIPTS, put, ["--screenshot", "a \u00e9 & b.png", "--tab", "2"])
+
+    def test_script_in_a_cut_off_folder(self):
+        """Started from inside the zip, or with a file missing: a message, no Python from somewhere else."""
+        sys.path.insert(0, str(HERE))
+        from scratch import TemporaryDirectory
+        for game in SCRIPTS:
+            with self.subTest(game=game), TemporaryDirectory(prefix="cut off ") as tmp:
+                script = Path(tmp) / stub.load(game).launcher_exe
+                script.write_bytes(start_script.text(stub.load(game)))
+                run = subprocess.run(f'"{os.environ["COMSPEC"]}" /d /c ""{script}""', stdin=subprocess.DEVNULL,
+                                     capture_output=True, encoding="cp437", timeout=30, creationflags=0x08000000)
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+                self.assertIn("Could not start " + stub.load(game).name, run.stdout)
+                self.assertIn("Extract the complete zip again", run.stdout)
+
+    def start_and_recover(self, games, put, args):
         sys.path.insert(0, str(HERE))
         import hidden_desktop
         from scratch import TemporaryDirectory
-        with TemporaryDirectory(prefix="portable \u00e9 ") as tmp:
+        with TemporaryDirectory(prefix="portable \u00e9 (1) & 100% ^ !PATH! ") as tmp:
             root = Path(tmp).resolve()
             recovery = root / ".ps2-update"
             recovery.mkdir()
@@ -119,15 +175,15 @@ class PortableLaunch(unittest.TestCase):
                     # During a swap the normal runtime may be missing altogether.
                     (root / "python").rename(recovery / "python")
                     (recovery / "plan.json").write_text("{}", encoding="ascii")
-                for game in ("t5ps2", "tag1"):
+                for game in games:
                     with self.subTest(game=game, recovering=recovering):
-                        exe = root / stub.load(game).launcher_exe
-                        shutil.copyfile(Path(os.environ["PS2L_STUB_DIR"]) / exe.name, exe)
-                        args = ["--screenshot", 'a \u00e9 "b" c.png', "--tab", "2"]
+                        command = put(root, game)
+                        command = command + args if isinstance(command, list) else command.format(
+                            subprocess.list2cmdline(args))
                         env = dict(os.environ, APPDATA=tmp, LOCALAPPDATA=tmp, TEMP=tmp, TMP=tmp,
                                    PS2L_GAME="tag1" if game == "t5ps2" else "t5ps2",
                                    PYTHONHOME="missing", PYTHONPATH="missing")
-                        self.assertEqual(hidden_desktop.run([exe, *args], env=env,
+                        self.assertEqual(hidden_desktop.run(command, env=env,
                                                             cwd=str(launcher), timeout=30), 0)
                         result = root / "result.json"
                         until = time.monotonic() + 30

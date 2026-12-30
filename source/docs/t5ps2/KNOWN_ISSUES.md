@@ -1,4 +1,4 @@
-# Tekken 5 Rollback · Known issues in 0.1.0-beta.1
+# Tekken 5 Rollback · Known issues in 0.1.0-beta.2
 
 Try a short offline fight before your first [online match](ONLINE.md). Keep the ISO in place after building. Close the game and back up the `save` folder before replacing the beta.
 

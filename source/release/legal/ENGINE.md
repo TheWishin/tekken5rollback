@@ -1,4 +1,4 @@
-# Engine and translation tools | 0.1.0-beta.1
+# Engine and translation tools | 0.1.0 betas
 
 This review covers both Windows releases. It describes what the build files select. Verify the final link maps, DLL imports and archive contents before signing off. The attribution files describe historical releases as well. Their statements about packaged game code, discs, private libraries and GPL coverage apply to those releases.
 

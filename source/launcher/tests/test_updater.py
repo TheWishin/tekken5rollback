@@ -29,8 +29,13 @@ DATA = ("game/image/test", "game/game.dll", "save/controls.ini", "launcher/setti
 KEY_ID = "6c690283a70408ad"
 
 
-def payload(version):
+START = u.start_file(ROOT)      # what a player double-clicks in this version
+
+
+def payload(version, start=START):
     return {**dict.fromkeys(u.REQUIRED, version.encode()),
+            start: version.encode(),
+            f"games/{u.GAME_ID}/profile.json": json.dumps({"exe": {"launcher": start}, "of": version}).encode(),
             "launcher/" + u.CATALOG: (ROOT / "launcher" / u.CATALOG).read_bytes(),
             "release.json": json.dumps({"package": "standalone", "version": version}).encode()}
 
@@ -223,7 +228,7 @@ class Tests(unittest.TestCase):
                 try:
                     u.swap(self.root, NEW)
                 except Killed:
-                    self.assertTrue((self.root / u.EXE).is_file())
+                    self.assertTrue((self.root / START).is_file())
             u.recover(self.root)
             u.recover(self.root)
             self.assert_player_data()
@@ -382,6 +387,29 @@ class Tests(unittest.TestCase):
             worker.kill()
             worker.communicate()
         self.assertFalse(u._worker_runs(self.root))
+
+    def test_the_start_program_of_an_older_version_goes(self):
+        # OpenRecomp-FGC and RecompLauncher add the new files and leave this one behind.
+        released, changed = b"the program we released", b"something of the player's"
+        write(self.root, {
+            f"games/{u.GAME_ID}/profile.json": json.dumps({"exe": {"launcher": "Start here.cmd", "removed": {
+                name: hashlib.sha256(released).hexdigest()
+                for name in ("Old.exe", "Mine.exe", "../Outside.exe", "sub/Deep.exe", "Start here.cmd", "Gone.exe")}}}).encode(),
+            "Old.exe": released, "Mine.exe": changed, "sub/Deep.exe": released, "Start here.cmd": released})
+        outside = self.root.parent / "Outside.exe"
+        outside.write_bytes(released)
+        self.addCleanup(outside.unlink, missing_ok=True)
+        with patch.object(Path, "unlink", side_effect=PermissionError):     # a scanner holds it
+            u.tidy(self.root)
+        self.assertTrue((self.root / "Old.exe").exists())
+        u.tidy(self.root)
+        self.assertFalse((self.root / "Old.exe").exists())
+        for path in (self.root / "Mine.exe", self.root / "sub/Deep.exe", self.root / "Start here.cmd", outside):
+            self.assertTrue(path.exists(), path.name)
+        for profile in (b"", b"[]", b'{"exe": {"removed": ["Mine.exe"]}}', b'{"exe": {"removed": {"Mine.exe": 5}}}'):
+            write(self.root, {f"games/{u.GAME_ID}/profile.json": profile})
+            u.tidy(self.root)
+            self.assertTrue((self.root / "Mine.exe").exists())
 
     def test_leftovers_go_even_after_a_cut_removal(self):
         write(self.work, {"owned": b"", "old/game.exe": b"", "python/python.exe": b""})

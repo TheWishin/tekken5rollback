@@ -1,6 +1,6 @@
 # Tekken 5 Rollback · Primeira partida
 
-**0.1.0-beta.1 · Windows x64** · [Solução de problemas](TROUBLESHOOTING.md)
+**0.1.0-beta.2 · Windows x64** · [Solução de problemas](TROUBLESHOOTING.md)
 
 Cada jogador segue estes passos no próprio PC. A primeira compilação pode demorar.
 Você precisa de uma imagem do seu disco original de **Tekken 5 USA (SLUS-21059 v1.00)**
@@ -9,7 +9,7 @@ Use a versão original de PlayStation 2. Dark Resurrection é outro jogo.
 
 ## 1. Abra o launcher
 
-1. No Explorador de Arquivos, clique com o botão direito em `Tekken5-Rollback-v0.1.0-beta.1-Windows-x64.zip`
+1. No Explorador de Arquivos, clique com o botão direito em `Tekken5-Rollback-v0.1.0-beta.2-Windows-x64.zip`
    e escolha **Extrair Tudo**. Use uma pasta nova e vazia onde você possa salvar arquivos. Mantenha os arquivos juntos.
 2. Abra a pasta extraída e clique duas vezes em **Tekken 5 Rollback.exe**.
    O pacote já inclui o Python e o compilador. Não é preciso instalar ferramentas de desenvolvimento.

@@ -1,7 +1,7 @@
 # Portable tools and launcher notices
 
 Both Windows packages use the same tools. This inventory covers the input to
-`tools/player/package_release.py` for 0.1.0-beta.1. It is a release checklist.
+`tools/player/package_release.py` for the 0.1.0 betas. It is a release checklist.
 The final Windows archives and their dependency lists still need inspection.
 
 ## What travels with the game

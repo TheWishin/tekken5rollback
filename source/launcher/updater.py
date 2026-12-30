@@ -80,8 +80,7 @@ SPACE_FACTOR = 5
 DOWNLOAD_RETRY_DELAYS = (2, 5)
 WORK = ".ps2-update"
 CATALOG = "update_languages.json"
-EXE = _text((_P.get("exe") or {}).get("launcher") if isinstance(_P.get("exe"), dict) else "") or GAME_NAME + ".exe"
-REQUIRED = (EXE, "python/pythonw.exe", "launcher/ps2_launcher.pyw", "launcher/updater.py",
+REQUIRED = ("python/pythonw.exe", "launcher/ps2_launcher.pyw", "launcher/updater.py",
             "launcher/release_sig.py", "launcher/gameprofile.py", "lobby/ps2lobby/__init__.py",
             f"games/{GAME_ID}/profile.json")
 # What belongs to the player and is never replaced: the built game, saves and controls, logs, settings.
@@ -466,9 +465,36 @@ def enabled(root=ROOT):
             and not (Path(root) / "openrecomp-release.json").exists() and standalone(root))
 
 
+def start_file(root=ROOT):
+    """The file a player double-clicks, as the package in root names it. Never taken from this version's profile: a
+    later version may start in another way (0.1.0-beta.1 asked for its own .exe and refused such a package)."""
+    exe = _object(Path(root) / "games" / GAME_ID / "profile.json").get("exe")
+    name = _text(exe.get("launcher")) if isinstance(exe, dict) else ""
+    return name if name and not RE_BAD_CHARS.search(name) and "/" not in name else GAME_NAME + ".exe"
+
+
+def drop_old_start(root=ROOT):
+    """Take away the start program of an older version (exe.removed in the profile: name -> SHA-256).
+
+    An update by OpenRecomp-FGC or RecompLauncher leaves it in the folder, where a virus scanner may wrongly report it
+    again. Only the very file we released goes; nothing else is touched."""
+    exe = _object(Path(root) / "games" / GAME_ID / "profile.json").get("exe")
+    removed = exe.get("removed") if isinstance(exe, dict) else None
+    for name, digest in removed.items() if isinstance(removed, dict) else ():
+        if RE_BAD_CHARS.search(name) or "/" in name or name == start_file(root):
+            continue
+        path = Path(root) / name
+        try:
+            if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+                path.unlink()
+        except OSError:
+            pass                        # held by a scanner: next time
+
+
 def complete(root, version):
+    root = Path(root)
     return (standalone(root) and local_version(root) == version
-            and all((root / name).is_file() for name in REQUIRED))
+            and all((root / name).is_file() for name in (start_file(root),) + REQUIRED))
 
 
 def asset_name(version):
@@ -574,6 +600,7 @@ def _clear(work):
 
 def tidy(root=ROOT):
     """Remove what a finished or abandoned update left (the previous version, a cut download)."""
+    drop_old_start(root)
     work = Path(root) / WORK
     if not _work_lock.acquire(blocking=False):
         return

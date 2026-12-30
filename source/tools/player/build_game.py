@@ -286,6 +286,14 @@ class Build:
         for path in self.logs.glob("*.tmp"):
             with contextlib.suppress(OSError):
                 path.unlink()
+        # The start program of an older version, left by an update in place: a scanner may wrongly report it again.
+        # launcher/updater.py does the same when the window opens; OpenRecomp-FGC only builds.
+        with contextlib.suppress(OSError, ValueError, LookupError, TypeError, AttributeError):
+            profile = json.loads((self.root / "games" / self.args.game / "profile.json").read_text("utf-8"))
+            for name, digest in profile["exe"].get("removed", {}).items():
+                path = self.root / Path(name).name
+                if path.is_file() and sha(path) == digest:
+                    path.unlink()
 
     def execute(self):
         start = time.monotonic()

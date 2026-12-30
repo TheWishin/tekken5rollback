@@ -1,5 +1,12 @@
 # Tekken 5 Rollback · Historique des versions
 
+## 0.1.0-beta.2
+
+Une petite mise à jour. Le jeu lui-même n’a pas changé.
+
+- **Cartes graphiques AMD :** le jeu pouvait se fermer au premier combat à cause d’un défaut du pilote AMD pour Windows. Le lanceur l’évite maintenant.
+- Avec 0.1.0-beta.1 et 0.1.0-beta.2, vous pouvez toujours vous affronter en ligne.
+
 ## 0.1.0-beta.1
 
 Première bêta publique pour Windows x64.

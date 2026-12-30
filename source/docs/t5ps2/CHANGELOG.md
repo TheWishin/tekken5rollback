@@ -1,5 +1,12 @@
 # Tekken 5 Rollback · Changelog
 
+## 0.1.0-beta.2
+
+A small update. The game itself has not changed.
+
+- **AMD graphics cards:** the game could close in the first fight because of a fault in AMD's driver for Windows. The launcher now avoids it.
+- Players with 0.1.0-beta.1 and 0.1.0-beta.2 can still meet in online matches.
+
 ## 0.1.0-beta.1
 
 First public beta for Windows x64.

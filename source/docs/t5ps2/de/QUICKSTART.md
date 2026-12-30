@@ -1,12 +1,12 @@
 # Tekken 5 Rollback · Dein erstes Online-Match
 
-**0.1.0-beta.1 · Windows x64** · [Hilfe bei Problemen](TROUBLESHOOTING.md)
+**0.1.0-beta.2 · Windows x64** · [Hilfe bei Problemen](TROUBLESHOOTING.md)
 
 Führt die folgenden Schritte jeweils auf eurem eigenen PC aus. Du brauchst eine unkomprimierte `.iso`-Datei deiner eigenen Originaldisc von **Tekken 5 USA (SLUS-21059 v1.00)**. Du brauchst das Originalspiel für die PlayStation 2. Dark Resurrection ist ein anderes Spiel.
 
 ## 1. Entpacken und starten
 
-1. Klicke im Windows-Explorer mit der rechten Maustaste auf `Tekken5-Rollback-v0.1.0-beta.1-Windows-x64.zip`. Wähle **Alle extrahieren** und einen neuen, leeren Ordner, in dem du Dateien speichern kannst.
+1. Klicke im Windows-Explorer mit der rechten Maustaste auf `Tekken5-Rollback-v0.1.0-beta.2-Windows-x64.zip`. Wähle **Alle extrahieren** und einen neuen, leeren Ordner, in dem du Dateien speichern kannst.
 2. Öffne den entpackten Ordner und starte **Tekken 5 Rollback.exe** per Doppelklick. Lass alle Dateien zusammen. Python und der Compiler sind schon dabei.
 3. Falls der Launcher auf Englisch startet, wähle unter **Settings → Language** die Sprache **Deutsch** und starte den Launcher neu.
 

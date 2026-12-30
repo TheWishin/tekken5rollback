@@ -1,4 +1,4 @@
-# Tekken Tag Rollback · Problemas conhecidos do beta 0.1.0-beta.1
+# Tekken Tag Rollback · Problemas conhecidos do beta 0.1.0-beta.2
 
 Teste uma luta offline antes de [jogar online](ONLINE.md). Mantenha a ISO no lugar e, antes de trocar de versão, feche o jogo e faça uma cópia da pasta `save/`.
 

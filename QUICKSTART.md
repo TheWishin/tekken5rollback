@@ -1,6 +1,6 @@
 # Tekken 5 Rollback · First match
 
-**0.1.0-beta.1 · Windows x64** · [Help if you get stuck](TROUBLESHOOTING.md)
+**0.1.0-beta.2 · Windows x64** · [Help if you get stuck](TROUBLESHOOTING.md)
 
 Both players follow these steps on their own PCs. Allow time for the first build.
 You need your own original **Tekken 5 USA (SLUS-21059 v1.00)** disc as an uncompressed `.iso` file.
@@ -8,7 +8,7 @@ Use the original PlayStation 2 game. Dark Resurrection is a different game.
 
 ## 1. Open the launcher
 
-1. In File Explorer, right-click `Tekken5-Rollback-v0.1.0-beta.1-Windows-x64.zip` and choose **Extract All**.
+1. In File Explorer, right-click `Tekken5-Rollback-v0.1.0-beta.2-Windows-x64.zip` and choose **Extract All**.
    Choose a new, empty folder where you can save files. Keep the whole folder together.
 2. Open the extracted folder and double-click **Tekken 5 Rollback.exe**.
    The zip includes Python and the compiler. You don't need a separate development kit.

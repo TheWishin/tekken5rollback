@@ -1,5 +1,14 @@
 # Tekken Tag Rollback · Historial de cambios
 
+## 0.1.0-beta.2
+
+Una actualización pequeña. El juego en sí no ha cambiado.
+
+- Ahora el lanzador se abre con **Start Tekken Tag Rollback.cmd**, un archivo de texto corto que cualquiera puede leer. El programa de inicio `Tekken Tag Rollback.exe` ya no existe. El antivirus de Microsoft lo señalaba por error como amenaza y podía bloquearlo.
+- **Tarjetas gráficas AMD:** el juego podía cerrarse en el primer combate por un fallo del controlador de AMD para Windows. Ahora el lanzador lo evita.
+- Quienes tengan 0.1.0-beta.1 y 0.1.0-beta.2 pueden seguir enfrentándose en línea.
+- **Si tienes 0.1.0-beta.1:** su botón de actualización no puede instalar esta versión y dice que está dañada o que no es auténtica, solo porque espera el programa de inicio eliminado. Descarga el ZIP una vez y extráelo en una carpeta nueva. Para conservar tus partidas y ajustes, copia en ella la carpeta `save` y el archivo `launcher\settings.json` de la carpeta anterior. Después compila el juego de nuevo. En OpenRecomp-FGC y RecompLauncher la actualización funciona como siempre.
+
 ## 0.1.0-beta.1
 
 Primera beta pública para Windows x64.

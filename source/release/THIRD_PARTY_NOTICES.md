@@ -1,6 +1,6 @@
 # Third-party notices
 
-**Tekken 5 Rollback and Tekken Tag Rollback · 0.1.0-beta.1**
+**Tekken 5 Rollback and Tekken Tag Rollback · 0.1.0 betas**
 
 These are independent open-source ports by TheWishin.
 The game program uses the GNU General Public License, version 3. Keep each file's original

@@ -4,7 +4,7 @@
 
 ## Der Launcher öffnet sich nicht oder eine Datei fehlt
 
-Schließe andere Instanzen. Entpacke die ganze ZIP-Datei erneut in einen neuen Ordner mit Schreibzugriff. Öffne dort **Tekken Tag Rollback.exe**. Falls eine Datei verschwunden ist, prüfe den Schutzverlauf in der Windows-Sicherheit. Lass den Virenschutz eingeschaltet und prüfe das Paket, bevor du einer blockierten Datei vertraust.
+Schließe andere Instanzen. Entpacke die ganze ZIP-Datei erneut in einen neuen Ordner mit Schreibzugriff. Öffne dort **Start Tekken Tag Rollback.cmd**. Falls eine Datei verschwunden ist, prüfe den Schutzverlauf in der Windows-Sicherheit. Lass den Virenschutz eingeschaltet und prüfe das Paket, bevor du einer blockierten Datei vertraust.
 
 ## Die ISO wird abgelehnt oder nicht gefunden
 

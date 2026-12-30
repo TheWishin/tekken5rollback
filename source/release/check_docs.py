@@ -118,9 +118,13 @@ def check(args):
             require(set(re.findall(r"SLUS-\d+", all_text)) == {disc["serial"]}, f"{folder} serial")
             require(set(re.findall(r"Tekken(?:5|Tag)-Rollback-v[^\s`]+\.zip", all_text)) == {asset},
                     f"{folder} ZIP name")
-            require(set(re.findall(r"Tekken (?:5|Tag) Rollback\.exe", all_text)) == {exe},
-                    f"{folder} executable name")
-            require(set(re.findall(r"\d+\.\d+\.\d+-beta\.?\d+", all_text)) == {version}, f"{folder} version")
+            # The change log also names older versions and their start file.
+            guides = "\n".join(read(folder / (topic + ".md")) for topic in stage.PAGES if topic != "CHANGELOG")
+            require(set(re.findall(r"(?:Start )?Tekken (?:5|Tag) Rollback\.(?:exe|cmd)\b", guides)) == {exe},
+                    f"{folder} start file name")
+            require(set(re.findall(r"\d+\.\d+\.\d+-beta\.?\d+", guides)) == {version}, f"{folder} version")
+            newest = re.search(r"(?m)^## (\S+)$", read(folder / "CHANGELOG.md"))
+            require(newest and newest[1] == version, f"{folder} changelog starts with another version")
         posts = (stage.ROOT / "texts" / game / "ANNOUNCEMENTS.md").read_text(encoding="utf-8")
         notes = (stage.HERE / game / "RELEASE_NOTES.md").read_text(encoding="utf-8")
         tweet = posts.split("## Tweet\n")[1].strip()

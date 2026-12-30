@@ -1,6 +1,6 @@
 # Tekken Tag Rollback
 
-**0.1.0-beta.1 · Windows x64** · Open source by TheWishin.
+**0.1.0-beta.2 · Windows x64** · Open source by TheWishin.
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
@@ -8,9 +8,9 @@ Play Tekken Tag Tournament in two-fighter teams on PC.
 The launcher builds your copy locally from your own original **Tekken Tag Tournament USA (SLUS-20001 v2.00)** disc saved as an ISO.
 The download contains no game, disc image or BIOS.
 
-1. Extract all of `TekkenTag-Rollback-v0.1.0-beta.1-Windows-x64.zip` to a new folder you can write to.
+1. Extract all of `TekkenTag-Rollback-v0.1.0-beta.2-Windows-x64.zip` to a new folder you can write to.
    No other launcher or tools needed: Python and the compiler are included.
-2. Open **Tekken Tag Rollback.exe**. Choose **Build → Browse…**, select the ISO and press **BUILD GAME**.
+2. Open **Start Tekken Tag Rollback.cmd**. Choose **Build → Browse…**, select the ISO and press **BUILD GAME**.
    Leave the ISO in place after the build.
 3. Test **Play offline** first. For a match with a friend, open **Play online**, join the same lobby
    and use **Players online → Challenge**. Both players need the same version. The lobby

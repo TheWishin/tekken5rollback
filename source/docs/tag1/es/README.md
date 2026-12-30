@@ -1,12 +1,12 @@
 # Tekken Tag Rollback
 
-**0.1.0-beta.1 · Windows x64** · Proyecto de código abierto de TheWishin.
+**0.1.0-beta.2 · Windows x64** · Proyecto de código abierto de TheWishin.
 
 Juega en tu PC con una imagen ISO de tu propio disco original de PlayStation 2 de **Tekken Tag Tournament USA (SLUS-20001 v2.00)**.
 El paquete no incluye el juego, la imagen del disco ni la BIOS.
 
-1. Extrae todo el contenido de `TekkenTag-Rollback-v0.1.0-beta.1-Windows-x64.zip` en una carpeta nueva donde puedas guardar archivos. No necesitas otro launcher ni más herramientas: Python y el compilador están incluidos.
-2. Abre **Tekken Tag Rollback.exe**. En **Compilar → Examinar…**, elige tu ISO y pulsa **COMPILAR JUEGO**. Deja la ISO en su sitio.
+1. Extrae todo el contenido de `TekkenTag-Rollback-v0.1.0-beta.2-Windows-x64.zip` en una carpeta nueva donde puedas guardar archivos. No necesitas otro launcher ni más herramientas: Python y el compilador están incluidos.
+2. Abre **Start Tekken Tag Rollback.cmd**. En **Compilar → Examinar…**, elige tu ISO y pulsa **COMPILAR JUEGO**. Deja la ISO en su sitio.
 3. Prueba **Jugar offline**. Para enfrentarte a un amigo, abre **Jugar online**. Entren al mismo lobby y usen **Jugadores online → Desafiar**. Ambos necesitan la misma versión. El lobby lo comprueba.
 
 Esta beta requiere un lobby activo para jugar en línea. Las partidas usan rollback: el juego muestra tu botón al instante y corrige la imagen si tu rival hizo otra cosa. Tekken Tag necesita para esto una PC más potente que Tekken 5. Si una partida va mal, elige **Ajustes → Netcode online → Input delay**. Aún no se han confirmado resultados idénticos en todos los procesadores.

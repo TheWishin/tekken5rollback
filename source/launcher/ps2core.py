@@ -714,6 +714,41 @@ def release_run_lock():
         pass
 
 
+# ------------------------------------------------------------------ the graphics card
+def present_cards():
+    """Vendor and device of every graphics card that Windows has running, such as [("1002", "744C")]. Empty when it
+    can't tell."""
+    display, present = "{4d36e968-e325-11ce-bfc1-08002be10318}", 0x300      # this device class, only what is there now
+    size = ctypes.c_ulong()
+    try:
+        cfg = ctypes.WinDLL("cfgmgr32")
+        if cfg.CM_Get_Device_ID_List_SizeW(ctypes.byref(size), display, present) or not 0 < size.value < 1 << 16:
+            return []
+        text = ctypes.create_unicode_buffer(size.value)
+        if cfg.CM_Get_Device_ID_ListW(display, text, size, present):
+            return []
+    except (AttributeError, OSError):
+        return []
+    return re.findall(r"VEN_([0-9A-F]{4})&DEV_([0-9A-F]{4})", text[:].upper())
+
+
+def amd_draws():
+    """True when the game will draw on an AMD card. With Vulkan, AMD's driver for Windows ended both games there: in the
+    first fight, and earlier while the launcher prepared the graphics. It fails on the small shaders which the renderer
+    builds for single effects beside its general ones. A PC with an NVIDIA card too draws on that one, unless the log of
+    the last game says otherwise."""
+    vendors = {vendor for vendor, _device in present_cards()}
+    if "1002" not in vendors:
+        return False
+    if "10DE" not in vendors:
+        return True
+    try:
+        with open(LAST_RUN_LOG, "rb") as f:
+            return b"vendor AMD (0x1002)" in f.read(1 << 16)
+    except OSError:
+        return False
+
+
 # ------------------------------------------------------------------ the game
 def game_env(s, base=None):
     """Environment for the player program with the player's options (notes/INTERFACES.md, prefix PS2G_)."""
@@ -730,6 +765,8 @@ def game_env(s, base=None):
     env["PS2G_FILTER"] = s["filter"]
     env["PS2G_AA"] = "fxaa" if s["aa"] else "off"
     env["PS2G_RENDERER"] = s["renderer"]
+    if s["renderer"] in ("auto", "vulkan") and amd_draws():
+        env.setdefault("COREGS_CORE2_SPECIALIZE", "0")      # only the general shaders: the same picture
     env["PS2G_VOLUME"] = str(s["volume"])
     env["PS2G_AUDIO_MUTE"] = "0" if s["sound"] else "1"
     env["PS2G_FPS"] = "1" if s["show_fps"] else "0"

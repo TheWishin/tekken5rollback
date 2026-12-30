@@ -9,7 +9,7 @@ on its first few words or error code. File names and numbers can change.
 ## Nothing opens, or a file is missing
 
 Close any other copy. Extract the entire Windows x64 zip again into a new writable folder.
-Run **Tekken Tag Rollback.exe** from there. Check Windows Security protection history if a file disappeared.
+Run **Start Tekken Tag Rollback.cmd** from there. Check Windows Security protection history if a file disappeared.
 Keep protection enabled. Verify the package before trusting a blocked file.
 
 ## Disc rejected, or the game can't find the ISO
