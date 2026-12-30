@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of the few standard headers game.dll is compiled with on the player's PC (engine/gamedll/README.md): only what the
+// engine's public headers and translated code use. No Visual Studio, no Windows SDK, no C++ library.
+#pragma once
+#include <type_traits>
+namespace std {
+template <class T> struct numeric_limits {
+    static constexpr bool is_signed = is_signed_v<T>;
+    static constexpr int bits = sizeof(T) * 8;
+    static constexpr T min() noexcept { return is_signed ? static_cast<T>(static_cast<T>(1) << (bits - 1)) : static_cast<T>(0); }
+    static constexpr T max() noexcept { return static_cast<T>(~min()); }
+    static constexpr T lowest() noexcept { return min(); }
+};
+template <> struct numeric_limits<float> {
+    static constexpr float min() noexcept { return __FLT_MIN__; }
+    static constexpr float max() noexcept { return __FLT_MAX__; }
+    static constexpr float lowest() noexcept { return -__FLT_MAX__; }
+    static constexpr float infinity() noexcept { return __builtin_huge_valf(); }
+    static constexpr float quiet_NaN() noexcept { return __builtin_nanf(""); }
+};
+template <> struct numeric_limits<double> {
+    static constexpr double min() noexcept { return __DBL_MIN__; }
+    static constexpr double max() noexcept { return __DBL_MAX__; }
+    static constexpr double lowest() noexcept { return -__DBL_MAX__; }
+    static constexpr double infinity() noexcept { return __builtin_huge_val(); }
+    static constexpr double quiet_NaN() noexcept { return __builtin_nan(""); }
+};
+}

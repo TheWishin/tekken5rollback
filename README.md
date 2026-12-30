@@ -46,5 +46,7 @@ Tekken5NativeRecomp and IronGS Core. Thanks to the CoreGS and GT4Recomp contribu
 The launcher, lobby client and other components retain their own licences. See [third-party notices](THIRD_PARTY_NOTICES.md).
 Your disc and the code generated from it are outside those licences. Keep both private.
 
+The source code of this version is in the [source](source/) folder and in the source zip of the release.
+
 This is an unofficial project. Tekken is a trademark of Bandai Namco Entertainment.
 Neither Bandai Namco nor Sony Interactive Entertainment sponsors or endorses this project.

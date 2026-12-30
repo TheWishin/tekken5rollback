@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of the few standard headers game.dll is compiled with on the player's PC (engine/gamedll/README.md): only what the
+// engine's public headers and translated code use. No Visual Studio, no Windows SDK, no C++ library.
+#pragma once
+namespace std {
+template <bool B, class T, class F> struct conditional { using type = T; };
+template <class T, class F> struct conditional<false, T, F> { using type = F; };
+template <bool B, class T, class F> using conditional_t = typename conditional<B, T, F>::type;
+template <class T> inline constexpr bool is_signed_v = static_cast<T>(-1) < static_cast<T>(0);
+template <class T> inline constexpr bool is_unsigned_v = !is_signed_v<T>;
+template <class T, class U> inline constexpr bool is_same_v = false;
+template <class T> inline constexpr bool is_same_v<T, T> = true;
+template <class T> struct remove_reference { using type = T; };
+template <class T> struct remove_reference<T &> { using type = T; };
+template <class T> struct remove_reference<T &&> { using type = T; };
+template <class T> using remove_reference_t = typename remove_reference<T>::type;
+}

@@ -1,0 +1,5 @@
+{
+  "_comment": "Optional lobby presence. Leave the application ID empty to disable it.",
+  "application_id": null,
+  "large_image": ""
+}

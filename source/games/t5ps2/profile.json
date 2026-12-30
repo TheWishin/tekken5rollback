@@ -1,0 +1,773 @@
+{
+  "license": "SPDX-License-Identifier: GPL-3.0-or-later",
+  "format": 1,
+  "id": "t5ps2",
+  "name": "Tekken 5 Rollback",
+  "short_name": "Tekken 5",
+  "note": "Indexes are PS2G_FIGHT choices. Entries marked confirmed=false still need direct fight verification.",
+  "disc": {
+    "title": "Tekken 5 (USA)",
+    "serial": "SLUS-21059",
+    "version": "1.00",
+    "boot": "SLUS_210.59",
+    "extensions": [
+      "iso"
+    ],
+    "size": 4483547136,
+    "sha256": [
+      "a4bf7db314137b8238578a544fe960221da3040f3f4fd4f493de4bb7ef24d7fc"
+    ],
+    "boot_sha256": "3ac56eda66cbd0b3fff22ccac961449a4f2690842c6c0b9839ab450c206fc7df",
+    "other": {
+      "SCES_532.02": "Tekken 5 (Europe, PAL)",
+      "SLPS_255.10": "Tekken 5 (Japan)"
+    }
+  },
+  "players_per_side": 1,
+  "exe": {
+    "launcher": "Tekken 5 Rollback.exe",
+    "player": "ps2play.exe"
+  },
+  "window_title": "TEKKEN 5",
+  "colours": {
+    "accent": "#3d8bff",
+    "accent_hi": "#6aa8ff",
+    "accent_lo": "#2c6fd6",
+    "accent_dim": "#22324d",
+    "on_accent": "#ffffff",
+    "sel": "#1f3357",
+    "head_hi": "#1b2b4b",
+    "bg": "#15171d",
+    "surface": "#1e2129",
+    "raised": "#282c36",
+    "hover": "#333846",
+    "pressed": "#191b22",
+    "line": "#2d313c",
+    "line_hi": "#464c5b",
+    "icon_bg": "#141a2a",
+    "icon_fg": "#f4f6fb",
+    "icon_bar": "#3d8bff"
+  },
+  "icon": "five",
+  "lobby": {
+    "tag": "t5ps2",
+    "tcp": 7801,
+    "udp": [
+      7801,
+      7802
+    ],
+    "online_dir": "Tekken5Rollback"
+  },
+  "save": {
+    "folder": "save",
+    "file": "t5ps2.ps2"
+  },
+  "rounds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "release": {
+    "enabled": true,
+    "owner": "TheWishin",
+    "repo": "tekken5rollback",
+    "repo_id": "1517115431",
+    "asset": "Tekken5-Rollback-v{version}-Windows-x64.zip",
+    "public_keys": [
+      "19f5844ad99435605c4fc6585dbb87a5e620b672c81537830878ed3f2da4a79f"
+    ],
+    "discord": ""
+  },
+  "fighters": [
+    {
+      "id": "jin_kazama",
+      "name": "Jin Kazama",
+      "costumes": 2,
+      "index": 0,
+      "confirmed": true,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": true
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "kazuya_mishima",
+      "name": "Kazuya Mishima",
+      "costumes": 2,
+      "index": 1,
+      "confirmed": true,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": true
+        }
+      ]
+    },
+    {
+      "id": "heihachi_mishima",
+      "name": "Heihachi Mishima",
+      "costumes": 2,
+      "index": 2,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "paul_phoenix",
+      "name": "Paul Phoenix",
+      "costumes": 2,
+      "index": 3,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "marshall_law",
+      "name": "Marshall Law",
+      "costumes": 2,
+      "index": 4,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "nina_williams",
+      "name": "Nina Williams",
+      "costumes": 2,
+      "index": 5,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "anna_williams",
+      "name": "Anna Williams",
+      "costumes": 2,
+      "index": 6,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "ling_xiaoyu",
+      "name": "Ling Xiaoyu",
+      "costumes": 2,
+      "index": 7,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "hwoarang",
+      "name": "Hwoarang",
+      "costumes": 2,
+      "index": 8,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "lei_wulong",
+      "name": "Lei Wulong",
+      "costumes": 2,
+      "index": 9,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "yoshimitsu",
+      "name": "Yoshimitsu",
+      "costumes": 2,
+      "index": 10,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "king",
+      "name": "King",
+      "costumes": 2,
+      "index": 11,
+      "confirmed": true,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": true
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "craig_marduk",
+      "name": "Craig Marduk",
+      "costumes": 2,
+      "index": 12,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "bryan_fury",
+      "name": "Bryan Fury",
+      "costumes": 2,
+      "index": 13,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "julia_chang",
+      "name": "Julia Chang",
+      "costumes": 2,
+      "index": 14,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "christie_monteiro",
+      "name": "Christie Monteiro",
+      "costumes": 2,
+      "index": 15,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "eddy_gordo",
+      "name": "Eddy Gordo",
+      "costumes": 2,
+      "index": 16,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "steve_fox",
+      "name": "Steve Fox",
+      "costumes": 2,
+      "index": 17,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "lee_chaolan",
+      "name": "Lee Chaolan",
+      "costumes": 2,
+      "index": 18,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "kuma",
+      "name": "Kuma",
+      "costumes": 1,
+      "index": 19,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "panda",
+      "name": "Panda",
+      "costumes": 1,
+      "index": 20,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "jack5",
+      "name": "Jack-5",
+      "costumes": 2,
+      "index": 21,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "asuka_kazama",
+      "name": "Asuka Kazama",
+      "costumes": 2,
+      "index": 22,
+      "confirmed": true,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": true
+        }
+      ]
+    },
+    {
+      "id": "feng_wei",
+      "name": "Feng Wei",
+      "costumes": 2,
+      "index": 23,
+      "confirmed": true,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": true
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "raven",
+      "name": "Raven",
+      "costumes": 2,
+      "index": 24,
+      "confirmed": true,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": true
+        }
+      ]
+    },
+    {
+      "id": "roger_jr",
+      "name": "Roger Jr.",
+      "costumes": 2,
+      "index": 25,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "baek_doo_san",
+      "name": "Baek Doo San",
+      "costumes": 2,
+      "index": 26,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "bruce_irvin",
+      "name": "Bruce Irvin",
+      "costumes": 2,
+      "index": 27,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "wang_jinrei",
+      "name": "Wang Jinrei",
+      "costumes": 2,
+      "index": 28,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "ganryu",
+      "name": "Ganryu",
+      "costumes": 2,
+      "index": 29,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "mokujin",
+      "name": "Mokujin",
+      "costumes": 2,
+      "index": 30,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "devil_jin",
+      "name": "Devil Jin",
+      "costumes": 2,
+      "index": 31,
+      "confirmed": false,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Costume 1",
+          "confirmed": false
+        },
+        {
+          "index": 1,
+          "name": "Costume 2",
+          "confirmed": false
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "name": "Moonlit Wilderness",
+      "index": 0,
+      "confirmed": false
+    },
+    {
+      "name": "Burning Temple",
+      "index": 1,
+      "confirmed": false
+    },
+    {
+      "name": "Dragon's Nest",
+      "index": 2,
+      "confirmed": false
+    },
+    {
+      "name": "Urban Jungle",
+      "index": 3,
+      "confirmed": true
+    },
+    {
+      "name": "Poolside",
+      "index": 4,
+      "confirmed": false
+    },
+    {
+      "name": "Acid Rain",
+      "index": 5,
+      "confirmed": false
+    },
+    {
+      "name": "Waterfall",
+      "index": 6,
+      "confirmed": true
+    },
+    {
+      "name": "City at Sunset",
+      "index": 7,
+      "confirmed": false
+    },
+    {
+      "name": "Polar Paradise",
+      "index": 8,
+      "confirmed": false
+    },
+    {
+      "name": "Cathedral",
+      "index": 9,
+      "confirmed": false
+    },
+    {
+      "name": "Pirate's Cove",
+      "index": 10,
+      "confirmed": false
+    },
+    {
+      "name": "Secret Garden",
+      "index": 11,
+      "confirmed": false
+    },
+    {
+      "name": "Hell's Gate",
+      "index": 12,
+      "confirmed": false
+    },
+    {
+      "name": "The Final Frontier",
+      "index": 13,
+      "confirmed": false
+    },
+    {
+      "name": "Final Stage",
+      "index": 14,
+      "confirmed": false
+    },
+    {
+      "name": "Final Stage 2",
+      "index": 15,
+      "confirmed": false
+    }
+  ],
+  "save_file": "t5ps2.ps2",
+  "seconds": [
+    30,
+    40,
+    60,
+    80,
+    99
+  ]
+}

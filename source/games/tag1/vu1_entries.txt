@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Tekken Tag Tournament 1 (USA, SLUS-20001 v2.00): where VU1 programs start, as byte offsets in VU1 code memory (hexadecimal).
+# The game sends one VIF1 packet with all its VU1 code once at start-up, so the code memory is the same in every mode and
+# a program is named by its start alone. "run" = seen running in our play-throughs (recorded with PS2_VU_RECORD);
+# "listed" = a block start of that packet that no play-through has run yet (kept so that a rare caller finds translated code).
+0000 listed  ends at once
+0020 run     set-up, called by the start-up packet
+0190 run     per-object constants
+0280 run     rigid mesh batches (stages, objects)
+12C0 listed  two-matrix skin, constant colour
+15E0 listed  two-matrix skin, depth from the bone matrix
+1900 run     two-matrix skin without texture coordinates
+1D10 run     projected texture coordinates
+1F40 listed  lit batches without clipping
+21C0 listed  triangle strips with back-face culling
+2AD0 run     light colours
+2B20 run     two-matrix skin with lighting
+3200 run     lattice deformation
+3840 run     quads built around points
+3B98 run     indirect target seen during arcade play
+3C00 listed  second copy of the per-object constants

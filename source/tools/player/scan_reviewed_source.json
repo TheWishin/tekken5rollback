@@ -1,0 +1,731 @@
+{
+ "format": 1,
+ "about": "More runs for rule R, for the scan of the source archive only (scan_release.py --reviewed twice). Each was read by a person on 30 December 2026. Kind 'code': C++ text of our own hand-written source against translated code only; the translator prints statements of the same runtime interface. The runs are written as hex so that this file does not match itself.",
+ "reviewed": [
+  {
+   "kind": "code",
+   "hex": "0a202020205b5b636c616e673a3a6d75737474",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/dispatch.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "202020205b5b636c616e673a3a6d75737474",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/dispatch.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "202069662028632e627564676574203c",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "202069662028632e627564676574203c20",
+   "what": "Hand-written C++ in engine/runtime/src/skips.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "202b203175293b0a2020202069662028",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/hw.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "20307529293b0a20202020632e725b33315d2e",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "203136293b0a2020202069662028632e",
+   "what": "Hand-written C++ or a number list in tests/vu/runner.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "203d20632e725b335d2e775b305d3b0a2020202063",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "203d20632e725b345d3b0a2020202076",
+   "what": "Hand-written C++ or a number list in tests/vu/ee.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "20632e725b375d2e775b305d2c20632e725b33",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/dispatch.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "20632e7675302e76665b305d2e775b335d",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2068773a3a7370696e5f776169745f74",
+   "what": "Hand-written C++ or a number list in engine/tests/timer_spin_test.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "20696620286465707468203c206b4d61",
+   "what": "Hand-written C++ or a number list in tools/player/test_scan_release.py: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "207073323a3a556e6974496e666f2065",
+   "what": "Hand-written C++ or a number list in tests/kernel/timing.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "22544b3544415441342e42494e222c20",
+   "what": "Hand-written C++ or a number list in tools/t5disc.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2822534c55535f3230302e3031222c20",
+   "what": "Hand-written C++ or a number list in tests/player/test_disc.py: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "283078303038303030303075293b0a20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/vu_jit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "283078344630303030303075293b0a2020202063",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/vu_jit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "283078374638303030303075293b0a20202020",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/vu_jit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "283078374638303030303075293b0a2020202063",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/vu_jit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "283078434630303030303075293b0a2020202063",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/vu_jit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "29207b20632e725b325d2e73645b305d203d20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "29293b0a2020202076753a3a7365745f7669",
+   "what": "Hand-written C++ or a number list in tests/vu/macro.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a20202020632e66616363203d20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/system.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a20202020632e725b32395d2e73645b305d203d207374617469",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a20202020632e725b325d203d20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/sif.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a20202020632e725b355d2e73645b305d203d",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a20202020632e725b365d2e73645b305d203d207374617469",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a2020202076753a3a636c697028",
+   "what": "Hand-written C++ or a number list in tests/vu/macro.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a2020202076753a3a6d696e6928",
+   "what": "Hand-written C++ or a number list in tests/vu/macro.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a2020202076753a3a6d6f766528",
+   "what": "Hand-written C++ or a number list in tests/vu/macro.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a2020202076753a3a6d72333228",
+   "what": "Hand-written C++ or a number list in tests/vu/macro.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a2020202076753a3a6f706d737562",
+   "what": "Hand-written C++ or a number list in tests/vu/macro.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a2020202076753a3a6f706d756c61",
+   "what": "Hand-written C++ or a number list in tests/vu/macro.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a2020202076753a3a727371727428",
+   "what": "Hand-written C++ or a number list in tests/vu/macro.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a2020202076753a3a7365745f7669",
+   "what": "Hand-written C++ or a number list in tests/vu/macro.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "293b0a2020202076753a3a7371727428",
+   "what": "Hand-written C++ or a number list in tests/vu/macro.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c2030293b0a20202020632e725b325d203d20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/sif.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20302c20302c20302c20302c20313134",
+   "what": "Hand-written C++ or a number list in tests/player/bindings_test.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20302c20302c20302c20302c20313230",
+   "what": "Hand-written C++ or a number list in tests/player/bindings_test.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20302c20302c20302c20302c20313437",
+   "what": "Hand-written C++ or a number list in tests/player/bindings_test.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20302c20302c20302c20302c20313936",
+   "what": "Hand-written C++ or a number list in tests/player/bindings_test.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20302c2031302c2031312c2031322c2031",
+   "what": "Hand-written C++ or a number list in tests/iop/sif.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c2031322c20302c20302c20302c20302c20",
+   "what": "Hand-written C++ or a number list in tests/ipu/ipu_test.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c203238752c203275293b0a20202020",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/gs/gpu/gs.wgsl: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20632e725b32395d2e775b305d293b0a20202020",
+   "what": "Hand-written C++ or a number list in host/watch.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20632e725b33315d293b0a20202020",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/cpu.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20632e725b33315d2e775b305d293b0a",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/dispatch.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20632e725b33315d2e775b305d293b0a20202020",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/dispatch.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20632e725b345d2c20632e725b355d",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/cpu.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20632e725b345d2e775b305d2c20632e725b355d2e775b305d",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/dispatch.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20632e725b345d2e775b305d2c20632e725b355d2e775b305d293b0a20202020",
+   "what": "Hand-written C++ or a number list in host/audit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20632e725b345d2e775b305d2c20632e725b355d2e775b305d293b0a2020202066",
+   "what": "Hand-written C++ or a number list in host/audit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2c20632e725b355d2e775b305d2c20632e725b365d2e775b305d",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/dispatch.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2e725b32395d2e73645b305d203d207374617469",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2e725b33315d2e775b305d293b0a20202020",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2e725b345d2e73645b305d203d207374617469",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "2e76665b335d203d20632e725b345d3b0a202020",
+   "what": "Hand-written C++ or a number list in tests/vu/ee.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "30293b0a20202020632e725b355d2e73645b305d203d",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "302c20302c20302c20302c20302c2032342c20",
+   "what": "Hand-written C++ or a number list in tests/iop/pads.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "302c20302c20302c20302c20302c2032352c20",
+   "what": "Hand-written C++ or a number list in tests/ipu/ipu_test.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "302c20302c20302c20302c20302c20333230",
+   "what": "Hand-written C++ or a number list in tests/player/bindings_test.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "3030303030753b2072657475726e3b207d",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/hw.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "303b0a20202020632e62756467657420",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "305d203e3e203136293b0a2020202063",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/gs/gpu/gpu.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "305d2c20632e725b32395d2e775b305d",
+   "what": "Hand-written C++ or a number list in host/audit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "305d2c20632e725b32395d2e775b305d293b0a20202020",
+   "what": "Hand-written C++ or a number list in host/watch.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "3078303830303030303075293b0a20202020",
+   "what": "Hand-written C++ or a number list in tests/vu/control.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "3078313030303030303075293b0a20202020",
+   "what": "Hand-written C++ or a number list in tests/vu/control.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "3078323030303030303075293b0a20202020",
+   "what": "Hand-written C++ or a number list in tests/vu/control.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "3078334646463030303075293b0a20202020",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/ipu/ipu.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "31293b0a20202020632e725b365d2e73645b305d203d207374617469",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "312c2033322c20302c20302c20302c20",
+   "what": "Hand-written C++ or a number list in launcher/ps2core.py: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "315d2e775b305d293b0a202020207374",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/interp.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "32293b0a20202020632e725b375d2e73645b305d203d207374617469",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "32383b0a2020202064656661756c743a20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/gs/gs.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "343b0a2020202064656661756c743a20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/gs/gpu/gpu.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "34756c6c3b0a20202020632e6c6f2e645b",
+   "what": "Hand-written C++ or a number list in tests/ee/muldiv.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "375d2c207374617469635f636173743c",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/gs/gs.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "383b0a2020202064656661756c743a20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/gs/gs.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "385d2e73645b305d203d207374617469",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "395d2e73645b305d203d207374617469",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "395d2e775b305d293b0a20202020696620",
+   "what": "Hand-written C++ in engine/runtime/src/skips.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "395d2e775b305d2c20632e725b345d2e775b305d",
+   "what": "Hand-written C++ or a number list in host/audit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "3b0a20202020632e725b345d2e73645b305d203d207374617469",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "4630303030303075293b0a2020202063",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/vu_jit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "4638303030303075293b0a2020202063",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/vu_jit.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "5d3b0a20202020632e725b325d203d20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/sif.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "632e725b31365d2c20632e725b31375d",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/cpu.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "632e725b32395d2e775b305d293b0a20202020",
+   "what": "Hand-written C++ in engine/runtime/src/skips.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "632e725b32395d2e775b305d293b0a2020202063",
+   "what": "Hand-written C++ in engine/runtime/src/skips.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "632e725b325d2c20632e725b335d2c20632e725b31",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/cpu.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "632e725b33315d2e645b305d203d206c",
+   "what": "Hand-written C++ or a number list in tests/ee/branches.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "632e725b345d2c20632e725b355d2c20632e725b365d",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/cpu.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "632e725b355d2c20632e725b365d2c20632e725b",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "632e725b365d2c20632e725b375d2c20632e725b",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "632e725b365d2c20632e725b375d2c20632e725b33",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "632e725b375d2c20632e725b325d2c20632e725b335d",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/cpu.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "6c6c3b0a20202020632e725b345d203d20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/sif.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "727570747328632c2074727565293b20",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/interp.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "7374643a3a75696e7431365f743e2830",
+   "what": "Hand-written C++ or a number list in engine/tests/spu2_endx_test.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "74203d20632e725b325d2e775b305d3b0a20202020",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "74643a3a696e7433325f743e28307831303030",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/iop/spu2.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "747461696c5d5d2072657475726e2075",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/dispatch.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "75302e76665b315d2e775b325d293b20",
+   "what": "Hand-written C++ or a number list in tests/ee/vuother.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "753b0a20202020632e725b345d2e73645b305d203d207374617469",
+   "what": "Hand-written C++ or a number list in engine/runtime/src/kernel.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "756c6c3b0a20202020632e68692e645b315d20",
+   "what": "Hand-written C++ or a number list in tests/ee/muldiv.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "756c6c3b0a20202020632e6c6f2e645b305d20",
+   "what": "Hand-written C++ or a number list in tests/ee/muldiv.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "756c6c3b0a20202020632e6c6f2e645b315d20",
+   "what": "Hand-written C++ or a number list in tests/ee/muldiv.cpp: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "code",
+   "hex": "766f696420756e69745f30303031284370752026632c207374643a3a",
+   "what": "Hand-written C++ or a number list in tools/player/test_scan_release.py: the names and punctuation of the runtime's own interface, which translated code also uses."
+  },
+  {
+   "kind": "name",
+   "hex": "536f6e7920505332204d656d6f7279204361726420466f726d6174",
+   "what": "Name of a PlayStation 2 system function or format in host/play/card_store.hpp."
+  },
+  {
+   "kind": "name",
+   "hex": "536f6e7920505332204d656d6f7279204361726420466f726d617420",
+   "what": "Name of a PlayStation 2 system function or format in engine/web/shell.html."
+  },
+  {
+   "kind": "name",
+   "hex": "73636547734578656353746f7265496d616765",
+   "what": "Name of a PlayStation 2 system function or format in engine/runtime/src/vif.cpp."
+  },
+  {
+   "kind": "words",
+   "hex": "206461746f732064656c206a7565676f2e",
+   "what": "Common words of our own or the base project's text (docs/DESARROLLO.md); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "20646520506c617953746174696f6e2032",
+   "what": "Common words of our own or the base project's text (docs/t5ps2/es/README.md); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "20646520506c617953746174696f6e20322e",
+   "what": "Common words of our own or the base project's text (docs/t5ps2/es/QUICKSTART.md); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "2064656c20706572736f6e616767696f2e",
+   "what": "Common words of our own or the base project's text (host/play/cheats_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "2065742072657072656e64206c6120706172746965",
+   "what": "Common words of our own or the base project's text (host/play/menu_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "206c6520696d706f7374617a696f6e6920",
+   "what": "Common words of our own or the base project's text (docs/release-notes/v0.2.0.txt); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "206c6f7320706572736f6e616a657320",
+   "what": "Common words of our own or the base project's text (docs/release-notes/v0.1.0.txt); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "2070616e74616c6c612064656c206a7565676f20",
+   "what": "Common words of our own or the base project's text (docs/ARQUITECTURA.md); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "2071756573746120696d6d6167696e65",
+   "what": "Common words of our own or the base project's text (host/play/menu_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "2073617576656761726465206e2765737420",
+   "what": "Common words of our own or the base project's text (host/play/menu_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "2074686520646966666963756c747920",
+   "what": "Common words of our own or the base project's text (engine/README.md); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "20746f2073656c65637420616e6f7468657220",
+   "what": "Common words of our own or the base project's text (tools/player/test_scan_release.py); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "434f4e54524f4c4c4552205345545550",
+   "what": "Common words of our own or the base project's text (host/play/menu_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "4c657320706572736f6e6e616765732063",
+   "what": "Common words of our own or the base project's text (host/play/cheats_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "53616c766174616767696f2064656c6c",
+   "what": "Common words of our own or the base project's text (host/play/cheats_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "6120506c617953746174696f6e20322e",
+   "what": "Common words of our own or the base project's text (docs/t5ps2/es/FAQ.md); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "61206c6520696d706f7374617a696f6e6920",
+   "what": "Common words of our own or the base project's text (host/play/menu_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "61206c6520696d706f7374617a696f6e692070",
+   "what": "Common words of our own or the base project's text (docs/release-notes/v0.2.0.txt); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "612070617274696520656e20636f7572732065",
+   "what": "Common words of our own or the base project's text (host/play/menu_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "61207061727469746120696e20636f72736f20",
+   "what": "Common words of our own or the base project's text (host/play/menu_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "6172206573746120696d6167656e20646520",
+   "what": "Common words of our own or the base project's text (host/play/menu.cpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "61756368652065742064726f69746520",
+   "what": "Common words of our own or the base project's text (host/play/cheats_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "617576656761726465206465206c6120",
+   "what": "Common words of our own or the base project's text (host/play/cheats_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "6520506c617953746174696f6e20322e",
+   "what": "Common words of our own or the base project's text (docs/t5ps2/de/QUICKSTART.md); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "65206c6120736175766567617264652e",
+   "what": "Common words of our own or the base project's text (host/play/cheats_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "656c206a7565676f2079207675656c7665",
+   "what": "Common words of our own or the base project's text (host/play/cheats_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "656e2077657264656e206e6963687420",
+   "what": "Common words of our own or the base project's text (docs/t5ps2/de/TROUBLESHOOTING.md); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "696e6973747261206520646573747261",
+   "what": "Common words of our own or the base project's text (host/play/cheats_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "697072656e6465206c612070617274697461",
+   "what": "Common words of our own or the base project's text (host/play/menu_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "6c2067696f636f206520746f726e6120",
+   "what": "Common words of our own or the base project's text (host/play/cheats_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "6e2070726564657465726d696e616461",
+   "what": "Common words of our own or the base project's text (tools/player/scan_reviewed.json); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "706f73736962696c652073616c7661726520",
+   "what": "Common words of our own or the base project's text (host/play/menu_text.hpp); the disc's program has the same words in a message."
+  }
+ ]
+}

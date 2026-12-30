@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# image <VU0 hash> <SHA-256 of zero-filled 4096 bytes after copying> <hex byte entries...>
+# run <VU0 byte offset> <SLUS_200.01 file offset> <byte count>
+image 485CC1C0F513796D 3087d52fb72fdb069328d426cc47bc9de168e33ae4f337a0d52c043cdf741ee9 0C30 0250 0000
+run 0 1797944 568
+run 592 1797944 568
+run 1160 1799088 616
+run 1872 1798480 32
+run 1904 1799744 912
+run 3120 1817792 656
+image 7A849CC518A9087B 039e70986ae90207f654e3ba1084191f716e297e39fce7661fadb6ad41bf8326 0C30 0250 0000
+run 0 1797944 568
+run 592 1798520 1184
+run 1872 1799712 944
+run 3120 1817792 656

@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# image <VU0 hash> <SHA-256 of zero-filled 4096 bytes after copying> <hex byte entries...>
+# run <VU0 byte offset> <main_image.elf file offset> <byte count>
+image 00F241DF21DA932D aaf14425b495b485d3401347c47b68a3d4cf2592f163572efa0723e8463c9be9 0D00 0C80 0D40 0C00
+run 3072 2150856 472

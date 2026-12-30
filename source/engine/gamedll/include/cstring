@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of the few standard headers game.dll is compiled with on the player's PC (engine/gamedll/README.md): only what the
+// engine's public headers and translated code use. No Visual Studio, no Windows SDK, no C++ library.
+#pragma once
+#include <stddef.h>
+// Defined in game.dll as jumps to the host's C library (engine/gamedll/host_api.inc).
+extern "C" {
+void *memcpy(void *to, const void *from, size_t count);
+void *memmove(void *to, const void *from, size_t count);
+void *memset(void *to, int value, size_t count);
+int memcmp(const void *a, const void *b, size_t count);
+}
+namespace std {
+using ::memcmp;
+using ::memcpy;
+using ::memmove;
+using ::memset;
+using ::size_t;
+}

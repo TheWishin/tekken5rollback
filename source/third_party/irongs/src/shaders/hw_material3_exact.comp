@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 IronGS contributors.
+//
+// Lab: bit-exact check of hw_material3_fused against three sequential hw_process_pixel calls over seeded random
+// pixel states (all frame and Z formats, blend modes, alpha tests, FBMSK, COLCLAMP, dither, PABE, FBA, ZTE/ZTST/ZMSK).
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "hw_pixel_core.glsl"
+#include "hw_material3.glsl"
+
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) buffer Result {
+    uint cases;
+    uint frame_mismatch;
+    uint depth_mismatch;
+    uint first_bad;
+    uint written_frames;
+    uint written_depths;
+    uint stage_fb_only;
+    uint pad;
+} res;
+layout(push_constant) uniform Push {
+    uint count;
+    uint seed;
+    uint material_only;  // 1: only the three-pass stage material states (ATE GEQUAL 0x80 FB_ONLY, ZTST GEQUAL, 0x44 / 0x89)
+} pc;
+
+uint rng_state;
+uint rnd() {
+    rng_state = rng_state * 747796405u + 2891336453u;
+    uint w = ((rng_state >> ((rng_state >> 28u) + 4u)) ^ rng_state) * 277803737u;
+    return (w >> 22u) ^ w;
+}
+
+HwPixelState random_state(uint format, uint zformat, uint ztest, uint ztst) {
+    HwPixelState s;
+    s.format = format;
+    uint r = rnd();
+    s.fbmsk = (r & 3u) == 0u ? rnd() : 0u;
+    s.fba = (r >> 2) & 1u;
+    s.dither = (r >> 3) & 1u;
+    s.dimx_lo = rnd();
+    s.dimx_hi = rnd();
+    s.ate = (r >> 4) & 1u;
+    s.atst = (r >> 5) & 7u;
+    s.afail = (r >> 8) & 3u;
+    s.aref = (r >> 10) & 0xFFu;
+    s.date_on = 0u;
+    s.datm = 0u;
+    s.ztest = ztest;
+    s.ztst = ztst;
+    s.zmsk = (r >> 18) & 1u;
+    s.zformat = zformat;
+    s.blend_on = (r >> 19) & 1u;
+    s.pabe = (r >> 20) & 1u;
+    uint m = rnd();
+    s.blend_a = m % 3u;
+    s.blend_b = (m >> 4) % 3u;
+    s.blend_c = (m >> 8) % 3u;
+    s.blend_d = (m >> 12) % 3u;
+    s.fix = (m >> 16) & 0xFFu;
+    s.colclamp = (m >> 24) & 1u;
+    return s;
+}
+
+void make_material(inout HwPixelState s, uint pass) {
+    s.ate = 1u; s.atst = 5u /* GEQUAL */; s.aref = 0x80u; s.afail = HW_ALPHA_FAIL_FB_ONLY;
+    s.fbmsk = 0u; s.fba = 0u; s.pabe = 0u; s.colclamp = 1u; s.dither = 0u;
+    s.blend_on = pass == 0u ? 0u : 1u;
+    if (pass == 1u) { s.blend_a = 0u; s.blend_b = 1u; s.blend_c = 0u; s.blend_d = 1u; }   // 0x44: (Cs - Cd) * As + Cd
+    if (pass == 2u) { s.blend_a = 1u; s.blend_b = 2u; s.blend_c = 0u; s.blend_d = 2u; }   // 0x89: (Cd - 0) * As + 0
+}
+
+ivec4 random_colour() {
+    uint r = rnd();
+    return ivec4(int(r & 0xFFu), int((r >> 8) & 0xFFu), int((r >> 16) & 0xFFu), int((r >> 24) & 0xFFu));
+}
+
+void main() {
+    uint index = gl_GlobalInvocationID.x;
+    if (index >= pc.count) return;
+    rng_state = index * 2654435761u ^ (pc.seed * 40503u + 0x9E3779B9u);
+    rnd(); rnd();
+    uint r = rnd();
+    uint format = r % 3u;
+    uint zformat = (r >> 4) % 3u;
+    uint ztest = (r >> 8) & 1u;
+    uint ztst = (r >> 9) % 3u;  // NEVER, ALWAYS, GEQUAL (eligible)
+    if (pc.material_only == 2u) ztst = (r >> 9) & 3u;  // negative control: GREATER included, eligibility not checked
+    if (pc.material_only == 1u) { format = 0u; zformat = 1u; ztest = 1u; ztst = HW_DEPTH_GEQUAL; }
+    HwPixelState s0 = random_state(format, zformat, ztest, ztst);
+    HwPixelState s1 = random_state(format, zformat, ztest, ztst);
+    HwPixelState s2 = random_state(format, zformat, ztest, ztst);
+    s1.zmsk = s0.zmsk; s2.zmsk = s0.zmsk;
+    if (pc.material_only == 1u) { make_material(s0, 0u); make_material(s1, 1u); make_material(s2, 2u); }
+    // zmsk may differ per pass in general; keep half the cases with differing masks
+    if ((r & 0x8000u) != 0u && pc.material_only == 0u) { s1.zmsk = rnd() & 1u; s2.zmsk = rnd() & 1u; }
+    uint x = rnd() & 2047u, y = rnd() & 2047u;
+    ivec4 c0 = random_colour(), c1 = random_colour(), c2 = random_colour();
+    uint zr = rnd();
+    uint z = (r & 0x10000u) != 0u ? zr : (zr & 0xFFFFFFu);
+    uint frame_old = rnd();
+    uint depth_old = (r & 0x20000u) != 0u ? rnd() : (z + (rnd() & 7u) - 3u);  // near-equal depths too
+    if (pc.material_only != 2u && !hw_material3_eligible(s0, s1, s2)) return;
+
+    HwFragment f;
+    f.x = x; f.y = y; f.z = z;
+    f.colour = c0;
+    HwOutcome a = hw_process_pixel(s0, f, frame_old, depth_old);
+    f.colour = c1;
+    HwOutcome b = hw_process_pixel(s1, f, a.frame_stored, a.depth_stored);
+    f.colour = c2;
+    HwOutcome c = hw_process_pixel(s2, f, b.frame_stored, b.depth_stored);
+    bool seq_frame = a.frame_written || b.frame_written || c.frame_written;
+    bool seq_depth = a.depth_written || b.depth_written || c.depth_written;
+
+    HwOutcome h = hw_material3_fused(s0, s1, s2, x, y, c0, c1, c2, z, frame_old, depth_old);
+    atomicAdd(res.cases, 1u);
+    // a written word that equals the old one is the same memory; compare what memory holds and whether it was touched
+    bool frame_bad = c.frame_stored != h.frame_stored || seq_frame != h.frame_written;
+    bool depth_bad = c.depth_stored != h.depth_stored || seq_depth != h.depth_written;
+    if (frame_bad) atomicAdd(res.frame_mismatch, 1u);
+    if (depth_bad) atomicAdd(res.depth_mismatch, 1u);
+    if (frame_bad || depth_bad) atomicMin(res.first_bad, index);
+    if (h.frame_written) atomicAdd(res.written_frames, 1u);
+    if (h.depth_written) atomicAdd(res.written_depths, 1u);
+    if (s0.ate != 0u && !hw_alpha_compare(s0.atst, c0.a, int(s0.aref))) atomicAdd(res.stage_fb_only, 1u);
+}

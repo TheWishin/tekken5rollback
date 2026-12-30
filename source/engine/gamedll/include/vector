@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of the few standard headers game.dll is compiled with on the player's PC (engine/gamedll/README.md): only what the
+// engine's public headers and translated code use. No Visual Studio, no Windows SDK, no C++ library.
+#pragma once
+#include <initializer_list>
+#include <stddef.h>
+#include <utility>
+namespace std {
+template <class It> struct reverse_iterator {
+    It at;
+};
+// Declarations only. The engine's public headers hold a few inline functions with vectors (the VU program analysis
+// in ps2/vu_ops.hpp); they must be understood by the compiler but only the host calls them. Translated code never
+// uses a vector: one that did would not link ("undefined symbol"), and that is the wanted answer, since game.dll
+// has no memory allocator.
+template <class T> class vector {
+public:
+    using value_type = T;
+    using iterator = T *;
+    using const_iterator = const T *;
+    vector() noexcept;
+    explicit vector(size_t count);
+    vector(size_t count, const T &value);
+    vector(initializer_list<T> values);
+    vector(const vector &other);
+    vector(vector &&other) noexcept;
+    ~vector();
+    vector &operator=(const vector &other);
+    vector &operator=(vector &&other) noexcept;
+    T &operator[](size_t i);
+    const T &operator[](size_t i) const;
+    T &back();
+    const T &back() const;
+    T &front();
+    const T &front() const;
+    T *data() noexcept;
+    const T *data() const noexcept;
+    iterator begin() noexcept;
+    const_iterator begin() const noexcept;
+    iterator end() noexcept;
+    const_iterator end() const noexcept;
+    reverse_iterator<iterator> rbegin() noexcept;
+    reverse_iterator<const_iterator> rbegin() const noexcept;
+    reverse_iterator<iterator> rend() noexcept;
+    reverse_iterator<const_iterator> rend() const noexcept;
+    bool empty() const noexcept;
+    size_t size() const noexcept;
+    void clear() noexcept;
+    void reserve(size_t count);
+    void resize(size_t count);
+    void push_back(const T &value);
+    void push_back(T &&value);
+    void pop_back();
+    template <class... Args> T &emplace_back(Args &&...args);
+    template <class It> iterator insert(const_iterator at, It first, It last);
+};
+}

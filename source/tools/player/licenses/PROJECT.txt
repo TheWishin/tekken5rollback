@@ -1,0 +1,21 @@
+This independent PC port is distributed under the GNU General Public License,
+version 3 or any later version. See GPL-3.0.md. The launcher and lobby client
+are separate programs under the MIT License. Their notices are included here.
+
+The controller code in player/pads was taken over from the author's own
+Tekken 4 port. Its author, TheWishin, owns it and offers it under the GNU
+General Public License, version 3 or (at your option) any later version.
+
+This package contains a modified PS2 runtime and host, disc tools, compilers
+and build scripts. The player supplies a compatible US disc image. The build
+translates the game locally. No license to the original games is granted.
+
+The Apache License applies to the original Tekken 5 Native Recomp project and
+engine patches. Its upstream NOTICE is reproduced unchanged for attribution.
+Its description of release contents, supported discs and license choices
+refers to that upstream release. This port changes the host, adds a local
+DLL build and separates translated code from the runtime. It uses the
+published IronGS Core source and includes the engine's MIT and BSD notices.
+
+Tekken is a trademark of Bandai Namco Entertainment. This project is
+independent of Bandai Namco and Sony Interactive Entertainment.

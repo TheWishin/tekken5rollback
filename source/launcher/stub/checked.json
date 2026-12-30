@@ -1,0 +1,18 @@
+{
+  "t5ps2": {
+    "file": "Tekken 5 Rollback.exe",
+    "sha256": "19d8dde98b75322c1056e13ee3389fec9e498bbfed948cdb697cd5afe909178a",
+    "source": "ff2265600b1bab0c988e7b03c14004774c76c1e2094aee1e7e694d77792aa74e",
+    "version": "0.1.0-beta.1",
+    "built": "2026-12-30",
+    "tools": "MSVC 14.44.35207 (cl.exe, link.exe, rc.exe), static C runtime"
+  },
+  "tag1": {
+    "file": "Tekken Tag Rollback.exe",
+    "sha256": "877d211eb775499ccf1fd104c886a3de2b398e23c6d02a356ddabf188b5b56a3",
+    "source": "7fc360ee38903f906359968adda0e17aa20a4e52db97971c58704004cfb5308f",
+    "version": "0.1.0-beta.1",
+    "built": "2026-12-30",
+    "tools": "MSVC 14.44.35207 (cl.exe, link.exe, rc.exe), static C runtime"
+  }
+}

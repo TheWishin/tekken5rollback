@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 IronGS contributors.
+//
+// Lab: first functional TILE_RASTER compute pass (subset: flat sprites, no texture). One invocation owns one
+// pixel, walks its 16 x 16 tile's primitive list in emission order (binned on the CPU in O(n), F11) and runs the IronGS pixel
+// core (hw_process_pixel: alpha test, depth, blend, clamp, FBMSK, FBA) on frame / depth words it alone owns: order per pixel
+// without interlock or barriers. mode 0 = reference: the same invocation walks every primitive (no binning).
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "hw_pixel_core.glsl"
+
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) buffer Words { uint w[]; };
+layout(push_constant) uniform Push { uint count; uint mode; uint pad0; uint pad1; } pc;
+
+// header: 0 width, 1 height, 2 tilesX, 3 tilesY, 4 primCount, 5 offPrims, 6 offTileStart, 7 offTileList, 8 offFrame, 9 offDepth
+void main() {
+    uint index = gl_GlobalInvocationID.x;
+    if (index >= pc.count) return;
+    uint width = w[0], tilesX = w[2];
+    uint tile = index >> 8u, within = index & 255u;
+    uint x = (tile % tilesX) * 16u + (within & 15u);
+    uint y = (tile / tilesX) * 16u + (within >> 4u);
+    if (x >= width || y >= w[1]) return;
+    uint pixel = y * width + x;
+    uint frame = w[w[8] + pixel];
+    uint depth = w[w[9] + pixel];
+    uint begin = 0u, end = w[4];
+    if (pc.mode != 0u) { begin = w[w[6] + tile]; end = w[w[6] + tile + 1u]; }
+    for (uint k = begin; k < end; ++k) {
+        // mode 2 = negative control: the tile list walked backwards (order broken), must differ from the reference
+        uint p = pc.mode == 2u ? w[w[7] + (end - 1u - (k - begin))] : pc.mode != 0u ? w[w[7] + k] : k;
+        uint base = w[5] + p * 8u;
+        if (x < w[base] || y < w[base + 1u] || x >= w[base + 2u] || y >= w[base + 3u]) continue;
+        uint rgba = w[base + 5u], st = w[base + 6u];
+        HwPixelState s;
+        s.format = HW_FORMAT_CT32; s.fbmsk = 0u; s.fba = (st >> 20) & 1u; s.dither = 0u; s.dimx_lo = 0u; s.dimx_hi = 0u;
+        s.ate = st & 1u; s.atst = (st >> 1) & 7u; s.afail = (st >> 4) & 3u; s.aref = 0x80u;
+        s.date_on = 0u; s.datm = 0u; s.ztest = 1u; s.ztst = (st >> 6) & 3u; s.zmsk = (st >> 8) & 1u; s.zformat = HW_Z_FORMAT_Z24;
+        s.blend_on = (st >> 9) & 1u; s.pabe = 0u; s.blend_a = (st >> 10) & 3u; s.blend_b = (st >> 12) & 3u; s.blend_c = (st >> 14) & 3u;
+        s.blend_d = (st >> 16) & 3u; s.fix = 0x80u; s.colclamp = (st >> 18) & 1u;
+        if (s.blend_a > 2u) s.blend_a = 2u; if (s.blend_b > 2u) s.blend_b = 2u; if (s.blend_c > 2u) s.blend_c = 2u; if (s.blend_d > 2u) s.blend_d = 2u;
+        HwFragment f;
+        f.x = x; f.y = y; f.z = w[base + 4u];
+        f.colour = ivec4(int(rgba & 0xFFu), int((rgba >> 8) & 0xFFu), int((rgba >> 16) & 0xFFu), int(rgba >> 24));
+        HwOutcome o = hw_process_pixel(s, f, frame, depth);
+        frame = o.frame_stored;
+        depth = o.depth_stored;
+    }
+    w[w[8] + pixel] = frame;
+    w[w[9] + pixel] = depth;
+}

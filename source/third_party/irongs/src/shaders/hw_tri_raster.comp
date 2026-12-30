@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 IronGS contributors. Port of src/cpuref/cpuref_draw.cpp,
+// Copyright 2026 GT4Recomp contributors (Apache-2.0).
+//
+// Lab: TILE_RASTER compute for textured triangles, a GLSL port of the IronGS CPU reference rasterizer
+// (cpuref_draw.cpp: TriangleWeights with 64-bit edge functions and the top-left rule, Lerp3/Blend barycentric interpolation
+// in double precision, ShadePixel: ToByte, STQ divide or UV, ToTexel104, nearest / bilinear sampling with the four wrap
+// modes, CT32 or indexed texels through a resident decoded palette, texture function) feeding the IronGS pixel core
+// (hw_process_pixel). One invocation owns one pixel and walks the batch's triangles in order: no interlock, no barriers.
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_ARB_gpu_shader_int64 : require
+#include "hw_pixel_core.glsl"
+
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) buffer Words { uint w[]; };
+layout(push_constant) uniform Push { uint count; uint pad0; uint pad1; uint pad2; } pc;
+
+// header (see run_tri_raster): 0 W, 1 H, 2 prims, 3 offPrims, 4 offTex, 5 offPal, 6 offFrame, 7 offDepth, 8 texOn, 9 fst,
+// 10 tw, 11 th, 12 wrapS, 13 minu, 14 maxu, 15 wrapT, 16 minv, 17 maxv, 18 linear, 19 tcc, 20 tfx, 21 indexed, 22 flat,
+// 23 blend_on, 24-27 a b c d, 28 fix, 29 colclamp, 30 ate, 31 atst, 32 aref, 33 afail, 34 ztest, 35 ztst, 36 zmsk, 37 fba,
+// 38-41 scissor x0 x1 y0 y1, 42 frame format (HW_FORMAT_*), 43 Z format (HW_Z_FORMAT_*, 2 = Z16/Z16S), 44 fog on, 45 FOGCOL. A vertex is 10 words: x4, y4, z, rgba, fog, s, t, q (float bits), u, v.
+
+int64_t edge_fn(int64_t ax, int64_t ay, int64_t bx, int64_t by, int64_t px, int64_t py) {
+    return (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+}
+double lerp3(double a, double b, double c, double w0, double w1, double w2) {
+    if (a == b && b == c) return a;
+    precise double r = w0 * a + w1 * b + w2 * c;  // no FMA contraction: the CPU reference rounds each product
+    return r;
+}
+int to_byte(double v) {
+    if (!(v > 0.0)) return 0;
+    if (v >= 255.0) return 255;
+    return int(v);
+}
+int to_texel_104d(double texels) {
+    precise double scaled = floor(texels * 16.0);
+    if (scaled > 1.0e9) return 1000000000;
+    if (scaled < -1.0e9) return -1000000000;
+    return int(scaled);
+}
+int wrap_texel(int texel, uint log2_size, uint mode, int mn, int mx) {
+    int last = int((1u << log2_size) - 1u);
+    if (mode == 0u) return texel & last;
+    if (mode == 1u) return clamp(texel, 0, last);
+    if (mode == 2u) return clamp(texel, mn, mx);
+    return (texel & mn) | mx;
+}
+ivec4 unpack_rgba(uint p) { return ivec4(int(p & 0xFFu), int((p >> 8) & 0xFFu), int((p >> 16) & 0xFFu), int(p >> 24)); }
+ivec4 fetch_texel(int x, int y) {
+    uint v = w[w[4] + uint(y) * (1u << w[10]) + uint(x)];
+    if (w[21] != 0u) return unpack_rgba(w[w[5] + (v & 255u)]);
+    return unpack_rgba(v);
+}
+ivec4 sample_texture(int uvs, int uvt) {
+    uint tw = w[10], th = w[11];
+    if (w[18] == 0u) {
+        return fetch_texel(wrap_texel(uvs >> 4, tw, w[12], int(w[13]), int(w[14])), wrap_texel(uvt >> 4, th, w[15], int(w[16]), int(w[17])));
+    }
+    int ss = uvs - 8, st = uvt - 8;
+    int bs = ss >> 4, fx = ss & 15, bt = st >> 4, fy = st & 15;
+    int x0 = wrap_texel(bs, tw, w[12], int(w[13]), int(w[14])), x1 = wrap_texel(bs + 1, tw, w[12], int(w[13]), int(w[14]));
+    int y0 = wrap_texel(bt, th, w[15], int(w[16]), int(w[17])), y1 = wrap_texel(bt + 1, th, w[15], int(w[16]), int(w[17]));
+    ivec4 c00 = fetch_texel(x0, y0), c10 = fetch_texel(x1, y0), c01 = fetch_texel(x0, y1), c11 = fetch_texel(x1, y1);
+    int w00 = (16 - fx) * (16 - fy), w10 = fx * (16 - fy), w01 = (16 - fx) * fy, w11 = fx * fy;
+    return (c00 * w00 + c10 * w10 + c01 * w01 + c11 * w11) >> 8;
+}
+uint interpolated_z(double z, uint zformat) {
+    uint mask = hw_depth_mask(zformat);
+    if (!(z > 0.0)) return 0u;
+    if (z >= 4294967296.0) return mask;
+    uint64_t zi = uint64_t(z);
+    return uint(min(zi, uint64_t(mask)));
+}
+
+void main() {
+    uint index = gl_GlobalInvocationID.x;
+    if (index >= pc.count) return;
+    uint W = w[0];
+    int px = int(index % W), py = int(index / W);
+    if (px < int(w[38]) || px > int(w[39]) || py < int(w[40]) || py > int(w[41])) return;
+    uint frame = w[w[6] + index], depth = w[w[7] + index];
+    HwPixelState s;
+    s.format = w[42]; s.fbmsk = 0u; s.fba = w[37]; s.dither = 0u; s.dimx_lo = 0u; s.dimx_hi = 0u;
+    s.ate = w[30]; s.atst = w[31]; s.aref = w[32]; s.afail = w[33]; s.date_on = 0u; s.datm = 0u;
+    s.ztest = w[34]; s.ztst = w[35]; s.zmsk = w[36]; s.zformat = w[43];
+    s.blend_on = w[23]; s.pabe = 0u; s.blend_a = w[24]; s.blend_b = w[25]; s.blend_c = w[26]; s.blend_d = w[27]; s.fix = w[28]; s.colclamp = w[29];
+    for (uint p = 0u; p < w[2]; ++p) {
+        uint b = w[3] + p * 30u;
+        int64_t ax = int64_t(int(w[b])), ay = int64_t(int(w[b + 1u]));
+        int64_t bx = int64_t(int(w[b + 10u])), by = int64_t(int(w[b + 11u]));
+        int64_t cx = int64_t(int(w[b + 20u])), cy = int64_t(int(w[b + 21u]));
+        int64_t area = edge_fn(ax, ay, bx, by, cx, cy);
+        if (area == 0l) continue;
+        int64_t sgn = area > 0l ? 1l : -1l;
+        int64_t qx = int64_t(px) * 16l, qy = int64_t(py) * 16l;
+        int64_t e0 = edge_fn(bx, by, cx, cy, qx, qy), e1 = edge_fn(cx, cy, ax, ay, qx, qy), e2 = edge_fn(ax, ay, bx, by, qx, qy);
+        int64_t e[3] = int64_t[3](e0, e1, e2);
+        int64_t dx[3] = int64_t[3]((cx - bx) * sgn, (ax - cx) * sgn, (bx - ax) * sgn);
+        int64_t dy[3] = int64_t[3]((cy - by) * sgn, (ay - cy) * sgn, (by - ay) * sgn);
+        bool inside = true;
+        for (int i = 0; i < 3; ++i) {
+            int64_t v = e[i] * sgn;
+            if (v < 0l) { inside = false; break; }
+            if (v == 0l && !(dy[i] < 0l || (dy[i] == 0l && dx[i] > 0l))) { inside = false; break; }
+        }
+        if (!inside) continue;
+        double den = double(area);
+        double w0 = double(e0) / den, w1 = double(e1) / den, w2 = double(e2) / den;
+        ivec4 c0 = unpack_rgba(w[b + 3u]), c1 = unpack_rgba(w[b + 13u]), c2 = unpack_rgba(w[b + 23u]);
+        ivec4 frag;
+        if (w[22] != 0u) frag = c2;
+        else frag = ivec4(to_byte(lerp3(c0.r, c1.r, c2.r, w0, w1, w2)), to_byte(lerp3(c0.g, c1.g, c2.g, w0, w1, w2)),
+                          to_byte(lerp3(c0.b, c1.b, c2.b, w0, w1, w2)), to_byte(lerp3(c0.a, c1.a, c2.a, w0, w1, w2)));
+        ivec4 colour = frag;
+        if (w[8] != 0u) {
+            int uvs, uvt;
+            if (w[9] != 0u) {
+                uvs = to_texel_104d(lerp3(double(w[b + 8u]), double(w[b + 18u]), double(w[b + 28u]), w0, w1, w2) / 16.0);
+                uvt = to_texel_104d(lerp3(double(w[b + 9u]), double(w[b + 19u]), double(w[b + 29u]), w0, w1, w2) / 16.0);
+            } else {
+                double S = lerp3(double(uintBitsToFloat(w[b + 5u])), double(uintBitsToFloat(w[b + 15u])), double(uintBitsToFloat(w[b + 25u])), w0, w1, w2);
+                double T = lerp3(double(uintBitsToFloat(w[b + 6u])), double(uintBitsToFloat(w[b + 16u])), double(uintBitsToFloat(w[b + 26u])), w0, w1, w2);
+                double Q = lerp3(double(uintBitsToFloat(w[b + 7u])), double(uintBitsToFloat(w[b + 17u])), double(uintBitsToFloat(w[b + 27u])), w0, w1, w2);
+                double q = Q == 0.0 ? 1.0 : Q;
+                precise double us = (S / q) * double(1u << w[10]);
+                precise double ut = (T / q) * double(1u << w[11]);
+                uvs = to_texel_104d(us);
+                uvt = to_texel_104d(ut);
+            }
+            colour = hw_texture_function(w[20], w[19] != 0u, sample_texture(uvs, uvt), frag);
+        }
+        if (w[44] != 0u) {
+            int fog = to_byte(lerp3(double(w[b + 4u]), double(w[b + 14u]), double(w[b + 24u]), w0, w1, w2));
+            uint fc = w[45];
+            colour = hw_shade_fragment(false, 0u, false, 0u, 0u, 0u, 0u, false, true, fog, ivec3(int(fc & 0xFFu), int((fc >> 8) & 0xFFu), int((fc >> 16) & 0xFFu)), colour);
+        }
+        double z = lerp3(double(w[b + 2u]), double(w[b + 12u]), double(w[b + 22u]), w0, w1, w2);
+        HwFragment f;
+        f.x = uint(px); f.y = uint(py); f.colour = colour; f.z = interpolated_z(z, w[43]);
+        HwOutcome o = hw_process_pixel(s, f, frame, depth);
+        frame = o.frame_stored;
+        depth = o.depth_stored;
+    }
+    w[w[6] + index] = frame;
+    w[w[7] + index] = depth;
+}

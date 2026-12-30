@@ -1,0 +1,5 @@
+irongs: the copy inside the published Tekken4NativeRecomp v0.3.0 source; changed by us: src/hw_gs_backend.cpp
+SDL3: upstream commit 4efb4a0d95e8187a77f2574d197e6843e483c5bf, the files as git holds them
+SPIRV-Cross: upstream commit f11ba9f0b21ba8fc15153d50a2a1ae31ab1cf8f7, the files as git holds them
+Vulkan-Headers: upstream commit 6802bb4733b63ed5efd3adb308a6c885ef180ea1, the files as git holds them
+glslang: upstream commit d1af4663be4afac702c852479b233a93272165b9, the files as git holds them

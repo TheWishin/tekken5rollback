@@ -1,0 +1,186 @@
+{
+  "engine/CMakeLists.txt": {
+    "sha256": "43d2f27a375294fbd47283f9bda409d827174d3ec6bb24f39feb02d4c437ce8f",
+    "patches": "0009,0011,0013,0044"
+  },
+  "engine/host/main.cpp": {
+    "sha256": "c1ac35c85d00a54b394d70fb8a1b3487fe01bc1027c0ccbbe1636acf91f9f5a9",
+    "patches": "0014"
+  },
+  "engine/recomp/codegen.cpp": {
+    "sha256": "11bb013057e9c02a11f0e21a524bdc2d837e38739d92e90d55d2d83c56b2d29d",
+    "patches": "0013"
+  },
+  "engine/recomp/main.cpp": {
+    "sha256": "86ba9d87a74dff0b199e63aa790a0b1ed1577edf52e17475817ef7af07f1e7a4",
+    "patches": "0029"
+  },
+  "engine/recomp/vurecomp.cpp": {
+    "sha256": "cb6e3e3917c15d21307122edcb8589b3cd0b394d78b7a48aca711612142e5dab",
+    "patches": "0006,0007,0009,0010,0034"
+  },
+  "engine/runtime/include/ps2/cpu.hpp": {
+    "sha256": "6be448927e19af0c5ead167b912a8f645958d1f767527b72a97ffdf611fc173c",
+    "patches": "0019"
+  },
+  "engine/runtime/include/ps2/diagnostics.hpp": {
+    "sha256": "453584be8f3f385f9f5c8314789e55a19a88c55c9d0779dde41b7ca5db4e9332",
+    "patches": "0022,0027,0033"
+  },
+  "engine/runtime/include/ps2/fpu.hpp": {
+    "sha256": "f3e66d6c0d772e89a557014405c9eabac499b9226f0e5bcbfc9b372913580f4a",
+    "patches": "0019,0026"
+  },
+  "engine/runtime/include/ps2/generated.hpp": {
+    "sha256": "e61d255c69700c89739a6f27a2b280473d1d8b9cd057855e66d6692cd4c579e4",
+    "patches": "0013,0018,0019,0045"
+  },
+  "engine/runtime/include/ps2/gs_observer.hpp": {
+    "sha256": "5ad959d88084980fc2bd227b4587ecd732042ff18fda6146f186b2cd4f51810d",
+    "patches": "0003,0008,0045"
+  },
+  "engine/runtime/include/ps2/memory.hpp": {
+    "sha256": "df18f14e4d86c40371a2c3d13d7b4a4526717b9f66b80d17ae18ca6a7da6911f",
+    "patches": "0019"
+  },
+  "engine/runtime/include/ps2/mmi.hpp": {
+    "sha256": "191ee9823b2baa472a90c2703a98f7f8c6b8f7b7b287bb9f004253c5bdf8efde",
+    "patches": "0019"
+  },
+  "engine/runtime/include/ps2/system.hpp": {
+    "sha256": "7b55e8f44a77d03cadd07f1e55a1ff506ac7ad4f31f7a5449c37535ac68e7d95",
+    "patches": "0005,0014,0021,0033,0036,0040,0041,0045"
+  },
+  "engine/runtime/include/ps2/vu.hpp": {
+    "sha256": "0b9a5b888387d0f87b45e0e8da76bb058b618489987ee12049d968d2cd5837c6",
+    "patches": "0019,0037"
+  },
+  "engine/runtime/include/ps2/vu_ops.hpp": {
+    "sha256": "2070b92145e8fa8044dcc76efbf7b82f679ce14851ce56105a8985f47fd49c31",
+    "patches": "0006,0007,0009,0011,0019,0026,0038"
+  },
+  "engine/runtime/src/dispatch.cpp": {
+    "sha256": "1e369c6fe70f5806d81a41cbc9622126ac0bf08feba2a3ccb33192c604ea2131",
+    "patches": "0018,0022,0045"
+  },
+  "engine/runtime/src/dmac.cpp": {
+    "sha256": "cb9f40f68ad1b60c7be0bfdd672913a9113f824ed3492c772a0b8508f47911c6",
+    "patches": "0025,0047"
+  },
+  "engine/runtime/src/gs/gif.cpp": {
+    "sha256": "a3b7982ef57f9e20406c8de3a94a1d3eb4ad14ff2d2a870c8211b11327fa3fd2",
+    "patches": "0003,0012,0033"
+  },
+  "engine/runtime/src/gs/gs.cpp": {
+    "sha256": "2976f0e4ee4f7f264e4497031159849ffbae005923dbdf1b341f3209d361c030",
+    "patches": "0003,0008,0012,0041,0045"
+  },
+  "engine/runtime/src/gs/gs.hpp": {
+    "sha256": "4a2e74c0da9fa30f00b59c0694a4f957eda02b0dc8ff61ee1bd32d558d751e97",
+    "patches": "0012,0041"
+  },
+  "engine/runtime/src/gs/queue.cpp": {
+    "sha256": "ef3248c8ae47014826878a4bb607099befe602c670326087af199698b524f315",
+    "patches": "0032,0033,0039"
+  },
+  "engine/runtime/src/gs/queue.hpp": {
+    "sha256": "89b552f9e30218fb932509fd88dcfac76d6dd0cab2df46dabacebc41a1cd01ad",
+    "patches": "0008,0032,0033"
+  },
+  "engine/runtime/src/hw.cpp": {
+    "sha256": "bc76321aa7a6e7ee6b44d3d82ca7fa00dbab4ea0299c47e0429f09c1a26b6e87",
+    "patches": "0003,0008,0013"
+  },
+  "engine/runtime/src/iop/cdvd.cpp": {
+    "sha256": "4868fcc57b1d0741d27840f3cb8b87d39889dac14c1e537ef7e86bda5c4f0cc0",
+    "patches": "0021"
+  },
+  "engine/runtime/src/iop/cdvdfsv.cpp": {
+    "sha256": "bdaae572688685807ec3711d81ad6596b0b892de7541a919cdea04e4be76b747",
+    "patches": "0021"
+  },
+  "engine/runtime/src/iop/iop.hpp": {
+    "sha256": "b0a6338e1428354e6a1ec9899eaf66251ae87763a9fb150c5e5871e28346678a",
+    "patches": "0024"
+  },
+  "engine/runtime/src/iop/kernel.cpp": {
+    "sha256": "c2047d9b03a5746ef5138e62eb552b3a3b582b45dd3f3456b83484d26ebd3c1a",
+    "patches": "0024,0030"
+  },
+  "engine/runtime/src/iop/kernel.hpp": {
+    "sha256": "f19e3e3e6a78be0741ea29e0daf1b625017b68ac306c5d9410893cdf39d7dc1f",
+    "patches": "0024,0030"
+  },
+  "engine/runtime/src/iop/libs.cpp": {
+    "sha256": "5d71974fe00c46a7e7506353f41a65756378fc2ddf95a02d1d08c571584c3770",
+    "patches": "0030,0043"
+  },
+  "engine/runtime/src/iop/sif.cpp": {
+    "sha256": "bb09dff573e8cb5d77736005dba36ba795e0c3a9cd24d950914c25e87195f81d",
+    "patches": "0023,0024,0045"
+  },
+  "engine/runtime/src/iop/sio2.cpp": {
+    "sha256": "b57ad507e57bc35951a7eca3542b99b0add913f760cb6ed6c0df3bedbc5ecf2d",
+    "patches": "0040"
+  },
+  "engine/runtime/src/iop/sio2.hpp": {
+    "sha256": "2491441136a4af9a043ba26d46f46cf8eb8ae24755c5f962b43de43855ef828f",
+    "patches": "0040"
+  },
+  "engine/runtime/src/iop/spu2.cpp": {
+    "sha256": "c0990615243dee1b4467d469bb838712126b72ebd2d6b97cb73fbf1ad13e88d2",
+    "patches": "0004,0005,0015,0044,0046"
+  },
+  "engine/runtime/src/ipu/ipu.cpp": {
+    "sha256": "9e8a360e6b95497750202241983cffd79b4ac7ee11ce61d4f2388bc93c0066ae",
+    "patches": "0002,0031,0042"
+  },
+  "engine/runtime/src/ipu/kernels.hpp": {
+    "sha256": "aa4d587df27708344df8f81c1a9acf6e15c7c514149793bbfa49ce1dfaaac83a",
+    "patches": "0042,0046"
+  },
+  "engine/runtime/src/kernel.cpp": {
+    "sha256": "f495b91c9e0e7b741f7eccc2a09098f910580f1ad9e97f8a36b59776308c2298",
+    "patches": "0014,0022,0045"
+  },
+  "engine/runtime/src/memory.cpp": {
+    "sha256": "bb0fc3f35903bc879f6b64427866496dac462831a13fd01e111d64af42c19b95",
+    "patches": "0022,0033"
+  },
+  "engine/runtime/src/system.cpp": {
+    "sha256": "704f631c8d345e82072d830ae47fd8c6bd3ceaf643a78b617b095bdb6579d498",
+    "patches": "0005,0020,0021,0023,0025,0033,0036,0040,0041,0045"
+  },
+  "engine/runtime/src/vif.cpp": {
+    "sha256": "9b2fb092cd6cf0dfcfe582c7b5fdcc57e82f6725ff372c084f68c502a99400b4",
+    "patches": "0022,0025,0033,0035"
+  },
+  "engine/runtime/src/vif.hpp": {
+    "sha256": "11459e8235610e0af1a9704ff0451f7bc3319c4519138e3f4acabd090096b615",
+    "patches": "0025"
+  },
+  "engine/runtime/src/vu_micro.cpp": {
+    "sha256": "15f44dc48fc43a5b8c0854907aca684b1233b9f16a77a65bae67ead81c4b1b9d",
+    "patches": "0005,0006,0022,0027,0033,0036"
+  },
+  "engine/tests/gt3_core_test.py": {
+    "sha256": "be210bf1afb7e0b451ae8f935175c77cc81ec1313209c60fa5df066b03e02d64",
+    "patches": "0028"
+  },
+  "engine/tests/spu2_endx_test.cpp": {
+    "sha256": "ebcb080bec721b502f9551e5a4b102cbf494c49930ed2d54cbb761b12e400750",
+    "patches": "0044"
+  },
+  "engine/tests/timer_spin_test.cpp": {
+    "sha256": "eb6456e003dc2cd90439683d09f4d546f129a21ed980ca5f3caebf766c4d9d23",
+    "patches": "0013"
+  },
+  "engine/tests/vu_lazy_flags_test.cpp": {
+    "sha256": "cce5c0b298bae2f0192d0d9de5bc38c5a11cb7fabd74be3a83d7ad07eb2a26b5",
+    "patches": "0009"
+  },
+  "engine/tests/vu_vfix_test.cpp": {
+    "sha256": "dd0cf5c4360e9b2c8d97f4ad7a9376714b1318dd55a31e588c3d6c1c8639a935",
+    "patches": "0011"
+  }
+}

@@ -1,0 +1,582 @@
+{
+ "format": 1,
+ "about": "Rule R of scan_release.py: exact runs of bytes that a person looked at and named. An entry is the SHA-256 and length of the run, its kind (standard, number, phrase, name, format) and what it is. Never an entry for game data: that is removed from the release.",
+ "reviewed": [
+  {
+   "kind": "format",
+   "hex": "2900000000000000496e76616c696420",
+   "what": "The end of one message, zero padding and the word 'Invalid ' of the next (a table of error texts of a library)."
+  },
+  {
+   "kind": "format",
+   "hex": "312c2033322c20302c20302c20302c20302c20",
+   "what": "A list of small numbers written as text ('1, 32, 0, 0, 0, 0, ') in launcher/ps2core.py; translated code writes its number lists the same way."
+  },
+  {
+   "kind": "format",
+   "what": "Part of the magic text 'Sony PS2 Memory Card Format ' that starts every PlayStation 2 memory card. The runtime writes it into a new card file; it is the published card format.",
+   "hex": "536f6e7920505332204d656d6f727920"
+  },
+  {
+   "kind": "format",
+   "what": "Part of the magic text 'Sony PS2 Memory Card Format ' that starts every PlayStation 2 memory card. The runtime writes it into a new card file; it is the published card format.",
+   "hex": "6f7279204361726420466f726d617420"
+  },
+  {
+   "kind": "name",
+   "text": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000sceCdRead",
+   "what": "Name of a PlayStation 2 system function or format. The runtime answers the call of that name; the game's program imports it by the same name."
+  },
+  {
+   "kind": "name",
+   "text": "\u0000\u0000\u0000\u0000\u0000StartThread",
+   "what": "Name of a PlayStation 2 system function or format. The runtime answers the call of that name; the game's program imports it by the same name."
+  },
+  {
+   "kind": "name",
+   "text": "\u0000\u0000\u0000\u0000sceCdSearchFile",
+   "what": "Name of a PlayStation 2 system function or format. The runtime answers the call of that name; the game's program imports it by the same name."
+  },
+  {
+   "kind": "name",
+   "text": "(\"TK5DATA4.BIN\", ",
+   "what": "The name of a file on the disc, written as text in tools/player/translate.py. The translation's table names the same file. A name is a fact."
+  },
+  {
+   "kind": "name",
+   "text": "Christie Monteiro",
+   "what": "Name of a fighter. games/t5ps2/profile.json lists the fighters by name for the lobby; the disc's program has the same name. A name is a fact."
+  },
+  {
+   "kind": "name",
+   "text": "DelayThread\u0000\u0000\u0000\u0000\u0000",
+   "what": "Name of a PlayStation 2 system function or format. The runtime answers the call of that name; the game's program imports it by the same name."
+  },
+  {
+   "kind": "name",
+   "text": "Heihachi Mishima",
+   "what": "Name of a fighter. games/t5ps2/profile.json lists the fighters by name for the lobby; the disc's program has the same name. A name is a fact."
+  },
+  {
+   "kind": "name",
+   "text": "RegisterLibraryEntries",
+   "what": "Name of a PlayStation 2 system function or format. The runtime answers the call of that name; the game's program imports it by the same name."
+  },
+  {
+   "kind": "name",
+   "text": "TEKKEN TAG TOURNAMENT",
+   "what": "The title of the game, a name."
+  },
+  {
+   "kind": "name",
+   "text": "TEKKEN TAG TOURNAMENT\u0000\u0000\u0000",
+   "what": "The title of the game, a name."
+  },
+  {
+   "kind": "name",
+   "text": "sceSifGetOtherData",
+   "what": "Name of a PlayStation 2 system function or format. The runtime answers the call of that name; the game's program imports it by the same name."
+  },
+  {
+   "kind": "number",
+   "hex": "000000000000000000000000cdcc4c3ecdcc4c3ecdcc4c3e",
+   "what": "A few simple numbers as 32-bit floats (0, 0.2, 0.8, 1, -1 or 255, repeated) with zero padding."
+  },
+  {
+   "kind": "number",
+   "hex": "00000000000000000000803f0000803f0000000000000000000080bf0000803f0000000000000000",
+   "what": "A few simple numbers as 32-bit floats (0, 0.2, 0.8, 1, -1 or 255, repeated) with zero padding."
+  },
+  {
+   "kind": "number",
+   "hex": "00000000cdcc4c3ecdcc4c3ecdcc4c3e",
+   "what": "A few simple numbers as 32-bit floats (0, 0.2, 0.8, 1, -1 or 255, repeated) with zero padding."
+  },
+  {
+   "kind": "number",
+   "hex": "000038e7010038e701b8000000b8000000",
+   "what": "A position on the disc (0x01E73800, twice) and the number 0xB8 (twice). The disc reader knows the layout of the image; the image's own directory holds the same numbers. Addresses and sizes are facts."
+  },
+  {
+   "kind": "number",
+   "hex": "00007f4300007f4300007f430000803f",
+   "what": "A few simple numbers as 32-bit floats (0, 0.2, 0.8, 1, -1 or 255, repeated) with zero padding."
+  },
+  {
+   "kind": "number",
+   "hex": "00080009000a000b000c000d000e001000",
+   "what": "Eight 16-bit numbers that count up from 8 to 14 and then 16: one step of a small counting table in a library of ps2play.exe."
+  },
+  {
+   "kind": "number",
+   "hex": "010801090109010a010a010b010b010c010c010d010d01",
+   "what": "Neighbouring Unicode code points as 16- or 32-bit numbers: a character class or case table of a C library, which the game's program also links."
+  },
+  {
+   "kind": "number",
+   "hex": "0c0000bc0c0000be0c0000bf0c0000c00c0000",
+   "what": "Neighbouring Unicode code points as 16- or 32-bit numbers: a character class or case table of a C library, which the game's program also links."
+  },
+  {
+   "kind": "number",
+   "hex": "cc4c3fcdcc4c3fcdcc4c3fcdcc4c3f000000000000000000000000",
+   "what": "A few simple numbers as 32-bit floats (0, 0.2, 0.8, 1, -1 or 255, repeated) with zero padding."
+  },
+  {
+   "kind": "words",
+   "text": "           channel",
+   "what": "Common words in our own text (lobby/ps2lobby/match_driver.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "           channels",
+   "what": "Common words in our own text (lobby/ps2lobby/notify.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " Standardeinstellungen ",
+   "what": "Common words in our own text (docs/tag1/de/ONLINE.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " alle Controller",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_de.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " au premier plan",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_fr.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " automaticamente",
+   "what": "Common words in our own text (docs/tag1/pt-BR/CONTROLS.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " automatiquement",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_fr.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " automatiquement.",
+   "what": "Common words in our own text (docs/tag1/fr/KNOWN_ISSUES.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " character select",
+   "what": "Common words in our own text (launcher/languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " character select ",
+   "what": "Common words in our own text (docs/shared/LOBBY_ERRORS.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " combinaciones de ",
+   "what": "Common words in our own text (docs/tag1/es/KNOWN_ISSUES.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " current game and ",
+   "what": "Common words in our own text (docs/shared/LOBBY_ERRORS.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " das Spiel unter ",
+   "what": "Common words in our own text (launcher/languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " datos del juego ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " de PlayStation 2 ",
+   "what": "Common words in our own text (docs/tag1/es/README.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " de la sauvegarde ",
+   "what": "Common words in our own text (docs/tag1/fr/PRIVACY.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " des Spiels auf d",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_de.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " disponible en la ",
+   "what": "Common words in our own text (docs/tag1/es/TROUBLESHOOTING.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " estas condiciones",
+   "what": "Common words in our own text (launcher/languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " fehlgeschlagen.",
+   "what": "Common words in our own text (launcher/control_languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " freier Speicherplatz",
+   "what": "Common words in our own text (launcher/ps2_languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " gespeichert werden.",
+   "what": "Words of a message in ps2play.exe (our own text or a library's). The disc's program has the same common words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " las instrucciones ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " les conditions ",
+   "what": "Common words in our own text (launcher/languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " les instructions d",
+   "what": "Common words in our own text (docs/tag1/fr/README.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " los datos del juego se ",
+   "what": "Common words in our own text (launcher/languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " los efectos de ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " o desactiva la ",
+   "what": "Words of a message in ps2play.exe (our own text or a library's). The disc's program has the same common words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " para comprobar ",
+   "what": "Common words in our own text (docs/tag1/es/ONLINE.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " player using the ",
+   "what": "Common words in our own text (lobby/ps2lobby/tk_tab.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " predeterminada.",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " predeterminado.",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " registered\n\u0000\u0000\u0000\u0000",
+   "what": "Words of a message in ps2play.exe (our own text or a library's). The disc's program has the same common words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " releasing the ba",
+   "what": "Common words in our own text (lobby/ps2lobby/spectate.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " select another ",
+   "what": "Common words in our own text (docs/shared/GAME_ERRORS.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " the PlayStation ",
+   "what": "Common words in our own text (lobby/ps2lobby/padmap.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " under the followi",
+   "what": "Words of a licence or notice text (licenses/DirectXShaderCompiler.txt). The disc's program has the same common words."
+  },
+  {
+   "kind": "words",
+   "text": " verschiedene Spiel",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_de.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " vor dem Speichern ",
+   "what": "Common words in our own text (docs/tag1/de/ONLINE.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " your controller",
+   "what": "Common words in our own text (docs/shared/LOBBY_ERRORS.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "CONNECTED\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+   "what": "Words of a message in ps2play.exe (our own text or a library's). The disc's program has the same common words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "Cierra la ventana ",
+   "what": "Common words in our own text (docs/tag1/es/QUICKSTART.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "DISCONNECTED\u0000\u0000\u0000\u0000",
+   "what": "Words of a message in ps2play.exe (our own text or a library's). The disc's program has the same common words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "Los datos del juego ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "No hay suficiente espacio libre",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "No hay suficiente espacio libre en ",
+   "what": "Common words in our own text (launcher/ps2_languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "Unknown Extension\u0000\u0000\u0000\u0000\u0000",
+   "what": "Words of a message in ps2play.exe (our own text or a library's). The disc's program has the same common words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "Viewport\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+   "what": "Words of a message in ps2play.exe (our own text or a library's). The disc's program has the same common words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "a la configuraci",
+   "what": "Common words in our own text (docs/tag1/es/CONTROLS.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "a los botones de ",
+   "what": "Common words in our own text (docs/tag1/es/TROUBLESHOOTING.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "a sauvegarde n'est pas ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_fr.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "a una imagen de ",
+   "what": "Common words in our own text (docs/tag1/es/FAQ.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "ado predeterminado",
+   "what": "Common words in our own text (docs/tag1/es/QUICKSTART.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "ar los datos del juego.",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "chargement n'est pas ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_fr.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "ciones antes de ",
+   "what": "Common words in our own text (launcher/languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "ctiva o desactiva",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "e des commandes ",
+   "what": "Common words in our own text (docs/tag1/fr/PRIVACY.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "e la configuraci",
+   "what": "Common words in our own text (docs/tag1/es/FAQ.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "e les instructions ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_fr.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "e pueden guardar ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "eendet das Spiel",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_de.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "en automatisch ge",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_de.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "en der Spieldaten",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_de.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "es commandes du ",
+   "what": "Common words in our own text (docs/tag1/fr/TROUBLESHOOTING.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "haracter select ",
+   "what": "Common words in our own text (lobby/ps2lobby/client.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "lection des personnages",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_fr.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "les conditions d",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_fr.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "mero de asaltos ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "n los botones de",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "n los datos del ",
+   "what": "Common words in our own text (docs/tag1/es/QUICKSTART.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "n los jugadores que ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "what": "Common words in our own text (docs/tag1/es/CONTROLS.md). The disc's program has the same words in a message of its own.",
+   "reads": "n predeterminada",
+   "hex": "b36e2070726564657465726d696e616461"
+  },
+  {
+   "kind": "words",
+   "text": "n't create camera",
+   "what": "Words of a message in ps2play.exe (our own text or a library's). The disc's program has the same common words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "nus de la version ",
+   "what": "Common words in our own text (docs/tag1/fr/KNOWN_ISSUES.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "o predeterminado",
+   "what": "Common words in our own text (docs/tag1/es/ONLINE.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "os del juego de la ",
+   "what": "Common words in our own text (launcher/languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "r a la pantalla ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "r los datos del ",
+   "what": "Common words in our own text (docs/tag1/es/QUICKSTART.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "rgement en cours.",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_fr.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "s automatiquement.",
+   "what": "Common words in our own text (docs/tag1/fr/ONLINE.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "s gauche et droit",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_fr.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "t das Spiel und ",
+   "what": "Common words in our own text (launcher/languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "tasten bewegen, ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_de.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "to the foreground",
+   "what": "Common words in our own text (lobby/ps2lobby/notify.py). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "ung fehlgeschlagen",
+   "what": "Common words in our own text (docs/tag1/de/TROUBLESHOOTING.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "ung fehlgeschlagen.",
+   "what": "Common words in our own text (launcher/languages.json). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "ystem has not been ",
+   "what": "Words of a message in ps2play.exe (our own text or a library's). The disc's program has the same common words in a message of its own."
+  },
+  {
+   "kind": "format",
+   "hex": "4e000000000030313233343536373839",
+   "what": "The end of a number (an address inside ps2play.exe), zero padding and the digits 0 to 9: the start of the digit table of a number formatting library."
+  },
+  {
+   "kind": "words",
+   "hex": "206f662074686520747261696e696e6720",
+   "what": "Common words of our own text (tools/player/compiler.py); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "format",
+   "hex": "20697320616c7265616479206f70656e",
+   "what": "Common words of our own text (launcher/updater.py, launcher/update_languages.json: '{game} is already open'); the disc's program has the same words in a message."
+  }
+ ]
+}

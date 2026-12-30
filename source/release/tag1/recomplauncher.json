@@ -1,0 +1,173 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Tekken Tag Rollback",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your Tekken Tag Tournament USA disc image (.iso, SLUS-20001, v2.00)",
+      "help": "Choose a 2,048-byte sector ISO from your original disc. Keep it in place after setup. The game reads it while you play.",
+      "formats": [{"type": "file", "extensions": ["iso"]}],
+      "check": {"iso9660": "SLUS_200.01", "ids": ["SLUS-20001"]}
+    }
+  ],
+  "prepare": {
+    "program": ["python/python.exe"],
+    "args": ["-I", "{install}/launcher/ps2_cli.py", "--game", "tag1", "prepare", "--iso={input:game}"],
+    "label": "Build Tekken Tag from your disc",
+    "done": [
+      "{install}/game/game.dll",
+      "{install}/game/build_id.txt",
+      "{install}/bin/runtime/ps2play.exe"
+    ]
+  },
+  "start": {
+    "program": ["python/pythonw.exe"],
+    "args": ["-I", "{install}/launcher/ps2_launcher.pyw"],
+    "env": {"PS2L_GAME": "tag1", "PS2G_ISO": "{input:game}"},
+    "opens": "launcher"
+  },
+  "saves": ["{install}/save"],
+  "config": [{"id": "main", "format": "json", "file": [{"path": "{install}/launcher/settings.json"}], "game_path": "iso"}],
+  "settings": [
+    {
+      "id": "resolution",
+      "label": "Internal resolution",
+      "help": "Choose Native for better speed. Higher settings round up to whole multiples of the original resolution.",
+      "defaults": {"resolution": "auto"},
+      "choices": [
+        {"label": "Auto", "set": {"resolution": "auto"}},
+        {"label": "Native", "set": {"resolution": "native"}},
+        {"label": "1080p", "set": {"resolution": "1080p"}},
+        {"label": "1440p", "set": {"resolution": "1440p"}},
+        {"label": "4K", "set": {"resolution": "4k"}}
+      ]
+    },
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "defaults": {"renderer": "auto"},
+      "choices": [
+        {"label": "Auto", "set": {"renderer": "auto"}},
+        {"label": "Vulkan", "set": {"renderer": "vulkan"}},
+        {"label": "Direct3D 12", "set": {"renderer": "d3d12"}},
+        {"label": "Direct3D 11", "set": {"renderer": "d3d11"}},
+        {"label": "Software (slow)", "set": {"renderer": "software"}}
+      ]
+    },
+    {
+      "id": "aspect",
+      "label": "Aspect ratio",
+      "defaults": {"aspect": "4:3"},
+      "choices": [
+        {"label": "4:3", "set": {"aspect": "4:3"}},
+        {"label": "16:9 (stretched)", "set": {"aspect": "16:9"}}
+      ]
+    },
+    {
+      "id": "filter",
+      "label": "Display filter",
+      "defaults": {"filter": "sharp"},
+      "choices": [
+        {"label": "Sharp", "set": {"filter": "sharp"}},
+        {"label": "Smooth", "set": {"filter": "smooth"}}
+      ]
+    },
+    {
+      "id": "aa",
+      "label": "Anti-aliasing",
+      "defaults": {"aa": "true"},
+      "choices": [
+        {"label": "On", "set": {"aa": "true"}},
+        {"label": "Off", "set": {"aa": "false"}}
+      ]
+    },
+    {
+      "id": "unlock_all",
+      "label": "All fighters unlocked (your save stays as it is)",
+      "defaults": {"unlock_all": "true"},
+      "choices": [
+        {"label": "On", "set": {"unlock_all": "true"}},
+        {"label": "Off", "set": {"unlock_all": "false"}}
+      ]
+    },
+    {
+      "id": "fullscreen",
+      "label": "Fullscreen",
+      "defaults": {"fullscreen": "false"},
+      "choices": [
+        {"label": "Off", "set": {"fullscreen": "false"}},
+        {"label": "On", "set": {"fullscreen": "true"}}
+      ]
+    },
+    {
+      "id": "vsync",
+      "label": "Vertical sync",
+      "defaults": {"vsync": "true"},
+      "choices": [
+        {"label": "Off", "set": {"vsync": "false"}},
+        {"label": "On", "set": {"vsync": "true"}}
+      ]
+    },
+    {
+      "id": "show_fps",
+      "label": "Show frame rate",
+      "defaults": {"show_fps": "false"},
+      "choices": [
+        {"label": "Off", "set": {"show_fps": "false"}},
+        {"label": "On", "set": {"show_fps": "true"}}
+      ]
+    },
+    {
+      "id": "sound",
+      "label": "Sound",
+      "defaults": {"sound": "true"},
+      "choices": [
+        {"label": "Off", "set": {"sound": "false"}},
+        {"label": "On", "set": {"sound": "true"}}
+      ]
+    },
+    {
+      "id": "language",
+      "label": "Launcher language",
+      "help": "The launcher uses this language the next time it opens.",
+      "defaults": {"language": "auto"},
+      "choices": [
+        {"label": "Auto", "set": {"language": "auto"}},
+        {"label": "English", "set": {"language": "en"}},
+        {"label": "Deutsch", "set": {"language": "de"}},
+        {"label": "Español", "set": {"language": "es"}},
+        {"label": "Français", "set": {"language": "fr"}},
+        {"label": "Português (Brasil)", "set": {"language": "pt-BR"}},
+        {"label": "日本語", "set": {"language": "ja"}},
+        {"label": "한국어", "set": {"language": "ko"}}
+      ]
+    }
+  ],
+  "folders": {
+    "logs": [{"path": "{install}/logs"}],
+    "saves": [{"path": "{install}/save"}]
+  },
+  "actions": [
+    {"id": "logs", "label": "Open logs", "open": "logs"},
+    {"id": "saves", "label": "Open saves and controls", "open": "saves"}
+  ],
+  "exit_codes": {
+    "1": "Check the logs and extract the complete release again.",
+    "2": "Check the launch options.",
+    "6": "The match stopped or the game could not save. Check logs/launcher/last_run.log.",
+    "7": "The game window closed during a session.",
+    "13": "Check the game log. For a graphics error, try another renderer. If the games went out of sync, compare both builds.",
+    "20": "Choose your Tekken Tag Tournament USA disc image (.iso, SLUS-20001, v2.00).",
+    "21": "The build failed. Check logs/build_game.log and run setup again.",
+    "22": "Game files are missing. Run setup again.",
+    "23": "Make sure you can read and write the game folder.",
+    "24": "Close the other game or setup window first.",
+    "25": "Free at least 1 GiB on the game drive and run setup again."
+  },
+  "system": {
+    "windows": {"version": "10"},
+    "minimum": {"os": "Windows 10 or 11 (64-bit)", "cpu": "64-bit x86"}
+  }
+}

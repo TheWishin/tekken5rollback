@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of the few standard headers game.dll is compiled with on the player's PC (engine/gamedll/README.md): only what the
+// engine's public headers and translated code use. No Visual Studio, no Windows SDK, no C++ library.
+#pragma once
+// The same C functions the host's code gets from its C library: game.dll jumps to the host's (host_api.inc), so
+// translated code and engine compute every value with one implementation.
+extern "C" {
+double sqrt(double x);
+float sqrtf(float x);
+float atan2f(float y, float x);
+float atanf(float x);
+float sinf(float x);
+float expf(float x);
+}
+namespace std {
+inline double sqrt(double x) { return ::sqrt(x); }
+inline float sqrt(float x) { return ::sqrtf(x); }
+inline double fabs(double x) { return __builtin_fabs(x); }
+inline float fabs(float x) { return __builtin_fabsf(x); }
+inline double abs(double x) { return __builtin_fabs(x); }
+inline float abs(float x) { return __builtin_fabsf(x); }
+inline float atan2(float y, float x) { return ::atan2f(y, x); }
+inline float atan(float x) { return ::atanf(x); }
+inline float sin(float x) { return ::sinf(x); }
+inline float exp(float x) { return ::expf(x); }
+}

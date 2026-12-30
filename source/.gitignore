@@ -1,0 +1,15 @@
+build*/
+private/
+generated/
+__pycache__/
+*.iso
+*.bin
+*.elf
+*.ELF
+SLUS_*
+SCES_*
+*.ps2
+*.state
+*.ppm
+*.pdb
+*.log

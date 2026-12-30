@@ -1,0 +1,35 @@
+[en]
+Ready to play: the game comes built.
+- Choose your own disc image of Tekken 5 PAL (SCES-53202) and press PLAY. The launcher checks the image once; nothing is compiled on your PC.
+- No build tools any more: no LLVM, Visual Studio, Windows SDK, CMake or Ninja is downloaded. The download is about 32 MB.
+- Includes the Visual C++ runtime the game needs. No administrator rights.
+- Your saves, settings, language and disc path are kept. Automatic updates, the five languages and RecompLauncher support are unchanged.
+- The game is the same program as before: same engine, same IronGS 0.2.0, same EE, VU0 and VU1 code and SIMD paths.
+[es]
+Listo para jugar: el juego viene compilado.
+- Elige tu propia imagen de disco de Tekken 5 PAL (SCES-53202) y pulsa JUGAR. El launcher comprueba la imagen una vez; no se compila nada en tu PC.
+- Ya no hay herramientas de compilación: no se descarga LLVM, Visual Studio, Windows SDK, CMake ni Ninja. La descarga ocupa unos 32 MB.
+- Incluye el runtime de Visual C++ que necesita el juego. Sin permisos de administrador.
+- Se conservan tus partidas, la configuración, el idioma y la ruta del disco. Las actualizaciones automáticas, los cinco idiomas y la compatibilidad con RecompLauncher no cambian.
+- El juego es el mismo programa que antes: mismo motor, mismo IronGS 0.2.0, mismo código EE, VU0 y VU1 y mismas rutas SIMD.
+[fr]
+Prêt à jouer : le jeu est fourni compilé.
+- Choisissez votre propre image disque de Tekken 5 PAL (SCES-53202) et appuyez sur JOUER. Le launcher vérifie l'image une fois ; rien n'est compilé sur votre PC.
+- Plus d'outils de compilation : ni LLVM, ni Visual Studio, ni Windows SDK, ni CMake, ni Ninja ne sont téléchargés. Le téléchargement fait environ 32 Mo.
+- Inclut le runtime Visual C++ dont le jeu a besoin. Aucun droit d'administrateur.
+- Vos sauvegardes, réglages, langue et chemin du disque sont conservés. Les mises à jour automatiques, les cinq langues et la prise en charge de RecompLauncher ne changent pas.
+- Le jeu est le même programme qu'avant : même moteur, même IronGS 0.2.0, même code EE, VU0 et VU1 et mêmes chemins SIMD.
+[de]
+Spielbereit: Das Spiel wird fertig erstellt geliefert.
+- Wähle dein eigenes Disc-Image von Tekken 5 PAL (SCES-53202) und drücke SPIELEN. Der Launcher prüft das Image einmal; auf deinem PC wird nichts kompiliert.
+- Keine Build-Werkzeuge mehr: Weder LLVM noch Visual Studio, Windows SDK, CMake oder Ninja werden heruntergeladen. Der Download umfasst etwa 32 MB.
+- Enthält die Visual-C++-Laufzeit, die das Spiel braucht. Keine Administratorrechte.
+- Spielstände, Einstellungen, Sprache und Disc-Pfad bleiben erhalten. Automatische Updates, die fünf Sprachen und die RecompLauncher-Unterstützung bleiben gleich.
+- Das Spiel ist dasselbe Programm wie zuvor: gleiche Engine, gleiches IronGS 0.2.0, gleicher EE-, VU0- und VU1-Code und gleiche SIMD-Pfade.
+[it]
+Pronto per giocare: il gioco arriva già compilato.
+- Scegli la tua immagine disco di Tekken 5 PAL (SCES-53202) e premi GIOCA. Il launcher verifica l'immagine una volta; sul tuo PC non si compila nulla.
+- Niente più strumenti di compilazione: non si scaricano LLVM, Visual Studio, Windows SDK, CMake né Ninja. Il download è di circa 32 MB.
+- Include il runtime Visual C++ necessario al gioco. Nessun permesso di amministratore.
+- Salvataggi, impostazioni, lingua e percorso del disco vengono conservati. Aggiornamenti automatici, cinque lingue e supporto RecompLauncher restano invariati.
+- Il gioco è lo stesso programma di prima: stesso motore, stesso IronGS 0.2.0, stesso codice EE, VU0 e VU1 e stessi percorsi SIMD.

@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 IronGS contributors. Port of src/cpuref/cpuref_draw.cpp,
+// Copyright 2026 GT4Recomp contributors (Apache-2.0).
+//
+// Lab: the pass variant of hw_tri_raster_game.comp (COREGS_CORE2_TRI_PASS=1 with COREGS_CORE2_TRI_COMPUTE=1,
+// no interlock). Same pixel semantics (cpuref port: 64-bit edges + top-left, double barycentrics, IronGS pixel core), but
+// one dispatch for a run of consecutive batches: each triangle names its batch (state block, texture, vertices), the tile
+// lists hold the run's triangles in emission order, one invocation owns one pixel across the whole run. TILE = 8 or 16.
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_ARB_gpu_shader_int64 : require
+#extension GL_EXT_nonuniform_qualifier : require
+#include "hw_pixel_core.glsl"
+// F15 point 5 (diagnostic only, never the default): TRI_REAL=float and/or TRI_WIDE=int build the cost variants
+// (COREGS_CORE2_TRI_PRECISION=f: float barycentrics; fi: float and 32-bit edges). They are NOT exact.
+#ifndef TRI_REAL
+#define TRI_REAL double
+#endif
+#ifndef TRI_WIDE
+#define TRI_WIDE int64_t
+#endif
+#define REAL TRI_REAL
+#define WIDE TRI_WIDE
+
+layout(constant_id = 0) const uint TILE = 16u;
+layout(local_size_x_id = 0, local_size_y_id = 1) in;
+// One dispatch per run of consecutive eligible batches into the same frame and depth (lab): set 0 is the first
+// batch's draw set (frame, depth, palette image); set 1: 0 vertex ring, 1 this slot's pass lists, 2 the uniform ring (each
+// batch's pixel state block as words), 3 the run's memory textures. Only non-empty tiles are dispatched (tile_ids).
+layout(set = 0, binding = 1, r32ui) uniform uimage2D hw_frame;
+layout(set = 0, binding = 2, r32ui) uniform uimage2D hw_depth;
+layout(set = 0, binding = 4, r32ui) uniform readonly uimage2D hw_texels_scaled;
+layout(std430, set = 1, binding = 0) readonly buffer Ring { uint r[]; };
+layout(std430, set = 1, binding = 1) readonly buffer Lists { uint L[]; };
+layout(std430, set = 1, binding = 2) readonly buffer States { uint U[]; };
+layout(set = 1, binding = 3, r32ui) uniform readonly uimage2D tex_arr[32];
+layout(push_constant) uniform Push {
+    uint tri_base;    // word in L of triangle record 0 (4 words: batch, first vertex, x0 | y0 << 16, x1 | y1 << 16)
+    uint batch_base;  // word in L of batch record 0 (8 words: state word in U, texture index, vertex word in r, push word, bias x, bias y)
+    uint tile_start;  // word in L of the tile list starts (tiles_x * tiles_y + 1)
+    uint tile_list;
+    uint tile_ids;    // word in L of the non-empty tile numbers (one workgroup each)
+    uint tiles_x;
+    int origin_x;
+    int origin_y;
+    int limit_x;
+    int limit_y;
+} pc;
+uint sb = 0u;
+uint g_tex = 0u;
+uint g_push = 0u;
+#define ST(i) U[sb + uint(i)]
+
+REAL lerp3(REAL a, REAL b, REAL c, REAL w0, REAL w1, REAL w2) {
+    if (a == b && b == c) return a;
+    precise REAL v = w0 * a + w1 * b + w2 * c;
+    return v;
+}
+int to_byte(REAL v) {
+    if (!(v > 0.0)) return 0;
+    if (v >= 255.0) return 255;
+    return int(v);
+}
+int to_texel_104d(REAL texels) {
+    precise REAL scaled = floor(texels * 16.0);
+    if (scaled > 1.0e9) return 1000000000;
+    if (scaled < -1.0e9) return -1000000000;
+    return int(scaled);
+}
+int wrap_texel(int texel, uint log2_size, uint mode, uint mn, uint mx) {
+    int last = int((1u << log2_size) - 1u);
+    if (mode == 0u) return texel & last;
+    if (mode == 1u) return clamp(texel, 0, last);
+    if (mode == 2u) return clamp(texel, int(mn), int(mx));
+    return (texel & int(mn)) | int(mx);
+}
+int g_palette_row = 0;
+ivec4 fetch_texel(int x, int y) {
+    if (ST(27) == HW_TEXEL_INDEXED) {
+        uint index = imageLoad(tex_arr[nonuniformEXT(g_tex)], ivec2(x, y)).x & 255u;
+        uint entry = imageLoad(hw_texels_scaled, ivec2(int(index), g_palette_row)).x;
+        return hw_texel_colour(HW_TEXEL_RGBA8, entry, ST(28), ST(29), ST(30) != 0u);
+    }
+    uint raw = imageLoad(tex_arr[nonuniformEXT(g_tex)], ivec2(x + int(ST(45)), y + int(ST(46)))).x;
+    return hw_texel_colour(ST(27), raw, ST(28), ST(29), ST(30) != 0u);
+}
+ivec4 sample_texture(int uvs, int uvt) {
+    if (ST(36) == 0u && (g_push & 0x80000000u) == 0u) {
+        return fetch_texel(wrap_texel(uvs >> 4, ST(43), ST(37), ST(39), ST(40)),
+                           wrap_texel(uvt >> 4, ST(44), ST(38), ST(41), ST(42)));
+    }
+    int bs = uvs - 8, bt = uvt - 8;
+    int x0 = wrap_texel(bs >> 4, ST(43), ST(37), ST(39), ST(40));
+    int x1 = wrap_texel((bs >> 4) + 1, ST(43), ST(37), ST(39), ST(40));
+    int y0 = wrap_texel(bt >> 4, ST(44), ST(38), ST(41), ST(42));
+    int y1 = wrap_texel((bt >> 4) + 1, ST(44), ST(38), ST(41), ST(42));
+    int fx = bs & 15, fy = bt & 15;
+    ivec4 c00 = fetch_texel(x0, y0), c10 = fetch_texel(x1, y0), c01 = fetch_texel(x0, y1), c11 = fetch_texel(x1, y1);
+    return (c00 * ((16 - fx) * (16 - fy)) + c10 * (fx * (16 - fy)) + c01 * ((16 - fx) * fy) + c11 * (fx * fy)) >> 8;
+}
+ivec4 unpack_rgba(uint p) { return ivec4(int(p & 0xFFu), int((p >> 8) & 0xFFu), int((p >> 16) & 0xFFu), int(p >> 24)); }
+WIDE edge_fn(WIDE ax, WIDE ay, WIDE bx, WIDE by, WIDE px, WIDE py) {
+    return (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+}
+
+void main() {
+    const uint tile = L[pc.tile_ids + gl_WorkGroupID.x];
+    const int px = pc.origin_x + int((tile % pc.tiles_x) * TILE + gl_LocalInvocationID.x);
+    const int py = pc.origin_y + int((tile / pc.tiles_x) * TILE + gl_LocalInvocationID.y);
+    if (px >= pc.limit_x || py >= pc.limit_y) return;
+    const uint begin = L[pc.tile_start + tile], end = L[pc.tile_start + tile + 1u];
+    const ivec2 pixel = ivec2(px, py);
+    uint frame = imageLoad(hw_frame, pixel).x;
+    uint depth = imageLoad(hw_depth, pixel).x;
+    bool frame_written = false, depth_written = false;
+    const WIDE qx = WIDE(px) * WIDE(16), qy = WIDE(py) * WIDE(16);
+    uint current = 0xFFFFFFFFu;
+    uint vert_base = 0u;
+    int bias_x = 0, bias_y = 0;
+    HwPixelState s;
+    for (uint k = begin; k < end; ++k) {
+        const uint rec = pc.tri_base + L[pc.tile_list + k] * 4u;
+        const uint lo = L[rec + 2u], hi = L[rec + 3u];
+        if (px < int(lo & 0xFFFFu) || py < int(lo >> 16) || px > int(hi & 0xFFFFu) || py > int(hi >> 16)) continue;
+        const uint batch = L[rec];
+        if (batch != current) {  // the batch's own state, texture and vertices (the per-pixel order crosses batches)
+            current = batch;
+            const uint bb = pc.batch_base + batch * 8u;
+            sb = L[bb]; g_tex = L[bb + 1u]; vert_base = L[bb + 2u]; g_push = L[bb + 3u]; bias_x = int(L[bb + 4u]); bias_y = int(L[bb + 5u]);
+            s.format = ST(0); s.fbmsk = ST(1); s.fba = ST(2); s.dither = 0u; s.dimx_lo = 0u; s.dimx_hi = 0u;
+            s.ate = ST(6); s.atst = ST(7); s.afail = ST(8); s.aref = ST(9); s.date_on = ST(10); s.datm = ST(11);
+            s.ztest = ST(12); s.ztst = ST(13); s.zmsk = ST(14); s.zformat = ST(15); s.blend_on = ST(16); s.pabe = ST(17);
+            s.blend_a = ST(18); s.blend_b = ST(19); s.blend_c = ST(20); s.blend_d = ST(21); s.fix = ST(22); s.colclamp = ST(23);
+        }
+        const uint va = vert_base + L[rec + 1u] * 8u, vb = va + 8u, vc = va + 16u;
+        const uint xya = r[va + 4u], xyb = r[vb + 4u], xyc = r[vc + 4u];
+        const WIDE ax = WIDE((int(xya << 16) >> 16) + bias_x), ay = WIDE((int(xya) >> 16) + bias_y);
+        const WIDE bx = WIDE((int(xyb << 16) >> 16) + bias_x), by = WIDE((int(xyb) >> 16) + bias_y);
+        const WIDE cx = WIDE((int(xyc << 16) >> 16) + bias_x), cy = WIDE((int(xyc) >> 16) + bias_y);
+        const WIDE area = edge_fn(ax, ay, bx, by, cx, cy);
+        if (area == WIDE(0)) continue;
+        const WIDE sgn = area > WIDE(0) ? WIDE(1) : -WIDE(1);
+        const WIDE e0 = edge_fn(bx, by, cx, cy, qx, qy), e1 = edge_fn(cx, cy, ax, ay, qx, qy), e2 = edge_fn(ax, ay, bx, by, qx, qy);
+        const WIDE e[3] = WIDE[3](e0, e1, e2);
+        const WIDE dx[3] = WIDE[3]((cx - bx) * sgn, (ax - cx) * sgn, (bx - ax) * sgn);
+        const WIDE dy[3] = WIDE[3]((cy - by) * sgn, (ay - cy) * sgn, (by - ay) * sgn);
+        bool inside = true;
+        for (int i = 0; i < 3; ++i) {
+            const WIDE v = e[i] * sgn;
+            if (v < WIDE(0) || (v == WIDE(0) && !(dy[i] < WIDE(0) || (dy[i] == WIDE(0) && dx[i] > WIDE(0))))) { inside = false; break; }
+        }
+        if (!inside) continue;
+        const REAL den = REAL(area);
+        const REAL w0 = REAL(e0) / den, w1 = REAL(e1) / den, w2 = REAL(e2) / den;
+        const ivec4 c0 = unpack_rgba(r[va + 2u]), c1 = unpack_rgba(r[vb + 2u]), c2 = unpack_rgba(r[vc + 2u]);
+        const ivec4 frag = ivec4(to_byte(lerp3(c0.r, c1.r, c2.r, w0, w1, w2)), to_byte(lerp3(c0.g, c1.g, c2.g, w0, w1, w2)),
+                                 to_byte(lerp3(c0.b, c1.b, c2.b, w0, w1, w2)), to_byte(lerp3(c0.a, c1.a, c2.a, w0, w1, w2)));
+        ivec4 colour = frag;
+        if (ST(24) != 0u) {
+            int uvs, uvt;
+            if (ST(35) != 0u) {
+                const uint uva = r[va + 6u], uvb = r[vb + 6u], uvc = r[vc + 6u];
+                uvs = to_texel_104d(lerp3(REAL(uva & 0xFFFFu), REAL(uvb & 0xFFFFu), REAL(uvc & 0xFFFFu), w0, w1, w2) / 16.0);
+                uvt = to_texel_104d(lerp3(REAL(uva >> 16), REAL(uvb >> 16), REAL(uvc >> 16), w0, w1, w2) / 16.0);
+            } else {
+                const REAL S = lerp3(REAL(uintBitsToFloat(r[va])), REAL(uintBitsToFloat(r[vb])), REAL(uintBitsToFloat(r[vc])), w0, w1, w2);
+                const REAL T = lerp3(REAL(uintBitsToFloat(r[va + 1u])), REAL(uintBitsToFloat(r[vb + 1u])), REAL(uintBitsToFloat(r[vc + 1u])), w0, w1, w2);
+                const REAL Q = lerp3(REAL(uintBitsToFloat(r[va + 3u])), REAL(uintBitsToFloat(r[vb + 3u])), REAL(uintBitsToFloat(r[vc + 3u])), w0, w1, w2);
+                const REAL q = Q == 0.0 ? 1.0 : Q;
+                precise REAL us = (S / q) * REAL(1u << ST(43));
+                precise REAL ut = (T / q) * REAL(1u << ST(44));
+                uvs = to_texel_104d(us);
+                uvt = to_texel_104d(ut);
+            }
+            const uint row = r[va + 7u] >> 16;  // the provoking (first) vertex's palette row plus one, as the uber pipeline
+            g_palette_row = int(row != 0u ? row - 1u : ST(46));
+            colour = hw_texture_function(ST(25), ST(26) != 0u, sample_texture(uvs, uvt), frag);
+        }
+        if (ST(31) != 0u) {
+            const int fog = to_byte(lerp3(REAL(r[va + 7u] & 0xFFu), REAL(r[vb + 7u] & 0xFFu), REAL(r[vc + 7u] & 0xFFu), w0, w1, w2));
+            colour.r = (fog * colour.r + (255 - fog) * int(ST(32))) >> 8;
+            colour.g = (fog * colour.g + (255 - fog) * int(ST(33))) >> 8;
+            colour.b = (fog * colour.b + (255 - fog) * int(ST(34))) >> 8;
+        }
+        const REAL z = lerp3(REAL(r[va + 5u]), REAL(r[vb + 5u]), REAL(r[vc + 5u]), w0, w1, w2);
+        HwFragment f;
+        f.x = uint(px); f.y = uint(py); f.colour = colour;
+        f.z = !(z > 0.0) ? 0u : z >= 4294967040.0 ? 4294967040u : uint(z);
+        const HwOutcome o = hw_process_pixel(s, f, frame, depth);
+        if (o.frame_written) {
+            frame = ST(47) != 0u && s.format == HW_FORMAT_CT24 ? (o.frame_stored & 0x00FFFFFFu) | (frame & 0xFF000000u)
+                                                                            : o.frame_stored;
+            frame_written = true;
+        }
+        if (o.depth_written) {
+            depth = o.depth_stored;
+            depth_written = true;
+        }
+    }
+    if (frame_written) imageStore(hw_frame, pixel, uvec4(frame));
+    if (depth_written) imageStore(hw_depth, pixel, uvec4(depth));
+}

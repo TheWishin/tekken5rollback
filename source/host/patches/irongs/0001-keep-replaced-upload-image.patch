@@ -1,0 +1,165 @@
+IronGS Core 0.1.0-rc.2: keep a replaced upload image until the GPU is done with it
+
+The presentation step copies the composed picture into an upload image of the same size. When the size of that picture
+changed, ensure_upload() destroyed the old image at once, while an earlier drawing could still write it. With the graphics
+card busy (another program, a high internal resolution) that lasts longer than a frame: a write to freed memory, and the
+device was lost (VK_ERROR_DEVICE_LOST), a black window from then on. With the Lanczos filter the size changes at the second
+picture of every start: the first one is presented before the size of the window's picture is known.
+
+Now the old image and its buffer are kept until the fence of every other frame slot was waited for once. An upload that could
+not be made completely (no memory left) is taken apart again; before, the next frame used its image without memory.
+
+Applies to src/hw_gs_backend.cpp of the IronGS Core source in the Tekken 4 Native Recomp 0.3.0 source archive (Apache-2.0).
+---
+diff --git a/src/hw_gs_backend.cpp b/src/hw_gs_backend.cpp
+index 3740276..ed18ef3 100644
+--- a/src/hw_gs_backend.cpp
++++ b/src/hw_gs_backend.cpp
+@@ -3,6 +3,8 @@
+ // Written from the TASK-026 specification (docs/hw-renderer-spec), clean room per decision 0069.
+ // Implements chapter 12.3 (stubs for the GS data path), 12.5 (device, presentation, pacing
+ // entry), 12.6 (feature report) and 13.6 (swapchain, RDNA4 recreation rule) at milestone M0.
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: an upload image replaced by one of another size is
++// kept until no drawing on the GPU reads it any more (retired_uploads).
+ 
+ #include "coregs/caps.h"
+ #include "coregs/version.h"
+@@ -52,6 +54,7 @@
+ #include <cstring>
+ #include <stdexcept>
+ #include <utility>
++#include <vector>
+ 
+ namespace coregs {
+ namespace {
+@@ -508,6 +511,12 @@ struct Renderer::Impl {
+     std::uint32_t height = 0;
+     std::uint32_t levels = 1;  // IN-375: mip levels for the downscale of an upscaled frame
+   } upload;
++  // Uploads replaced by one of another size, each with the slots whose drawing may still read it on the GPU (one bit per slot).
++  struct RetiredUpload {
++    FrameUpload upload;
++    std::uint32_t slots = 0;
++  };
++  std::vector<RetiredUpload> retired_uploads;
+ 
+   ~Impl() { shutdown(); }
+ 
+@@ -529,7 +538,7 @@ struct Renderer::Impl {
+     pacer_close();  // the presentation thread is joined before anything it uses goes
+     device_wait_idle();
+     frametime_close();
+-    destroy_upload();
++    destroy_uploads();
+     renderer.reset();  // GPU drawer resources are released before the device
+     destroy_swapchain();
+     if (device) {
+@@ -571,20 +580,47 @@ struct Renderer::Impl {
+     return false;
+   }
+ 
+-  void destroy_upload() {
++  void destroy_upload(FrameUpload &old) {
+     if (!device) return;
+-    if (upload.mapped) coregs_hwd_vkUnmapMemory(device, upload.buffer_memory);
+-    if (upload.buffer) coregs_hwd_vkDestroyBuffer(device, upload.buffer, nullptr);
+-    if (upload.buffer_memory) coregs_hwd_vkFreeMemory(device, upload.buffer_memory, nullptr);
+-    if (upload.image) coregs_hwd_vkDestroyImage(device, upload.image, nullptr);
+-    if (upload.image_memory) coregs_hwd_vkFreeMemory(device, upload.image_memory, nullptr);
+-    upload = FrameUpload{};
++    if (old.mapped) coregs_hwd_vkUnmapMemory(device, old.buffer_memory);
++    if (old.buffer) coregs_hwd_vkDestroyBuffer(device, old.buffer, nullptr);
++    if (old.buffer_memory) coregs_hwd_vkFreeMemory(device, old.buffer_memory, nullptr);
++    if (old.image) coregs_hwd_vkDestroyImage(device, old.image, nullptr);
++    if (old.image_memory) coregs_hwd_vkFreeMemory(device, old.image_memory, nullptr);
++    old = FrameUpload{};
++  }
++
++  // The GPU is idle (shutdown): everything goes.
++  void destroy_uploads() {
++    for (RetiredUpload &old : retired_uploads) destroy_upload(old.upload);
++    retired_uploads.clear();
++    destroy_upload(upload);
++  }
++
++  // The drawing of `slot` is finished (its fence was waited for): a retired upload goes when no other slot's drawing is left.
++  void release_uploads(std::uint32_t slot) {
++    for (RetiredUpload &old : retired_uploads) {
++      old.slots &= ~(1u << slot);
++      if (old.slots == 0) destroy_upload(old.upload);
++    }
++    std::erase_if(retired_uploads, [](const RetiredUpload &old) { return old.slots == 0; });
+   }
+ 
+-  // Creates the staging buffer and the RGBA8 image for a width x height frame (no-op when they fit).
+-  bool ensure_upload(std::uint32_t width, std::uint32_t height) {
++  // Creates the staging buffer and the RGBA8 image for a width x height frame (no-op when they fit). `slot` is the slot whose
++  // command buffer is being recorded; its last drawing is finished. The other slots' drawings may still read the old image: with
++  // the card busy (other programs, a high scale) that lasts longer than a frame, and freeing its memory then loses the device.
++  bool ensure_upload(std::uint32_t slot, std::uint32_t width, std::uint32_t height) {
+     if (upload.image && upload.width == width && upload.height == height) return true;
+-    destroy_upload();
++    if (upload.image || upload.buffer) {
++      retired_uploads.push_back({upload, ((1u << frame_slots) - 1u) & ~(1u << slot)});
++      upload = FrameUpload{};
++    }
++    if (create_upload(width, height)) return true;
++    destroy_upload(upload);  // nothing half made stays (no memory left): the next frame tries again
++    return false;
++  }
++
++  bool create_upload(std::uint32_t width, std::uint32_t height) {
+     upload.width = width;
+     upload.height = height;
+     const VkDeviceSize bytes = static_cast<VkDeviceSize>(width) * height * 4;
+@@ -1406,6 +1442,7 @@ struct Renderer::Impl {
+     }
+     vkResetFences(device, 1, &fences[slot]);
+     gs_waits(GsWait::fence, [&] { return vkWaitForFences(device, 1, &draw_fences[slot], VK_TRUE, UINT64_MAX); });
++    release_uploads(slot);
+     vkResetFences(device, 1, &draw_fences[slot]);
+ 
+     // The rendering queue: the picture.
+@@ -1418,7 +1455,7 @@ struct Renderer::Impl {
+     draw_layouts = picture_layouts;
+     draw_final_layout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+     const auto upload_start = std::chrono::steady_clock::now();
+-    if (frame && frame->valid && ensure_upload(frame->width, frame->height)) {
++    if (frame && frame->valid && ensure_upload(slot, frame->width, frame->height)) {
+       if (!shownOnGpu) {
+         // The staging buffer is reused across presents: the previous picture's copy finishes first.
+         const std::uint32_t previous = (slot + frame_slots - 1u) % frame_slots;
+@@ -1659,6 +1696,7 @@ struct Renderer::Impl {
+   // draw_fences). The caller made sure nothing still reads that picture.
+   void draw_picture(std::uint32_t slot, const coregs::writeback::FrameOutput *frame) {
+     gs_waits(GsWait::fence, [&] { return vkWaitForFences(device, 1, &draw_fences[slot], VK_TRUE, UINT64_MAX); });
++    release_uploads(slot);
+     vkResetFences(device, 1, &draw_fences[slot]);
+     VkCommandBuffer cmd = command_buffers[slot];
+     vkResetCommandBuffer(cmd, 0);
+@@ -1669,7 +1707,7 @@ struct Renderer::Impl {
+     draw_layouts = picture_layouts;
+     draw_final_layout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+     const auto upload_start = std::chrono::steady_clock::now();
+-    if (frame && frame->valid && ensure_upload(frame->width, frame->height)) {
++    if (frame && frame->valid && ensure_upload(slot, frame->width, frame->height)) {
+       if (!shownOnGpu) {
+         // The staging buffer is reused across presents: the previous picture's copy finishes first.
+         const std::uint32_t previous = (slot + frame_slots - 1u) % frame_slots;
+@@ -1826,6 +1864,7 @@ struct Renderer::Impl {
+       gs_waits(GsWait::fence, [&] { return vkWaitForFences(device, 1, &fences[older], VK_TRUE, UINT64_MAX); });
+     }
+     gs_waits(GsWait::fence, [&] { return vkWaitForFences(device, 1, &fences[slot], VK_TRUE, UINT64_MAX); });
++    release_uploads(slot);
+ 
+     std::uint32_t index = 0;
+     const VkResult acquired = gs_waits(GsWait::acquire, [&] { return acquire_image(UINT64_MAX, acquire_semaphores[slot], index); });
+@@ -1844,7 +1883,7 @@ struct Renderer::Impl {
+     begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+     vkBeginCommandBuffer(cmd, &begin);
+     const auto upload_start = std::chrono::steady_clock::now();
+-    if (frame && frame->valid && ensure_upload(frame->width, frame->height)) {
++    if (frame && frame->valid && ensure_upload(slot, frame->width, frame->height)) {
+       if (!shownOnGpu) {
+         // The staging buffer is reused across presents: the previous present's copy finishes first (its fence;
+         // IN-355: not the whole device, which would also wait for the frame the renderer just submitted).

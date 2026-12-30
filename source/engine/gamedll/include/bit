@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of the few standard headers game.dll is compiled with on the player's PC (engine/gamedll/README.md): only what the
+// engine's public headers and translated code use. No Visual Studio, no Windows SDK, no C++ library.
+#pragma once
+#include <type_traits>
+namespace std {
+template <class To, class From> constexpr To bit_cast(const From &from) noexcept { return __builtin_bit_cast(To, from); }
+template <class T> constexpr int countl_zero(T x) noexcept {
+    constexpr int bits = sizeof(T) * 8;
+    if (x == 0) return bits;
+    if constexpr (sizeof(T) <= 4) return __builtin_clz(static_cast<unsigned>(x)) - (32 - bits);
+    else return __builtin_clzll(static_cast<unsigned long long>(x));
+}
+template <class T> constexpr int countr_zero(T x) noexcept {
+    constexpr int bits = sizeof(T) * 8;
+    if (x == 0) return bits;
+    if constexpr (sizeof(T) <= 4) return __builtin_ctz(static_cast<unsigned>(x));
+    else return __builtin_ctzll(static_cast<unsigned long long>(x));
+}
+template <class T> constexpr int popcount(T x) noexcept {
+    if constexpr (sizeof(T) <= 4) return __builtin_popcount(static_cast<unsigned>(x));
+    else return __builtin_popcountll(static_cast<unsigned long long>(x));
+}
+}

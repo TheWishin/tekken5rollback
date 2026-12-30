@@ -1,0 +1,19 @@
+{
+  "format": "t5dr-servers/1",
+  "servers": [
+    {
+      "name": "Tekken Tag Rollback",
+      "host": "46.224.146.6",
+      "port": 7811,
+      "tls": "pin",
+      "fingerprint": "924a5f0e0099e31c8889f347897ebc4c84582399407f623431094a6f58cec87d",
+      "udp_ports": [
+        7811,
+        7812
+      ],
+      "region": "EU (Nuremberg)",
+      "note": "The public beta lobby (self-signed certificate, pinned here).",
+      "default": true
+    }
+  ]
+}

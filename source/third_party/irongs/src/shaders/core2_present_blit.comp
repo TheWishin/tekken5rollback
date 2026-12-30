@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 IronGS Core contributors
+//
+// G4: the plain bilinear presentation (COREGS_CORE2_PRESENT_FILTER=bilinear, and frames composed on the CPU) for the graphics
+// APIs without a scaled copy. It is what IronVKGS does with vkCmdBlitImage: `halvings` steps of 2 x 2 box reduction
+// (present_box_halvings, hw_gs_present_rect.hpp), then one bilinear sample per window pixel. The box steps are not rounded to
+// 8 bits in between, so a reduced frame may differ from the blit's by one or two levels in a pixel; without them by the sampler's
+// own precision. Both frames are RGBA8 packed in R32_UINT, red in the low byte.
+#version 450
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0, r32ui) uniform readonly uimage2D source_frame;
+layout(set = 0, binding = 1, r32ui) uniform writeonly uimage2D output_frame;
+
+layout(push_constant) uniform BlitParameters {
+    uint source_width;
+    uint source_height;
+    uint halvings;
+    uint left;
+    uint top;
+    uint width;
+    uint height;
+};
+
+vec4 level_texel(ivec2 at, ivec2 size) {
+    at = clamp(at, ivec2(0), size - 1);
+    int side = 1 << halvings;
+    vec4 sum = vec4(0.0);
+    for (int y = 0; y < side; ++y) {
+        for (int x = 0; x < side; ++x) {
+            uint word = imageLoad(source_frame, at * side + ivec2(x, y)).r;
+            sum += vec4(float(word & 255u), float((word >> 8) & 255u), float((word >> 16) & 255u), float(word >> 24));
+        }
+    }
+    return sum / float(side * side);
+}
+
+void main() {
+    if (gl_GlobalInvocationID.x >= width || gl_GlobalInvocationID.y >= height) return;
+    ivec2 size = ivec2(source_width >> halvings, source_height >> halvings);
+    vec2 at = (vec2(gl_GlobalInvocationID.xy) + 0.5) * vec2(size) / vec2(float(width), float(height)) - 0.5;
+    ivec2 base = ivec2(floor(at));
+    vec2 part = at - floor(at);
+    vec4 upper = mix(level_texel(base, size), level_texel(base + ivec2(1, 0), size), part.x);
+    vec4 lower = mix(level_texel(base + ivec2(0, 1), size), level_texel(base + ivec2(1, 1), size), part.x);
+    uvec4 colour = uvec4(clamp(floor(mix(upper, lower, part.y) + 0.5), 0.0, 255.0));
+    uint word = colour.r | (colour.g << 8) | (colour.b << 16) | (colour.a << 24);
+    imageStore(output_frame, ivec2(gl_GlobalInvocationID.xy) + ivec2(left, top), uvec4(word));
+}

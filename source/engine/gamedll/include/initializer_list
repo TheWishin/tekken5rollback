@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of the few standard headers game.dll is compiled with on the player's PC (engine/gamedll/README.md): only what the
+// engine's public headers and translated code use. No Visual Studio, no Windows SDK, no C++ library.
+#pragma once
+#include <stddef.h>
+namespace std {
+// The layout the compiler builds for this target: first and one past the last.
+template <class T> class initializer_list {
+public:
+    constexpr initializer_list() noexcept = default;
+    constexpr initializer_list(const T *first, const T *last) noexcept : first_(first), last_(last) {}
+    constexpr const T *begin() const noexcept { return first_; }
+    constexpr const T *end() const noexcept { return last_; }
+    constexpr size_t size() const noexcept { return static_cast<size_t>(last_ - first_); }
+
+private:
+    const T *first_ = nullptr, *last_ = nullptr;
+};
+}
