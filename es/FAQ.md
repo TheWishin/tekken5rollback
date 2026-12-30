@@ -25,7 +25,11 @@ Puedes jugar sin conexión y sin cuenta. Si el servidor lo permite, los invitado
 
 ### ¿Qué es el rollback?
 
-El juego puede predecir una acción que tarda en llegar y volver a simular unos fotogramas para corregir la predicción. En esta beta, la partida en línea espera las acciones de ambos jugadores. Puede haber retrasos o pausas. Incluso con el mismo ID de compilación, falta verificar que todas las CPU x64 den resultados idénticos. [Reporta cualquier diferencia](TROUBLESHOOTING.md) e indica en qué asalto apareció.
+El juego muestra tu botón al instante y corrige la imagen si tu rival hizo otra cosa. Las partidas en línea funcionan así, salvo que elijas **Ajustes → Netcode online → Input delay**. Entonces el juego espera las acciones de ambos jugadores. Si uno de los dos eligió input delay, los dos juegan con input delay. Incluso con el mismo ID de compilación, falta verificar que todas las CPU x64 den resultados idénticos. [Reporta cualquier diferencia](TROUBLESHOOTING.md) e indica en qué asalto apareció.
+
+### ¿Cómo llegan las actualizaciones?
+
+Pulsa **Buscar actualizaciones** en la parte superior del lanzador. Solo busca cuando lo pulsas. Descarga la actualización, la comprueba, la instala y vuelve a abrirse. Se conservan las partidas guardadas, los controles, los ajustes, la sesión y la ISO. A veces tendrás que pulsar **BUILD GAME** otra vez. Si una actualización falla, tu versión sigue funcionando: inténtalo más tarde. Si el lanzador no vuelve a abrirse, abre el programa de nuevo. Terminará la actualización o recuperará la versión anterior.
 
 ### ¿Funciona con RecompLauncher?
 

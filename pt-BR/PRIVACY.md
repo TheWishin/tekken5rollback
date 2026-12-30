@@ -42,7 +42,9 @@ Quando disponível, **Enviar ao desenvolvedor** envia o ZIP ao servidor configur
 O programa tenta remover dados confidenciais. Confira se ainda há senhas, tokens, códigos de recuperação, caminhos pessoais ou conversas privadas antes de enviar.
 O servidor também guarda horário, lista de arquivos, tamanho e código de verificação. O operador pode encaminhar o relatório ao Discord, inclusive o ZIP se couber.
 
-Se a busca de atualizações estiver ativa, o GitHub recebe dados normais da conexão, como o IP.
+Duas conexões começam sem outro clique. Com **Lembrar de mim**, abrir **Jogar online** faz seu login no lobby. Abrir **Relatar um problema...** pergunta ao servidor se ele aceita relatórios. O relatório em si só é enviado quando você clica em **Enviar ao desenvolvedor**.
+
+Ao clicar em **Verificar atualizações**, o GitHub recebe dados normais da conexão, como o IP.
 Se a integração com o Discord estiver ativa, o programa pode compartilhar a atividade do lobby ou da partida com o aplicativo no PC.
 
 ## Por quanto tempo?

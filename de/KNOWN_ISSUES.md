@@ -4,10 +4,10 @@ Teste vor dem ersten [Online-Match](ONLINE.md) kurz offline. Lass die ISO an ihr
 
 ## Online-Matches
 
-- **Verzögerungen sind möglich.** Im aktuellen Lockstep-Modus wartet jeder PC auf die Eingaben beider Spieler. Ein verspätetes Paket kann das Spiel kurz anhalten. Rollback ist noch in Arbeit. Starte mit **Einstellungen → Online-Input-Delay → Automatisch**.
+- **Rollback ist neu.** Bei schlechter Verbindung oder langsamem PC sind kleine Sprünge, Zeitlupe oder kurze Pausen möglich. Läuft ein Match schlecht, wähle **Einstellungen → Online-Netcode → Input-Delay**. Dann spielen beide mit Input-Delay. Lass **Online-Input-Delay** auf **Automatisch**.
 - **Die PCs können unterschiedliche Ergebnisse zeigen.** Gleiche Ergebnisse auf allen x64-Prozessoren und über jede Internetverbindung sind nicht nachgewiesen. Vergleicht vorher Version und Build-ID. Spielt bei abweichendem Verlauf, einer Desync-Meldung oder unterschiedlichen Siegern nicht weiter.
 - **Die Lobby muss erreichbar sein.** Ranglisten, Turniere und Zuschauerfunktionen hängen von der Unterstützung durch Server und Spiel ab. Falls die direkte Verbindung scheitert, steht möglicherweise kein Relay zur Verfügung.
-- **Das Spiel überspringt die üblichen Menüs.** Warte mit Eingaben bis zum Rundenbeginn. Das Laden kann bis zu einer halben Minute dauern; lass das Fenster offen. Start und Select pausieren den Kampf nicht. Wer das Spielfenster schließt, verlässt das Match. Online wird eine separate Speicherkarte verwendet.
+- **Das Spiel überspringt die üblichen Menüs.** Warte mit Eingaben bis zum Rundenbeginn. Das Laden kann bis zu einer Minute dauern; lass das Fenster offen. Start und Select pausieren den Kampf nicht. Wer das Spielfenster schließt, verlässt das Match. Online wird eine separate Speicherkarte verwendet.
 
 ## Tekken 5
 

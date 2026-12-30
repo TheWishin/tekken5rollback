@@ -9,7 +9,7 @@ El paquete no incluye el juego, la imagen del disco ni la BIOS.
 2. Abre **Tekken 5 Rollback.exe**. En **Compilar → Examinar…**, elige tu ISO y pulsa **COMPILAR JUEGO**. Deja la ISO en su sitio.
 3. Prueba **Jugar offline**. Para enfrentarte a un amigo, abre **Jugar online**. Entren al mismo lobby y usen **Jugadores online → Desafiar**. Ambos necesitan la misma versión. El lobby lo comprueba.
 
-Esta beta requiere un lobby activo para jugar en línea. Las partidas pueden detenerse mientras llegan las entradas de ambos jugadores. El rollback sigue en desarrollo y aún no se han confirmado resultados idénticos en todos los procesadores.
+Esta beta requiere un lobby activo para jugar en línea. Las partidas usan rollback: el juego muestra tu botón al instante y corrige la imagen si tu rival hizo otra cosa. Si una partida va mal, elige **Ajustes → Netcode online → Input delay**. Aún no se han confirmado resultados idénticos en todos los procesadores.
 
 [Primera partida](QUICKSTART.md) · [Controles](CONTROLS.md) · [Juego en línea](ONLINE.md) · [Privacidad](PRIVACY.md)
 

@@ -24,7 +24,11 @@ Offline brauchst du keine Lobby. Für Freundschaftsspiele kannst du als Gast tei
 
 ## Was bedeutet Rollback?
 
-Bei Rollback sagt das Spiel verspätete Eingaben voraus und berechnet bei Bedarf einige Bilder neu, sobald die Eingaben eintreffen. Der aktuelle Online-Modus wartet auf beide Spieler. Daher kann es zu Verzögerungen und kurzen Pausen kommen. Eine identische Build-ID garantiert noch keinen identischen Verlauf auf allen x64-Prozessoren. [Meldet Abweichungen](TROUBLESHOOTING.md) mit der ersten betroffenen Runde.
+Das Spiel zeigt deinen Tastendruck sofort und korrigiert das Bild, wenn der Gegner etwas anderes gemacht hat. Online-Matches laufen so, außer du wählst **Einstellungen → Online-Netcode → Input-Delay**. Dann wartet das Spiel auf die Eingaben beider Spieler. Hat einer der beiden Input-Delay gewählt, spielen beide mit Input-Delay. Eine identische Build-ID garantiert noch keinen identischen Verlauf auf allen x64-Prozessoren. [Meldet Abweichungen](TROUBLESHOOTING.md) mit der ersten betroffenen Runde.
+
+## Wie bekomme ich Updates?
+
+Drücke oben im Launcher auf **Nach Updates suchen**. Der Launcher sucht nur, wenn du darauf drückst. Er lädt das Update herunter, prüft und installiert es und öffnet sich danach neu. Spielstände, Steuerung, Einstellungen, Anmeldung und ISO bleiben erhalten. Manchmal musst du danach noch einmal **BUILD GAME** drücken. Schlägt ein Update fehl, läuft deine bisherige Version weiter: Versuche es später erneut. Kommt der Launcher nicht zurück, öffne das Programm noch einmal. Es schließt das Update ab oder stellt die vorherige Version wieder her.
 
 ## Kann ich RecompLauncher verwenden?
 

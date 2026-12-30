@@ -31,7 +31,9 @@ Die Lobby filtert und übermittelt Chatnachrichten. Die normale Datenbank führt
 
 Unter **Problem melden...** wählst du Protokolle aus. **Bericht speichern** erzeugt eine lokale ZIP-Datei zum Prüfen. **An Entwickler senden** überträgt, sofern verfügbar, das Archiv und Angaben an den eingerichteten Berichtsserver. Dazu zählen Beschreibung, optionale Kontaktangaben, Sprache, Windows-, Launcher- und Spielversion, Build-ID sowie ausgewählte Protokolle zu Spielerstellung, Spielablauf und Netzwerk. Prüfe trotz automatischer Bereinigung auf Passwörter, Wiederherstellungscodes, Anmeldeschlüssel, private Pfade und Chats. Der Server speichert auch Zeitpunkt, Dateiliste, Größe und Prüfsumme. Der Betreiber kann eine Weiterleitung an Discord einrichten, bei passender Größe auch mit ZIP-Datei.
 
-Aktivierte Update-Prüfungen senden übliche Verbindungsdaten wie die IP-Adresse an GitHub. Eine aktivierte Discord-Integration kann Lobby- oder Spielaktivitäten mit der lokalen Discord-App teilen.
+Zwei Verbindungen starten ohne weiteren Klick. Mit **Angemeldet bleiben** meldet dich die Seite **Online spielen** beim Öffnen in der Lobby an. **Problem melden...** fragt beim Öffnen den Berichtsserver, ob er Berichte annimmt. Der Bericht selbst wird erst mit **An Entwickler senden** verschickt.
+
+**Nach Updates suchen** sendet übliche Verbindungsdaten wie die IP-Adresse an GitHub. Eine aktivierte Discord-Integration kann Lobby- oder Spielaktivitäten mit der lokalen Discord-App teilen.
 
 ## Wie lange bleiben Daten gespeichert?
 

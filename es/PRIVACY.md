@@ -31,7 +31,9 @@ El lobby filtra y reenvía el chat. La base de datos normal no conserva una tran
 
 Con **Reportar un problema...** eliges los registros. **Guardar informe** crea un ZIP local para revisarlo. **Enviar al desarrollador**, cuando esté disponible, sube al servidor de informes el ZIP, tu nota, contacto opcional, idioma, versiones de Windows, lanzador y juego, ID de compilación y registros seleccionados de compilación, juego y red. Aunque la herramienta intenta ocultar datos sensibles, revisa el contenido. Excluye contraseñas, códigos, claves de sesión, rutas personales y conversaciones privadas. El servidor también guarda hora, lista de archivos, tamaño y valor de verificación. El operador puede reenviar el informe a Discord, incluido el ZIP si cabe.
 
-Si se activa la búsqueda de actualizaciones, GitHub recibe datos de conexión como tu IP. Si se activa la integración con Discord, puede compartir la actividad del lobby o de la partida con la aplicación de Discord en tu PC.
+Dos conexiones se abren sin otro clic. Con **Recordarme**, al abrir **Jugar online** se inicia tu sesión en el lobby. Al abrir **Reportar un problema...** se pregunta al servidor de reportes si los acepta. El reporte solo se envía cuando pulsas **Enviar al desarrollador**.
+
+Al pulsar **Buscar actualizaciones**, GitHub recibe datos de conexión como tu IP. Si se activa la integración con Discord, puede compartir la actividad del lobby o de la partida con la aplicación de Discord en tu PC.
 
 ## Cuánto tiempo se conservan los datos
 

@@ -15,8 +15,10 @@ L’archive ne contient ni le jeu, ni l’image du disque, ni le BIOS.
    choisissez le même lobby, puis utilisez **Joueurs en ligne → Défier**.
    Il vous faut la même version. Le lobby le vérifie pour vous.
 
-Le jeu en ligne nécessite un lobby actif. Dans cette bêta, chaque PC attend les commandes des deux joueurs.
-Le rollback et la synchronisation entre processeurs différents sont encore à l’essai.
+Le jeu en ligne nécessite un lobby actif. Les matchs utilisent le rollback :
+le jeu affiche ta touche tout de suite et corrige l’image si l’adversaire a fait autre chose.
+Si un match tourne mal, choisis **Paramètres → Netcode en ligne → Input delay**.
+La synchronisation entre processeurs différents est encore à l’essai.
 
 [Premier match](QUICKSTART.md) · [Commandes](CONTROLS.md) · [Jeu en ligne](ONLINE.md) ·
 [Dépannage](TROUBLESHOOTING.md) · [Problèmes connus](KNOWN_ISSUES.md) · [FAQ](FAQ.md) ·

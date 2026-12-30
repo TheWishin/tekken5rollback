@@ -34,10 +34,18 @@ Ranked play requires an account. To meet a friend, use **Challenge** in the same
 
 ### What does “Rollback” mean here?
 
-Rollback lets a game predict a late input and replay a few frames when it arrives.
-The current online match path waits for both players' inputs. Delay or a pause can be normal.
+The game shows your button at once and corrects the picture when the opponent did something else.
+Online matches use it unless you choose **Settings → Online netcode → Input delay**. The game then waits
+for both players' inputs. When one of the two players chose input delay, both play with input delay.
 A matching build ID helps keep the two games in sync, but identical results on every x64 CPU
 are unproven. [Report differences](TROUBLESHOOTING.md), including the first round where you disagreed.
+
+### How do updates arrive?
+
+Press **Check for updates** at the top of the launcher. It only looks when you press it. The update is downloaded,
+checked and installed, then the launcher opens again. Saves, controls, settings, login and ISO stay. Sometimes you
+have to press **BUILD GAME** once more. If an update fails, your version keeps working: try again later. If the
+launcher does not come back, open the program again. It finishes the update or puts the previous version back.
 
 ### Can I use RecompLauncher?
 

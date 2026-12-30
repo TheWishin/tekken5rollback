@@ -4,10 +4,10 @@ Try a short offline fight before your first [online match](ONLINE.md). Keep the 
 
 ## Online matches
 
-- **Expect input delay.** This beta uses lockstep. Each PC waits for both players’ inputs, so a late packet can pause the fight. Rollback is still in development. Start with **Settings** → **Online input delay** → **Auto**.
+- **Rollback is new.** On a poor connection or a slow PC you can see small jumps, slow motion or short pauses. If a match runs badly, choose **Settings** → **Online netcode** → **Input delay**. Both players then use input delay. Leave **Online input delay** on **Auto**.
 - **Two PCs can disagree.** Identical results across all x64 processors and internet connections are still unproven. Compare the game version and build ID before playing. Stop if the screens diverge, a desync ends the match or the winners differ.
 - **Some lobby features may be missing.** A working lobby is required. Ranked play, tournaments and spectator controls depend on what the server enables. A relay may be unavailable if a direct connection fails.
-- **Online fights skip the normal setup.** Wait for the round to start before pressing buttons. Loading can take up to half a minute; keep the window open. Start and Select cannot pause the fight. Closing the game during a match counts as leaving. Online sessions use a separate memory card.
+- **Online fights skip the normal setup.** Wait for the round to start before pressing buttons. Loading can take up to a minute; keep the window open. Start and Select cannot pause the fight. Closing the game during a match counts as leaving. Online sessions use a separate memory card.
 
 ## Tekken 5
 

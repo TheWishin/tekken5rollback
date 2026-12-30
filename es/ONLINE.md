@@ -8,7 +8,7 @@ Cada persona debe [compilar el juego en su PC](QUICKSTART.md). Comprueben que us
 2. Escriban apodos distintos en **Nombre**. Para una partida casual, elige **Invitado → Jugar como invitado** si está permitido. Para registrarte, pulsa **Crear cuenta**, escribe dos veces la contraseña y guarda los códigos de recuperación en privado. Si ya tienes cuenta, pulsa **Iniciar sesión**. Consulta [Privacidad](PRIVACY.md) antes de recordar tus datos.
 3. En **Personaje**, elige un luchador o deja **Aleatorio**. Para la primera partida, deja **Ajustes → Input delay online → Automático**.
 4. Uno selecciona al otro en **Jugadores online** y pulsa **Desafiar**. El otro pulsa **Aceptar**. Si se pide otra confirmación, acepten antes de que se acabe el tiempo. No necesitan agregarse como amigos.
-5. Esperen a que empiece el juego y mantengan abierto el lanzador. La carga puede tardar hasta medio minuto; no cierren la ventana. Al terminar, comparen el ganador y los asaltos ganados. Si aparece **Rematch**, ambos pueden elegirlo antes de que se acabe el tiempo. La ventana del juego se abre sola otra vez. Cerrar la ventana a mitad del combate puede contar como abandono.
+5. Esperen a que empiece el juego y mantengan abierto el lanzador. La carga puede tardar hasta un minuto; no cierren la ventana. Al terminar, comparen el ganador y los asaltos ganados. Si aparece **Rematch**, ambos pueden elegirlo antes de que se acabe el tiempo. La ventana del juego se abre sola otra vez. Cerrar la ventana a mitad del combate puede contar como abandono.
 
 **Quick Match** busca cualquier rival. Ambos deben aceptar a tiempo. **Partida Ranked** requiere una cuenta y un servidor que admita partidas clasificatorias. Es posible que deban mantener los mismos luchadores durante toda la serie. Un resultado disputado o sin verificar puede anularse. Con las reglas predeterminadas, una respuesta manual por sí sola no demuestra el resultado.
 
@@ -16,7 +16,11 @@ Cada persona debe [compilar el juego en su PC](QUICKSTART.md). Comprueben que us
 
 Cada PC ejecuta su propia copia. El lobby empareja compilaciones compatibles e indica qué combate iniciar. Ambas PC comprueban el estado inicial, intercambian las acciones de los jugadores y comparan valores de verificación del estado del juego. La sesión usa otra tarjeta de memoria. No envíes tu ISO ni tus partidas guardadas a tu rival.
 
-El retraso de entrada añade una breve espera antes de aplicar tus acciones. El lobby o el desafío pueden fijarlo. En esta beta, si se retrasa una acción, el juego puede detenerse hasta recibirla. El rollback sigue en desarrollo. Todavía no se ha confirmado la sincronización en todas las CPU. Si las partidas dejan de coincidir, el combate puede terminar por desincronización.
+Las partidas usan **rollback**: el juego muestra tu botón al instante y corrige la imagen si tu rival hizo otra cosa. Queda un retraso de 1 o 2 frames para que hagan falta menos correcciones; en una PC más lenta el juego usa hasta 4. La página de la partida muestra el netcode y el retraso que el juego usa de verdad.
+
+En **Ajustes → Netcode online** puedes elegir **Input delay**. Entonces el juego espera las acciones de ambos: tus botones actúan más tarde y una acción que llega tarde puede detener el combate un momento. A cambio, exige menos a la PC. Si uno de los dos eligió input delay, los dos juegan con input delay. El cambio vale desde la próxima partida.
+
+Todavía no se ha confirmado la sincronización en todas las CPU. Si las partidas dejan de coincidir, el combate puede terminar por desincronización.
 
 ## Red y firewall
 

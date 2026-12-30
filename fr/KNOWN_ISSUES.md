@@ -5,14 +5,16 @@ Ferme le jeu et copie le dossier `save/` en lieu sûr avant de remplacer la bêt
 
 ## Matchs en ligne
 
-- Chaque PC attend les commandes des deux joueurs. Un paquet en retard peut bloquer brièvement l’action.
-  Le rollback reste en développement. Commence avec **Paramètres → Input delay en ligne → Auto**.
+- Le rollback est nouveau. Avec une mauvaise connexion ou un PC lent, tu peux voir de petits sauts, un ralenti
+  ou de courtes pauses.
+  Si un match tourne mal, choisis **Paramètres → Netcode en ligne → Input delay** : les deux joueurs jouent alors
+  avec l’input delay. Laisse **Input delay en ligne** sur **Auto**.
 - La synchronisation entre tous les processeurs x64 reste à vérifier. Comparez la version et l’ID de compilation.
   Arrêtez la série si les écrans divergent, si une désynchronisation met fin au match ou si les résultats diffèrent.
 - Il faut un lobby actif. Le classement, les tournois et les fonctions de spectateur dépendent du serveur et du jeu.
   Si la liaison directe échoue, un relais peut manquer.
 - Les menus de préparation défilent automatiquement. Attends le début de la manche avant de jouer.
-  Le chargement peut prendre une demi-minute ; laisse la fenêtre ouverte.
+  Le chargement peut prendre jusqu’à une minute ; laisse la fenêtre ouverte.
   Start et Select ne mettent pas le jeu en pause. Fermer la fenêtre en plein match compte comme un abandon.
   Les sessions en ligne utilisent une carte mémoire distincte.
 

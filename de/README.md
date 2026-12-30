@@ -8,7 +8,7 @@ Spiele die PlayStation-2-Version von Tekken 5 auf deinem PC. Du brauchst deine e
 2. Starte **Tekken 5 Rollback.exe**. Wähle unter **Bauen → Durchsuchen…** deine ISO und klicke auf **SPIEL ERSTELLEN**. Lass die ISO anschließend am selben Ort.
 3. Probiere zuerst **Offline spielen** aus. Für ein gemeinsames Match öffnet ihr **Online spielen**, wählt dieselbe Lobby und nutzt **Spieler online → Herausfordern**. Ihr braucht beide dieselbe Version. Das prüft die Lobby für euch.
 
-**Das ist eine Testversion.** Online benötigt ihr eine aktive Lobby. Die PCs warten derzeit auf die Eingaben beider Spieler. Rollback ist noch in Arbeit. Ob verschiedene Prozessoren immer dieselben Ergebnisse liefern, wird noch geprüft.
+**Das ist eine Testversion.** Online benötigt ihr eine aktive Lobby. Gespielt wird mit Rollback: Das Spiel zeigt deinen Tastendruck sofort und korrigiert das Bild, wenn der Gegner etwas anderes gemacht hat. Läuft ein Match schlecht, wähle **Einstellungen → Online-Netcode → Input-Delay**. Ob verschiedene Prozessoren immer dieselben Ergebnisse liefern, wird noch geprüft.
 
 [Schnellstart](QUICKSTART.md) · [Hilfe bei Problemen](TROUBLESHOOTING.md) · [Steuerung](CONTROLS.md) · [Online spielen](ONLINE.md) · [Datenschutz](PRIVACY.md) · [Häufige Fragen](FAQ.md) · [Bekannte Probleme](KNOWN_ISSUES.md) · [Änderungen](CHANGELOG.md)
 

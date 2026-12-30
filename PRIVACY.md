@@ -31,7 +31,9 @@ The lobby filters and forwards chat. Its normal database does not keep a chat tr
 
 **Report a problem...** lets you choose logs. **Save report** creates a local ZIP you can inspect. **Send to the developer**, when available, uploads the ZIP and details to the release's configured report server. These include your note, optional contact, language, Windows version, launcher, game version, build ID and selected build, game and network logs. The tool tries to remove sensitive details, but check before sharing. Omit passwords, recovery codes, tokens, personal paths and private chat. The server also keeps report metadata such as time, file list, size and checksum. Operators can configure forwarding to Discord, including the ZIP when it fits.
 
-If update checks are enabled, they contact GitHub, which receives normal connection details such as your IP address. If a Discord status integration is enabled, it can share lobby or match activity with the Discord app on your PC.
+Two connections start without another click. With **Remember me**, opening **Play online** signs you in to the lobby. Opening **Report a problem...** asks the report server whether it takes reports; the report itself is only sent when you press **Send to the developer**.
+
+Pressing **Check for updates** contacts GitHub, which receives normal connection details such as your IP address. If a Discord status integration is enabled, it can share lobby or match activity with the Discord app on your PC.
 
 ## How long?
 

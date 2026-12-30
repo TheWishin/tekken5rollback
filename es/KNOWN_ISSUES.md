@@ -4,10 +4,10 @@ Prueba un combate corto sin conexión antes de [jugar en línea](ONLINE.md). Con
 
 ## Partidas en línea
 
-- Cada PC espera las acciones de ambos jugadores. Si un paquete se retrasa, la partida puede detenerse. El rollback sigue en desarrollo. Para empezar, usa **Ajustes → Input delay online → Automático**.
+- El rollback es nuevo. Con una mala conexión o una PC lenta puedes ver pequeños saltos, cámara lenta o pausas cortas. Si una partida va mal, elige **Ajustes → Netcode online → Input delay**. Entonces los dos juegan con input delay. Deja **Input delay online** en **Automático**.
 - Falta comprobar que todas las CPU x64 den resultados idénticos. Comparen la versión y el ID de compilación antes de jugar. Si las pantallas muestran acciones o ganadores distintos, detengan la serie.
 - Hace falta un lobby activo. Las partidas clasificatorias, los torneos y las opciones de espectador dependen del servidor. Si falla la conexión directa, puede que no haya un servidor de retransmisión disponible.
-- El juego prepara el combate automáticamente. Espera a que empiece el asalto. La carga puede tardar hasta medio minuto; deja la ventana abierta. Start y Select no sirven para pausar. Cerrar la ventana durante la partida puede contar como abandono. La tarjeta de memoria de la sesión en línea es independiente.
+- El juego prepara el combate automáticamente. Espera a que empiece el asalto. La carga puede tardar hasta un minuto; deja la ventana abierta. Start y Select no sirven para pausar. Cerrar la ventana durante la partida puede contar como abandono. La tarjeta de memoria de la sesión en línea es independiente.
 
 ## Tekken 5
 

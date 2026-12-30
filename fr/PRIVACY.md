@@ -55,7 +55,11 @@ Vérifie l’absence de mots de passe, codes de récupération, jetons, chemins 
 Le serveur conserve aussi l’heure, la liste des fichiers, la taille et la somme de contrôle. Son responsable
 peut activer le transfert vers Discord, y compris du ZIP si sa taille le permet.
 
-Les vérifications de mise à jour, si elles sont activées, transmettent à GitHub les données de connexion habituelles,
+Deux connexions démarrent sans autre clic. Avec **Se souvenir de moi**, ouvrir **Jouer en ligne** te connecte au lobby.
+Ouvrir **Signaler un problème...** demande au serveur s’il accepte les rapports. Le rapport lui-même ne part que
+lorsque tu cliques sur **Envoyer au développeur**.
+
+Le bouton **Rechercher des mises à jour** transmet à GitHub les données de connexion habituelles,
 dont ton IP. L’intégration Discord peut partager l’activité du lobby ou du match avec l’application locale.
 
 ## Durées de conservation

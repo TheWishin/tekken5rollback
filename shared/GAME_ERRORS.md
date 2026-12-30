@@ -193,7 +193,7 @@ Look for a reason in `cannot connect`, `session over` or `result`. “Peer” me
 | `waiting for the opponent's game to answer` | Check the other player has started and has no startup error or firewall prompt. |
 | `says hello` | A connection request arrived. Wait for `connected`. |
 | `connected` | The games found each other. Wait for the first playable frame. |
-| `live at frame` | The fight has started. The log shows input delay in frames and round-trip time in milliseconds. |
+| `live at frame` | The fight has started. The log shows the input delay in frames and the round-trip time in milliseconds. |
 | `version_mismatch` / `speaks netplay protocol` | The network versions differ. Use the same release on both PCs. |
 | `game_mismatch` / `runs another game` | Check both launchers show the same title. The two games have separate matches. |
 | `build_mismatch` / `runs a different build` | Compare build IDs. If they differ, use the same release and rebuild from each player's own disc. If they agree, check the earlier connection reason. |
@@ -261,7 +261,7 @@ If the same action always stops play, keep the short error line and report the s
 
 ### If the build reports a rollback error
 
-These messages concern matches that use rollback. They don't indicate that every mode or build uses it.
+These messages concern online matches with rollback, the default. If one returns, choose **Settings → Online netcode → Input delay** and report it. Both players then use input delay.
 
 | Message | What to do |
 |---|---|

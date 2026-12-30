@@ -25,7 +25,7 @@ Führt die folgenden Schritte jeweils auf eurem eigenen PC aus. Du brauchst eine
 
 1. Nutzt auf beiden PCs dieselbe Version. Die Lobby bringt nur gleiche Versionen zusammen und sagt Bescheid, wenn jemand aktualisieren muss.
 2. Lest vor der Anmeldung die [Datenschutzhinweise](PRIVACY.md). Öffnet **Online spielen** und wählt denselben vertrauenswürdigen Server. Falls er fehlt, braucht ihr die Serverdaten für diese Beta. Ohne aktive Lobby könnt ihr weiterhin offline spielen.
-3. Gebt unterschiedliche Namen ein. Für ein lockeres Match genügt **Gast → Als Gast spielen**, sofern der Server Gäste zulässt. Alternativ könnt ihr **Konto erstellen** oder **Anmelden** wählen.
+3. Gebt unterschiedliche Namen ein. Für ein Casual-Match genügt **Gast → Als Gast spielen**, sofern der Server Gäste zulässt. Alternativ könnt ihr **Konto erstellen** oder **Anmelden** wählen.
 4. Wählt jeweils einen Kämpfer oder lasst die Auswahl auf **Zufall**. Einer von euch markiert unter **Spieler online** den anderen und klickt auf **Herausfordern**. Der andere klickt auf **Annehmen**. Bestätigt beide rechtzeitig, falls eine weitere Abfrage erscheint. Für einen beliebigen Gegner wählst du **Quick Match**.
 5. Das Spiel startet automatisch. Lasst die Launcher geöffnet und vergleicht am Ende auf beiden PCs den Sieger und den Rundenstand. Bei Abweichungen brecht die Serie ab und [meldet das Problem](TROUBLESHOOTING.md).
 

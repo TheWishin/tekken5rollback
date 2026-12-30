@@ -16,9 +16,14 @@ The download contains no game, disc image or BIOS.
    and use **Players online → Challenge**. Both players need the same version. The lobby
    checks that for you.
 
-**This is a test release.** Online play needs an available lobby. The current match path uses input delay
-and waits for both players. Rollback and identical results across different processors are still being tested.
+**This is a test release.** Online play needs an available lobby. Matches use rollback:
+the game shows your button at once and corrects the picture when the opponent did something else.
+If a match runs badly, choose **Settings → Online netcode → Input delay**.
+Identical results across different processors are still being tested.
 [Read the known issues](KNOWN_ISSUES.md) before arranging a set.
+
+**Updates:** press **Check for updates** at the top of the launcher. Saves, settings and your ISO stay. If an update
+fails, your version keeps working. If the launcher does not come back, open the program again.
 
 ## Get started
 

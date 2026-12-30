@@ -4,10 +4,10 @@ Teste uma luta offline antes de [jogar online](ONLINE.md). Mantenha a ISO no lug
 
 ## Partidas online
 
-- O beta usa lockstep. Cada PC espera os comandos dos dois jogadores. Um pacote atrasado pode interromper a luta por instantes. O rollback ainda está em desenvolvimento. Comece com **Configurações → Input delay online → Automático**.
+- O rollback é novo. Com uma conexão ruim ou um PC lento, podem aparecer pequenos saltos, câmera lenta ou pausas curtas. Se uma partida rodar mal, escolha **Configurações → Netcode online → Input delay**. Os dois jogam então com input delay. Deixe **Input delay online** em **Automático**.
 - Testes ainda precisam confirmar resultados idênticos em todos os processadores x64. Confiram a versão e o ID da compilação. Parem se as telas divergirem, se a partida perder a sincronia ou se os vencedores forem diferentes.
 - É preciso um lobby ativo. Partidas ranqueadas, torneios e opções para espectadores dependem do servidor e do suporte no jogo. Pode faltar um retransmissor se a conexão direta falhar.
-- O jogo passa pelos menus automaticamente. Espere o round começar. O carregamento pode levar até meio minuto; deixe a janela aberta. Start e Select não pausam a luta. Fechar o jogo conta como abandono. O modo online usa um cartão de memória separado.
+- O jogo passa pelos menus automaticamente. Espere o round começar. O carregamento pode levar até um minuto; deixe a janela aberta. Start e Select não pausam a luta. Fechar o jogo conta como abandono. O modo online usa um cartão de memória separado.
 
 ## Limitações do jogo
 

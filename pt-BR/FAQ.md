@@ -31,9 +31,18 @@ Veja [Jogo online](ONLINE.md) e [Privacidade](PRIVACY.md).
 
 ## Como funciona o rollback?
 
-O rollback pode prever um comando atrasado e refazer alguns quadros quando ele chega. Este beta espera os comandos dos dois lados,
-o que pode causar atraso ou pausas. O mesmo ID de compilação ajuda a manter a sincronia. Ainda não foi comprovado que todo processador x64 dá o mesmo resultado.
+O jogo mostra o seu botão na hora e corrige a imagem se o oponente fez outra coisa. As partidas online funcionam assim,
+a menos que você escolha **Configurações → Netcode online → Input delay**. Nesse caso, o jogo espera os comandos dos dois lados.
+Se um dos dois jogadores escolheu input delay, os dois jogam com input delay. O mesmo ID de compilação ajuda a manter a sincronia. Ainda não foi comprovado que todo processador x64 dá o mesmo resultado.
 [Relate divergências](TROUBLESHOOTING.md) e informe o primeiro round em que apareceram.
+
+## Como recebo atualizações?
+
+Clique em **Verificar atualizações** no topo do launcher. Ele só procura quando você clica.
+A atualização é baixada, verificada e instalada, e o launcher abre de novo. Saves, controles, configurações,
+login e ISO são mantidos. Às vezes será preciso clicar em **BUILD GAME** mais uma vez. Se uma atualização falhar,
+sua versão continua funcionando: tente mais tarde. Se o launcher não voltar, abra o programa de novo.
+Ele termina a atualização ou restaura a versão anterior.
 
 ## Posso usar o RecompLauncher?
 

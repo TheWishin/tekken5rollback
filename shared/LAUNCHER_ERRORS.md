@@ -151,7 +151,8 @@ Open **Settings → Set up controllers…**. Select the device, make changes and
 
 ## Updates and recovery
 
-The update controls depend on the package. These messages do not mean an update is available for this beta.
+**Check for updates** is at the top of the launcher. It looks for a new version only when you press it. Saves, controls,
+settings, login and ISO stay. If an update fails, your version keeps working.
 
 | Message | What to do |
 | --- | --- |
@@ -160,13 +161,20 @@ The update controls depend on the package. These messages do not mean an update 
 | `There is no release to update from yet.` | This copy has no configured release channel. Keep your current installation. |
 | `Updates require a standalone release.` | Use the package manager that installed the game, or use a separate standalone folder. |
 | `No update available.` | No newer matching release was offered. Compare versions with your opponent before playing. |
-| `Finish playing, searching or building first.` | Return to the idle launcher, then check again. |
+| `Version {…} is ready. It is installed by itself after your game, match, room or build.` | Finish playing. The update then goes on alone. **Cancel** keeps your version. |
+| `Version {…} is ready to install.` | Save or discard your control changes, then press **Install and restart**. |
+| `The lobby needs a newer version of the game.` … | Press **Check for updates**. Playing offline still works. |
+| `Everybody else in the lobby plays another version.` … | Press **Check for updates**, or meet a friend who has your version. |
+| `A newer version is out.` … | Press **Check for updates** to play against people who have it. |
+| `This version needs the game built once more.` … | Open **Build** and press **BUILD GAME**. Your saves stay. |
 | `Install` … `and restart?` | Save control changes and back up saves before accepting. Decline to keep the current version. |
-| `Update failed. Check your connection and folder permissions.` | Check connectivity, disk space and write access. If it repeats, stay on the current version and report the failure. |
+| `Update failed. Check your connection and folder permissions.` | Check your connection and whether you can write to the folder, then try again. Your version still works. |
+| `Not enough free disk space for the update.` … | Free about 1 GB on this drive and try again. |
+| `The downloaded update is damaged or not genuine.` … | Nothing was installed. Try again later and report it if it repeats. |
 | `The update was not installed, because a program from this folder is still running.` | Close all copies of the game and launcher. Reopen one and retry **Check for updates** if available. |
 | `The last update was interrupted. The previous version cannot be put back yet` | Close windows using that folder, let any file scan finish and reopen the launcher. |
 | `The last update was interrupted and cannot be undone automatically.` | Use the fresh-folder recovery steps at the top of this page. Rebuild from your own ISO. |
-| `Previous version restored.` | Check the restored version before playing online. Report the update failure if it repeats. |
+| `The update could not be installed. Your previous version is back and works as before.` | Restart the PC, then press **Check for updates** again. Report it if it repeats. |
 
 ### Technical update details
 

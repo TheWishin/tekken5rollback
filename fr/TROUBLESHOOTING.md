@@ -26,7 +26,7 @@ Cherche la première erreur avant `BUILD FAILED` dans `logs/build_game.log`.
 
 ## Écran noir, jeu lent ou blocage
 
-Un match peut mettre jusqu’à une demi-minute à charger. La fenêtre l’indique : laisse-la ouverte, sinon
+Un match peut mettre jusqu’à une minute à charger. La fenêtre l’indique : laisse-la ouverte, sinon
 le match compte comme abandonné. Ce n’est une panne que si elle reste noire après une minute.
 
 Dans ce cas, ferme le jeu. Dans **Paramètres**, désactive **Plein écran** et règle **Moteur de rendu** sur **Auto**.

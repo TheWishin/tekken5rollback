@@ -16,7 +16,7 @@ en laissant les lanceurs ouverts. Comparez la version et l’ID de compilation d
 4. Dans **Joueurs en ligne**, l’un de vous sélectionne l’autre et clique sur **Défier**.
    L’autre clique sur **Accepter**. Répondez à toute nouvelle demande de confirmation avant la fin du compte à rebours.
    Il est inutile de vous ajouter comme amis.
-5. Attendez le démarrage automatique du jeu. Le chargement peut prendre une demi-minute ; ne fermez pas la fenêtre. Laissez le lanceur ouvert. Jouez jusqu’au bout et comparez le vainqueur
+5. Attendez le démarrage automatique du jeu. Le chargement peut prendre jusqu’à une minute ; ne fermez pas la fenêtre. Laissez le lanceur ouvert. Jouez jusqu’au bout et comparez le vainqueur
    et le nombre de manches gagnées. Si **Rematch** apparaît, choisissez-le tous les deux
    avant la fin du temps indiqué. La fenêtre du jeu se rouvre toute seule.
    Fermer le jeu en plein combat peut compter comme un abandon.
@@ -29,9 +29,16 @@ Un résultat contesté ou non vérifié peut être annulé.
 
 Le lobby associe deux versions compatibles et indique le combat à lancer. Chaque PC utilise une carte mémoire
 distincte pour la session en ligne. Les PC contrôlent l’état initial du jeu, échangent les commandes et comparent
-régulièrement des sommes de contrôle. Un écart peut interrompre le match. Le délai d’entrée retarde légèrement
-les commandes. Cette bêta attend les deux joueurs. Un paquet en retard peut donc faire attendre le jeu.
-Le rollback et la synchronisation sur tous les processeurs restent à vérifier.
+régulièrement des sommes de contrôle. Un écart peut interrompre le match. La synchronisation
+sur tous les processeurs reste à vérifier.
+
+Les matchs utilisent le **rollback** : le jeu affiche ta touche tout de suite et corrige l’image si l’adversaire a fait
+autre chose. Un délai de 1 ou 2 frames reste, pour qu’il faille moins de corrections ; sur un PC plus lent, le jeu va
+jusqu’à 4. La page du match montre le netcode et le délai que le jeu utilise vraiment.
+
+Dans **Paramètres → Netcode en ligne**, tu peux choisir **Input delay**. Le jeu attend alors les deux joueurs : tes
+touches agissent plus tard et une commande en retard peut arrêter le combat un instant. Le PC a moins de travail.
+Si l’un des deux a choisi l’input delay, les deux jouent avec. Un changement compte dès le match suivant.
 
 ## Pare-feu et relais
 

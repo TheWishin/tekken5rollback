@@ -28,7 +28,7 @@ use **Open build log** and look for the first error above `BUILD FAILED` in `log
 
 ## Black window, slow play or no picture
 
-A match can take up to half a minute to load. The window says that it is loading: do not close it, or the match
+A match can take up to a minute to load. The window says that it is loading: do not close it, or the match
 counts as left. Only a window that is still black after a minute is a fault.
 
 If that happens, close the game. In **Settings**, turn fullscreen off and set **Renderer** to **Auto**.

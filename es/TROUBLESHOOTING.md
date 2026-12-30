@@ -26,7 +26,7 @@ antes de `BUILD FAILED` en `logs/build_game.log`.
 
 ## La pantalla se queda negra o el juego va lento
 
-Un combate puede tardar hasta medio minuto en cargar. La ventana indica que está cargando: no la cierres o contará
+Un combate puede tardar hasta un minuto en cargar. La ventana indica que está cargando: no la cierres o contará
 como abandono. Solo es un fallo si sigue en negro después de un minuto.
 
 En ese caso, cierra el juego. En **Ajustes**, desactiva **Pantalla completa** y elige **Automático** en **Motor de renderizado**.

@@ -8,7 +8,7 @@ Both players need their own completed build of the same game and a working lobby
 2. Each player enters a different nickname in **Name**. For a casual test, select **Guest** and press **Play as guest** if the server allows guests. For an account, choose **Create account**, enter the password twice and keep the recovery codes somewhere private. Returning players use **Log in**. See [Privacy](PRIVACY.md) before saving a login.
 3. Under **Character**, choose a fighter or leave **Random** selected. Use **Auto** for the first test under **Settings** → **Online input delay**.
 4. In **Lobby**, one player selects the other under **Players online** and presses **Challenge**. The other presses **Accept** on the challenge. Answer any further **Accept** prompt before its timer runs out. You can challenge someone without adding them as a friend.
-5. Wait for the game to start on both PCs. Loading can take up to half a minute; do not close the window. Leave the launcher running. Play to the end, then check the winner and round score on both sides. If offered, both choose **Rematch** within the time shown. The game window opens again by itself. Closing a window mid-match can count as quitting.
+5. Wait for the game to start on both PCs. Loading can take up to a minute; do not close the window. Leave the launcher running. Play to the end, then check the winner and round score on both sides. If offered, both choose **Rematch** within the time shown. The game window opens again by itself. Closing a window mid-match can count as quitting.
 
 To find any opponent, use **Quick match**. Both players need to accept a queue match in time. **Ranked match** requires an account in this launcher and a server that enables ranked play. A ranked set can keep the same fighters for the whole set. A disputed or unverified result can be void. A manual answer alone cannot prove a ranked result under the default rules.
 
@@ -16,7 +16,11 @@ To find any opponent, use **Quick match**. Both players need to accept a queue m
 
 Each PC runs its own copy. The lobby pairs compatible builds and tells both PCs which fight to start. The games check that they agree at the start, then exchange button inputs and compare checksums of the game state. They use a separate online session card. You do not need to send a save or an ISO to the other player.
 
-Input delay adds a short wait before your buttons take effect. The lobby or the challenge can set a delay for the match. In lockstep, late input can make the game wait. Rollback can predict missing inputs and replay frames when a prediction is wrong. The current match path uses lockstep. Rollback is still in development, and different processors may give different results. If the games disagree, a **desync** can stop the match.
+Matches use **rollback**: the game shows your button at once and corrects the picture when the opponent did something else. A delay of 1 or 2 frames stays, so that fewer corrections are needed; on a slower PC the game uses up to 4. The match page shows the netcode and the delay the game really uses.
+
+You can choose **Input delay** under **Settings** → **Online netcode**. The game then waits for both players' inputs: your buttons act later, and late input can pause the fight. It asks less of the PC. When one of the two players chose input delay, both play with input delay. A change counts from the next match.
+
+Different processors may give different results. If the games disagree, a **desync** can stop the match.
 
 ## Network and firewall
 

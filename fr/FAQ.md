@@ -34,10 +34,19 @@ Le classement demande un compte. Consulte les guides [Jeu en ligne](ONLINE.md) e
 
 ## Que signifie « rollback » ?
 
-Le jeu peut prédire une commande en retard puis rejouer quelques images pour corriger la prédiction.
-Cette bêta attend les commandes des deux joueurs. Il peut donc y avoir un délai ou une pause.
+Le jeu affiche ta touche tout de suite et corrige l’image si l’adversaire a fait autre chose.
+Les matchs en ligne marchent ainsi, sauf si tu choisis **Paramètres → Netcode en ligne → Input delay**.
+Le jeu attend alors les commandes des deux joueurs. Si l’un des deux a choisi l’input delay, les deux jouent avec.
 Un ID de compilation identique ne garantit pas la synchronisation sur tous les processeurs x64.
 [Signale les écarts](TROUBLESHOOTING.md) en précisant la première manche concernée.
+
+## Comment recevoir les mises à jour ?
+
+Clique sur **Rechercher des mises à jour** en haut du lanceur. La recherche ne part que si tu cliques.
+La mise à jour est téléchargée, vérifiée et installée, puis le lanceur se rouvre. Les sauvegardes, les commandes,
+les réglages, la connexion et l’ISO sont conservés. Il faut parfois cliquer encore une fois sur **BUILD GAME**.
+Si une mise à jour échoue, ta version continue de fonctionner : réessaie plus tard. Si le lanceur ne revient pas,
+ouvre de nouveau le programme. Il termine la mise à jour ou remet la version précédente.
 
 ## Puis-je utiliser RecompLauncher ?
 
