@@ -1,0 +1,36 @@
+# Tekken 5 Rollback · Preguntas frecuentes
+
+### ¿Qué necesito?
+
+Usa Windows x64, una carpeta donde puedas guardar archivos y una ISO de tu propio disco original de **Tekken 5 USA (SLUS-21059 v1.00)**. Extrae el ZIP para jugadores con todas sus herramientas. El paquete de código fuente es para desarrolladores. Aún no se han medido los requisitos mínimos de CPU o tarjeta gráfica. [Prueba primero sin conexión](QUICKSTART.md).
+
+### ¿Cómo verifico mi ISO?
+
+Usa la edición estadounidense para PlayStation 2. Dark Resurrection es otro juego.
+La imagen debe ocupar **4 483 547 136 bytes**. Para comprobarla sin modificarla, abre PowerShell en la carpeta de la ISO y sustituye `disc.iso` por el nombre de tu archivo.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\disc.iso'
+```
+
+El valor de la columna Hash debe coincidir con `a4bf7db314137b8238578a544fe960221da3040f3f4fd4f493de4bb7ef24d7fc`. No importa si las letras están en mayúsculas o minúsculas. El nombre del archivo y el número de serie por sí solos no bastan.
+
+### ¿Por qué debo compilar? ¿Puedo borrar la ISO después?
+
+Las herramientas traducen parte del código de tu disco y lo compilan en `game/game.dll`. El juego sigue leyendo datos de la ISO. Consérvala en su lugar. Si la mueves, vuelve a seleccionarla en **Compilar** y repite la compilación si te lo pide el lanzador. Cada persona compila en su PC. No compartas la carpeta generada.
+
+### ¿Hace falta una cuenta? ¿Puedo elegir a mi rival?
+
+Puedes jugar sin conexión y sin cuenta. Si el servidor lo permite, los invitados pueden jugar partidas casuales. Las partidas clasificatorias requieren cuenta. En el mismo lobby, usa **Desafiar** para elegir a tu rival. **Quick Match** puede emparejarte con otra persona. Consulta [Juego en línea](ONLINE.md) y [Privacidad](PRIVACY.md).
+
+### ¿Qué es el rollback?
+
+El juego puede predecir una acción que tarda en llegar y volver a simular unos fotogramas para corregir la predicción. En esta beta, la partida en línea espera las acciones de ambos jugadores. Puede haber retrasos o pausas. Incluso con el mismo ID de compilación, falta verificar que todas las CPU x64 den resultados idénticos. [Reporta cualquier diferencia](TROUBLESHOOTING.md) e indica en qué asalto apareció.
+
+### ¿Funciona con RecompLauncher?
+
+Sí. Usa el paquete independiente y selecciona la ISO durante la configuración. **Play** abre el lanzador del juego. Conserva la carpeta de instalación y la ISO. RecompLauncher puede gestionar las actualizaciones por separado.
+
+### ¿Cómo hago una copia de seguridad?
+
+Cierra el juego y el lanzador. Guarda una copia privada de `save/`, incluido `controls.ini` si existe. En la instalación independiente, guarda también `launcher/settings.json`, que puede contener rutas personales. Usa una carpeta distinta para cada juego y versión, y conserva la anterior hasta verificar la nueva. No copies la DLL compilada entre versiones. Consulta los [cambios](CHANGELOG.md).
