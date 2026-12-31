@@ -1,5 +1,15 @@
 # Tekken Tag Rollback · Changelog
 
+## 0.1.0-beta.4
+
+Microsoft Defender no longer takes the build tools for a trojan, and online matches run smoother.
+
+- **False virus alarm:** Microsoft Defender took small programs of the package for a trojan, only by guess (`Wacatac…!ml`): `eerecomp.exe` and `vurecomp.exe`, which translate the game on your PC. They were harmless, but had no name and no version for Windows. Now every program of ours says what it is and what it does, and we check each one on its own before a release.
+- **Smoother online matches:** after a correction the game no longer draws a whole extra picture. In our test match at 100 ms ping, late pictures fell from about 4 percent to about 1 percent.
+- **Right picture settings by themselves:** **Auto** under **Internal resolution** now takes the largest size your graphics card can draw 60 times a second. On AMD cards the game draws with Direct3D 11, which is faster there.
+- **Linux:** `play-on-linux.sh` can still be started after the launcher has updated itself.
+- **Both players need 0.1.0-beta.4** for an online match. After the update, build the game once again: **Build → BUILD GAME**. Saves and settings stay.
+
 ## 0.1.0-beta.3
 
 Fights show more, slow PCs get more help, and several faults are gone.

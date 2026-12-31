@@ -1,6 +1,6 @@
 # Tekken Tag Rollback
 
-**0.1.0-beta.3 · Windows x64, Linux (nouveau)** · Projet open source de TheWishin.
+**0.1.0-beta.4 · Windows x64, Linux (nouveau)** · Projet open source de TheWishin.
 
 Joue à la version PlayStation 2 de Tekken Tag Tournament sur PC à partir d’une image ISO
 de ton propre disque original **Tekken Tag Tournament USA (SLUS-20001 v2.00)**.
@@ -8,7 +8,7 @@ L’archive ne contient ni le jeu, ni l’image du disque, ni le BIOS.
 
 Sous Linux ou sur Steam Deck : commence par [Linux et Steam Deck](LINUX.md).
 
-1. Extrais tout le contenu de `TekkenTag-Rollback-v0.1.0-beta.3-Windows-x64.zip`
+1. Extrais tout le contenu de `TekkenTag-Rollback-v0.1.0-beta.4-Windows-x64.zip`
    dans un nouveau dossier où tu peux écrire.
    Aucun autre lanceur ni outil n’est nécessaire : Python et le compilateur sont inclus.
 2. Ouvre **Start Tekken Tag Rollback.cmd**. Dans **Compiler → Parcourir…**, choisis ton ISO,

@@ -120,6 +120,24 @@ def portable_zip(bundle, dest):
         raise ValueError("Missing Clang resource headers")
 
 
+def own_program(path, version):
+    """Refuses a program of ours that tells Windows nothing about itself: virus scanners take such ones for a trojan by guess.
+    cmake/program_details.cmake gives every program its name, its version (release/<game>/release.json) and a debug entry."""
+    data = path.read_bytes()
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    if data[:2] != b"MZ" or data[pe:pe + 4] != b"PE\0\0":
+        raise ValueError(f"{path.name}: not a Windows program")
+    text = "FileVersion".encode("utf-16-le")
+    at = data.find("VS_VERSION_INFO".encode("utf-16-le"))
+    at = data.find(text, at) if at >= 0 else -1
+    if at < 0:
+        raise ValueError(f"{path.name}: no version information, see cmake/program_details.cmake")
+    if version.encode("utf-16-le") + b"\0\0" not in data[at:at + len(text) + 2 * len(version) + 16]:
+        raise ValueError(f"{path.name}: its version is not {version}, build it again after the change of release.json")
+    if not struct.unpack_from("<I", data, pe + 24 + 112 + 6 * 8 + 4)[0]:
+        raise ValueError(f"{path.name}: no debug entry, see cmake/program_details.cmake")
+
+
 def stage_builder(args, dest):
     # The old prebuilt translators support only VU1 and the old reader
     # uses narrow paths. Only legacy development smoke tests may use them.
@@ -139,6 +157,9 @@ def stage_builder(args, dest):
     if not all(symbol in runtime for symbol in (b"ps2g_game_info\0", b"ps2g_game_register\0")):
         raise ValueError("Build the runtime with -DT5_GAME_DLL=ON before packaging")
     copy(args.runtime, dest / "bin/runtime" / args.runtime.name)
+    if not args.dev:
+        for program in sorted((dest / "bin").glob("*/*.exe")):
+            own_program(program, args.version)
     # Microsoft's C++ runtime DLLs lie beside every program that loads them (app-local): a player's
     # PC needs no Visual Studio and no redistributable. Each folder gets what its programs import,
     # and what those DLLs import in turn.

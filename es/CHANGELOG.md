@@ -1,5 +1,13 @@
 # Tekken 5 Rollback · Historial de cambios
 
+## 0.1.0-beta.5
+
+Microsoft Defender ya no toma los programas de compilación por un troyano, y las partidas en línea son más fluidas.
+
+- **Falsa alarma de virus:** Microsoft Defender tomó pequeños programas del paquete por un troyano, solo por suposición (`Wacatac…!ml`): `eerecomp.exe` y `vurecomp.exe`, que traducen el juego en tu PC. Eran inofensivos, pero no mostraban a Windows ni nombre ni versión. Ahora cada programa nuestro dice qué es y qué hace, y revisamos cada uno por separado antes de publicar.
+- **Partidas en línea más fluidas:** después de una corrección, el juego ya no dibuja una imagen entera de más. En nuestra partida de prueba con 100 ms de ping llegaron tarde alrededor de una quinta parte menos de imágenes.
+- **Los dos jugadores necesitáis 0.1.0-beta.5** para una partida en línea. Después de actualizar, compila el juego una vez más: **COMPILAR JUEGO**. Las partidas guardadas y los ajustes se conservan.
+
 ## 0.1.0-beta.4
 
 Tekken, Tekken 2 y Tekken 3 se pueden jugar en línea, llega Jinpachi y los PC lentos tienen menos trabajo.

@@ -1,8 +1,8 @@
-# Tekken Tag Rollback 0.1.0-beta.3
+# Tekken Tag Rollback 0.1.0-beta.4
 
-**New in this version:** you can now choose a **BIN/CUE** copy of your disc, and there is a first version for **Linux and the Steam Deck**. 16:9 now shows more of the stage at both sides of a fight, **F9** switches in the game, and slow PCs get two lower picture settings. Fights need less work from the graphics card, the open command list in Practice no longer slows the game down, and the fault with AMD graphics cards is repaired in the game itself. The launcher no longer closes by itself on some PCs when a controller is connected.
+**New in this version:** Microsoft Defender took small programs of the package for a trojan, only by guess (`Wacatac…!ml`). They were harmless, but had no name and no version for Windows. Now every program of ours says what it is and what it does, and each one was checked on its own before this release. **Online matches run smoother:** after a correction the game no longer draws a whole extra picture, so fewer pictures come late. **Auto** under **Internal resolution** now takes the largest size your graphics card can draw 60 times a second, and AMD cards draw with Direct3D 11, which is faster there.
 
-**Both players need 0.1.0-beta.3.** It can't meet older versions online. After the update, build the game once again: **Build → BUILD GAME**. Your saves and settings stay.
+**Both players need 0.1.0-beta.4.** It can't meet older versions online. After the update, build the game once again: **Build → BUILD GAME**. Your saves and settings stay.
 
 **If you chose 16:9 in 0.1.0-beta.1:** back then the picture was only stretched. You now get the wider view. The stretched picture is still there as **16:9 (stretched)** under **Settings**. 4:3 stays the default.
 

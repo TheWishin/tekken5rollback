@@ -603,6 +603,16 @@
   {"kind": "words", "text": " de PlayStation 2.", "what": "Common words in our own text (launcher/ps2_languages.json) about disc images of PlayStation 2 games. The disc's program has the same words in a message of its own."},
   {"kind": "words", "text": "e PlayStation 2.", "what": "Common words in our own text (launcher/ps2_languages.json) about disc images of PlayStation 2 games. The disc's program has the same words in a message of its own."},
   {"kind": "words", "text": "Jinpachi Mishima", "what": "The name of a fighter in our own texts (list of fighters, change log). The game has the same name."},
-  {"kind": "words", "text": " the next picture", "what": "Common words in our own text (change log, hooks.txt) about the waiting loop. The game's program has the same words in a message of its own."}
+  {"kind": "words", "text": " the next picture", "what": "Common words in our own text (change log, hooks.txt) about the waiting loop. The game's program has the same words in a message of its own."},
+  {
+   "kind": "words",
+   "text": " personaje para ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_es.py: choose another fighter for Ranked). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " personnage pour ",
+   "what": "Common words in our own text (lobby/ps2lobby/i18n_fr.py: choose another fighter for Ranked). The disc's program has the same words in a message of its own."
+  }
  ]
 }

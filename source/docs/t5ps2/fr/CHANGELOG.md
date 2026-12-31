@@ -1,5 +1,13 @@
 # Tekken 5 Rollback · Historique des versions
 
+## 0.1.0-beta.5
+
+Microsoft Defender ne prend plus les programmes de compilation pour un cheval de Troie, et les matchs en ligne sont plus fluides.
+
+- **Fausse alerte de virus :** Microsoft Defender prenait de petits programmes du paquet pour un cheval de Troie, par simple supposition (`Wacatac…!ml`) : `eerecomp.exe` et `vurecomp.exe`, qui traduisent le jeu sur ton PC. Ils étaient inoffensifs, mais n'indiquaient à Windows ni nom ni version. Maintenant, chacun de nos programmes dit ce qu'il est et ce qu'il fait, et nous vérifions chacun séparément avant une publication.
+- **Matchs en ligne plus fluides :** après une correction, le jeu ne dessine plus une image entière en trop. Dans notre match de test à 100 ms de ping, il y a eu environ un cinquième d'images en retard en moins.
+- **Il faut 0.1.0-beta.5 aux deux joueurs** pour un match en ligne. Après la mise à jour, compile le jeu encore une fois : **COMPILER LE JEU**. Les sauvegardes et les réglages restent.
+
 ## 0.1.0-beta.4
 
 Tekken, Tekken 2 et Tekken 3 se jouent en ligne, Jinpachi arrive et les PC lents ont moins de travail.

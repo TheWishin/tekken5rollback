@@ -1,6 +1,5 @@
 // Modified by the Rollback project on 2026-12-30. Based on Tekken 5 Native Recomp v0.2.0 patches 0006,0007,0009,0010,0034 to ps2-web-recomp (Apache-2.0).
-#include "ps2/vu0_ops.hpp"
-#include "ps2/vu_ops.hpp"
+#include "ps2/vu_code.hpp"
 
 #include <algorithm>
 #include <array>

@@ -1,4 +1,4 @@
-# Tekken Tag Rollback · Bekannte Probleme in 0.1.0-beta.3
+# Tekken Tag Rollback · Bekannte Probleme in 0.1.0-beta.4
 
 Teste vor dem ersten [Online-Match](ONLINE.md) kurz offline. Lass die ISO an ihrem Platz. Schließe das Spiel und sichere den Ordner `save/`, bevor du auf eine neue Beta wechselst.
 

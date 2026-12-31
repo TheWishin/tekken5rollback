@@ -1,6 +1,6 @@
 # Tekken Tag Rollback · First match
 
-**0.1.0-beta.3 · Windows x64** · [Help if you get stuck](TROUBLESHOOTING.md)
+**0.1.0-beta.4 · Windows x64** · [Help if you get stuck](TROUBLESHOOTING.md)
 
 Both players follow these steps on their own PCs. Allow time for the first build.
 You need your own original **Tekken Tag Tournament USA (SLUS-20001 v2.00)** disc as an uncompressed `.iso` file.
@@ -10,7 +10,7 @@ A BIN/CUE copy works, too: choose the `.cue` or `.bin` file and the launcher mak
 
 ## 1. Open the launcher
 
-1. In File Explorer, right-click `TekkenTag-Rollback-v0.1.0-beta.3-Windows-x64.zip` and choose **Extract All**.
+1. In File Explorer, right-click `TekkenTag-Rollback-v0.1.0-beta.4-Windows-x64.zip` and choose **Extract All**.
    Choose a new, empty folder where you can save files. Keep the whole folder together.
 2. Open the extracted folder and double-click **Start Tekken Tag Rollback.cmd**. Windows may ask first, because the file comes from the internet: choose **Run**, or **More info → Run anyway**.
    The zip includes Python and the compiler. You don't need a separate development kit.

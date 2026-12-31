@@ -1,5 +1,15 @@
 # Tekken Tag Rollback · Änderungen
 
+## 0.1.0-beta.4
+
+Microsoft Defender hält die Bau-Programme nicht mehr für einen Trojaner, und Online-Matches laufen flüssiger.
+
+- **Falscher Virenalarm:** Microsoft Defender hielt kleine Programme des Pakets für einen Trojaner, nur als Vermutung (`Wacatac…!ml`): `eerecomp.exe` und `vurecomp.exe`, die das Spiel auf deinem PC übersetzen. Sie waren harmlos, zeigten Windows aber keinen Namen und keine Version. Jetzt sagt jedes unserer Programme, was es ist und was es tut, und wir prüfen vor einem Release jedes einzeln.
+- **Flüssigere Online-Matches:** Nach einer Korrektur zeichnet das Spiel kein ganzes Bild mehr zusätzlich. In unserem Test-Match mit 100 ms Ping kamen statt rund 4 Prozent nur noch rund 1 Prozent der Bilder zu spät.
+- **Passende Bildeinstellungen von selbst:** **Auto** bei der internen Auflösung nimmt jetzt die größte Stufe, die deine Grafikkarte 60-mal pro Sekunde zeichnen kann. Auf AMD-Karten zeichnet das Spiel mit Direct3D 11, das ist dort schneller.
+- **Linux:** `play-on-linux.sh` lässt sich auch nach einem Update durch den Launcher starten.
+- **Für ein Online-Match braucht ihr beide 0.1.0-beta.4.** Erstelle das Spiel nach dem Update einmal neu: **Bauen → SPIEL ERSTELLEN**. Spielstände und Einstellungen bleiben.
+
 ## 0.1.0-beta.3
 
 Kämpfe zeigen mehr, langsame PCs bekommen mehr Hilfe, und mehrere Fehler sind weg.

@@ -30,6 +30,7 @@ target_include_directories(ps2play PRIVATE "${host}" "${PS2_ENGINE}/runtime/src"
 target_compile_options(ps2play PRIVATE -Wall -Wextra)
 target_compile_definitions(ps2play PRIVATE T5_IRONGS _CRT_SECURE_NO_WARNINGS)
 target_link_options(ps2play PRIVATE -Xlinker /Brepro)
+program_details(ps2play "GPL-3.0-or-later" "Plays the game built from your own disc")
 target_link_libraries(ps2play PRIVATE ps2runtime coregs SDL3::SDL3-static Threads::Threads
     user32 gdi32 winmm setupapi hid dinput8 dxguid bcrypt shell32)
 if(T5_GAME_DLL)

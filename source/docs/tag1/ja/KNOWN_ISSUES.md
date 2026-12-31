@@ -1,4 +1,4 @@
-# Tekken Tag Rollback 0.1.0-beta.3 の既知の問題
+# Tekken Tag Rollback 0.1.0-beta.4 の既知の問題
 
 [オンライン対戦](ONLINE.md)の前にオフラインで短い対戦を試してください。ビルド後もISOは移動せず、ベータ版を入れ替えるときはゲームを終了してから `save/` をバックアップします。
 

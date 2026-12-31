@@ -1,13 +1,13 @@
 # Tekken 5 Rollback
 
-**0.1.0-beta.4 · Windows x64, Linux(신규)** · TheWishin의 오픈 소스 프로젝트입니다.
+**0.1.0-beta.5 · Windows x64, Linux(신규)** · TheWishin의 오픈 소스 프로젝트입니다.
 
 PlayStation 2용 철권 5를 PC에서 즐겨 보세요.
 본인이 소유한 **Tekken 5 USA (SLUS-21059 v1.00)** 정품 디스크의 ISO 파일이 필요합니다. 배포 파일에는 게임, 디스크 이미지, BIOS가 들어 있지 않습니다.
 
 Linux 또는 Steam Deck에서는 먼저 [Linux와 Steam Deck](LINUX.md)를 읽어 주세요.
 
-1. `Tekken5-Rollback-v0.1.0-beta.4-Windows-x64.zip` 전체를 파일 저장이 가능한 새 폴더에 푸세요. Python과 컴파일러가 들어 있어 다른 런처나 도구는 필요 없습니다.
+1. `Tekken5-Rollback-v0.1.0-beta.5-Windows-x64.zip` 전체를 파일 저장이 가능한 새 폴더에 푸세요. Python과 컴파일러가 들어 있어 다른 런처나 도구는 필요 없습니다.
 2. **Start Tekken 5 Rollback.cmd** 파일을 열고 **빌드 → 찾아보기…**에서 ISO를 선택한 다음 **게임 빌드**를 누르세요. 빌드 후에도 ISO를 그대로 두세요.
 3. **오프라인 플레이**로 먼저 확인하세요. 친구와 대전하려면 **온라인 플레이**에서 같은 로비에 접속한 다음 **접속 중인 플레이어 → 도전**을 이용하세요. 두 사람 모두 같은 버전이 필요하며, 로비가 이를 확인합니다.
 

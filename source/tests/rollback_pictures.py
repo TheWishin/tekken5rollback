@@ -6,8 +6,8 @@
     [--scale 3] [--api d3d11] [--paced] [--deinterlace] [--shots first:step:count]
 
 Every --every frames both pads are wrong for 1 to --depth frames (in turn), then the machine goes back and runs them again on the
-right ones. From the first corrected frame on every picture must be the reference's, bit for bit, and every sound of the
-reference must be heard exactly once. The usual deinterlacer remembers the last pictures shown, wrong ones too; --deinterlace
+right ones. The frames run again are not drawn: the first picture after a correction is the last one drawn on wrong pads. From
+the second on every picture must be the reference's, bit for bit, and every sound of the reference must be heard exactly once. The usual deinterlacer remembers the last pictures shown, wrong ones too; --deinterlace
 leaves it on and counts the up to three pictures after a correction in which that can be seen.
 """
 import argparse
@@ -111,7 +111,7 @@ def main():
             continue
         # The picture of boundary f shows what was drawn up to frame f - 1.
         at, depth = (f - 1 - first) % o.every, 1 + (f - 1 - first) // o.every % o.depth
-        if at < depth:
+        if at <= depth:
             guessed += 1
             continue
         compared += 1

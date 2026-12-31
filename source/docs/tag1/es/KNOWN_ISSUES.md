@@ -1,4 +1,4 @@
-# Tekken Tag Rollback · Problemas conocidos de 0.1.0-beta.3
+# Tekken Tag Rollback · Problemas conocidos de 0.1.0-beta.4
 
 Prueba un combate corto sin conexión antes de [jugar en línea](ONLINE.md). Conserva tu ISO. Cierra el juego y haz una copia de `save/` antes de cambiar de versión.
 

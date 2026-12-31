@@ -26,11 +26,6 @@ void register_programs(const Program *programs, std::uint32_t count);
 void leave();
 [[noreturn]] void broken(std::uint32_t pc);
 
-inline std::uint64_t image_hash(const std::uint8_t *code) {
-    std::uint64_t h = 0xCBF29CE484222325ull;
-    for (std::uint32_t i = 0; i < 4096u; ++i) h = (h ^ code[i]) * 0x100000001B3ull;
-    return h;
-}
 
 }
 

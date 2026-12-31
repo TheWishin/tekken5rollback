@@ -1,4 +1,4 @@
-# Tekken Tag Rollback · 0.1.0-beta.3의 알려진 문제
+# Tekken Tag Rollback · 0.1.0-beta.4의 알려진 문제
 
 [온라인 대전](ONLINE.md) 전에 오프라인에서 짧은 대전을 해 보세요. 빌드 후 ISO를 그대로 두고 버전을 바꾸기 전에 게임을 닫고 `save/`를 백업하세요.
 

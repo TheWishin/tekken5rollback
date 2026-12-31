@@ -130,8 +130,9 @@ struct Performance {
 };
 
 // PS2G_FRAME_LOG=<file>: one line per paced frame from --mark on, for devtools/speed_bench.py: the time since the
-// frame before and what the three threads, the IOP and the SPU2 used of their processors in between. Measuring
-// only: nothing of it reaches the machine.
+// frame before and what the three threads, the IOP and the SPU2 used of their processors in between, then the time
+// between this frame's picture and the last one's, as the drawing thread handed them over. Measuring only: nothing of
+// it reaches the machine.
 struct FrameLog {
     struct Row {
         uint64_t frame;
@@ -139,12 +140,20 @@ struct FrameLog {
     };
     std::string path;
     std::vector<Row> rows;
+    std::vector<double> pictures;  // by frame number, written by the drawing thread; read after it has ended
+    static double now() { return std::chrono::duration<double, std::milli>(Clock::now().time_since_epoch()).count(); }
     void start() {
-        if (const char *file = std::getenv("PS2G_FRAME_LOG"); file && *file) path = file, rows.reserve(1u << 16);
+        if (const char *file = std::getenv("PS2G_FRAME_LOG"); file && *file) path = file, rows.reserve(1u << 16), pictures.resize(1u << 17);
+    }
+    void picture(uint64_t frame) {
+        if (frame < pictures.size()) pictures[frame] = now();
+    }
+    double picture_ms(uint64_t frame) const {
+        return frame && frame < pictures.size() && pictures[frame] > 0 && pictures[frame - 1] > 0 ? pictures[frame] - pictures[frame - 1] : 0;
     }
     void sample(uint64_t frame) {
         if (path.empty() || rows.size() == rows.capacity()) return;
-        Row r{frame, std::chrono::duration<double, std::milli>(Clock::now().time_since_epoch()).count(), {}, 0, 0};
+        Row r{frame, now(), {}, 0, 0};
         for (int i = 0; i < 3; ++i) r.cpu[i] = t5::Runner::cpu_ms(i);
         r.iop = ps2::subsystem_ms(ps2::Subsystem::iop), r.spu2 = ps2::subsystem_ms(ps2::Subsystem::spu2);
         rows.push_back(r);
@@ -153,12 +162,12 @@ struct FrameLog {
         if (path.empty()) return;
         std::FILE *f = std::fopen(path.c_str(), "w");
         if (!f) return;
-        std::fputs("frame,interval_ms,ee_ms,vu1_ms,gs_ms,iop_ms,spu2_ms", f);
+        std::fputs("frame,interval_ms,ee_ms,vu1_ms,gs_ms,iop_ms,spu2_ms,picture_ms", f);
         for (size_t i = 1; i < rows.size(); ++i) {
             const Row &a = rows[i - 1], &b = rows[i];
             if (b.frame != a.frame + 1) continue;  // an unpaced stretch lies between them
-            std::fprintf(f, "\n%llu,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f", static_cast<unsigned long long>(b.frame), b.at - a.at, b.cpu[0] - a.cpu[0],
-                         b.cpu[1] - a.cpu[1], b.cpu[2] - a.cpu[2], b.iop - a.iop, b.spu2 - a.spu2);
+            std::fprintf(f, "\n%llu,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f", static_cast<unsigned long long>(b.frame), b.at - a.at, b.cpu[0] - a.cpu[0],
+                         b.cpu[1] - a.cpu[1], b.cpu[2] - a.cpu[2], b.iop - a.iop, b.spu2 - a.spu2, picture_ms(b.frame));
         }
         std::fclose(f);
     }
@@ -250,6 +259,8 @@ struct Player {
         }
         options.mark = test.mark;
         t5::Runner runner(options);
+        FrameLog frames;
+        frames.start();
         std::optional<t5::IronGsObserver> observer;
         if (!software) observer.emplace(video.renderer());
         if (observer) observer->set_new_field(game == "tag1");
@@ -259,6 +270,7 @@ struct Player {
             if (!test.shots.empty() && std::find(test.shot_frames.begin(), test.shot_frames.end(), n) != test.shot_frames.end())
                 video.capture(n, test.shots + "/f" + std::to_string(n) + ".png", phase);
             video.present(n, phase);
+            frames.picture(n);
         });
         if (observer) ps2::gs::set_observer(&*observer, true);
         // Only offline: a session and a direct fight hash the whole guest memory on both PCs.
@@ -266,8 +278,6 @@ struct Player {
         if (settings.unlock_all && !unlock_all) std::printf("[unlock] PS2G_UNLOCK_ALL is not used in a match\n");
         bool unlock_said = false;
         Pacer pacer;
-        FrameLog frames;
-        frames.start();
         unsigned closing_frames = 0;
         int result = 0;
         o.on_vblank = [&] {

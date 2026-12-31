@@ -1,6 +1,6 @@
 # Tekken 5 Rollback
 
-**0.1.0-beta.4 · Windows x64, Linux (novo)** · Projeto de código aberto de TheWishin.
+**0.1.0-beta.5 · Windows x64, Linux (novo)** · Projeto de código aberto de TheWishin.
 
 Jogue a versão de PlayStation 2 de Tekken 5 no PC.
 O launcher prepara o jogo no seu computador a partir de uma ISO do seu disco original de **Tekken 5 USA (SLUS-21059 v1.00)**.
@@ -8,7 +8,7 @@ O pacote não inclui o jogo, a imagem de disco nem a BIOS.
 
 No Linux ou no Steam Deck: comece por [Linux e Steam Deck](LINUX.md).
 
-1. Extraia todo o conteúdo de `Tekken5-Rollback-v0.1.0-beta.4-Windows-x64.zip` em uma pasta nova onde possa gravar arquivos. Não é preciso outro launcher nem outras ferramentas: o Python e o compilador já estão incluídos.
+1. Extraia todo o conteúdo de `Tekken5-Rollback-v0.1.0-beta.5-Windows-x64.zip` em uma pasta nova onde possa gravar arquivos. Não é preciso outro launcher nem outras ferramentas: o Python e o compilador já estão incluídos.
 2. Abra **Start Tekken 5 Rollback.cmd**. Em **Compilar → Procurar…**, escolha a ISO e clique em **COMPILAR JOGO**. Deixe a ISO no mesmo lugar.
 3. Teste **Jogar offline**. Para enfrentar um amigo, abram **Jogar online**, entrem no mesmo lobby e usem **Jogadores online → Desafiar**. Os dois precisam da mesma versão. O lobby confere isso.
 

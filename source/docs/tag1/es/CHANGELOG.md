@@ -1,5 +1,15 @@
 # Tekken Tag Rollback · Historial de cambios
 
+## 0.1.0-beta.4
+
+Microsoft Defender ya no toma los programas de compilación por un troyano, y las partidas en línea son más fluidas.
+
+- **Falsa alarma de virus:** Microsoft Defender tomó pequeños programas del paquete por un troyano, solo por suposición (`Wacatac…!ml`): `eerecomp.exe` y `vurecomp.exe`, que traducen el juego en tu PC. Eran inofensivos, pero no mostraban a Windows ni nombre ni versión. Ahora cada programa nuestro dice qué es y qué hace, y revisamos cada uno por separado antes de publicar.
+- **Partidas en línea más fluidas:** después de una corrección, el juego ya no dibuja una imagen entera de más. En nuestra partida de prueba con 100 ms de ping, las imágenes que llegaban tarde bajaron de un 4 a un 1 por ciento aproximadamente.
+- **Ajustes de imagen adecuados por sí solos:** **Auto** en la resolución interna toma ahora el mayor tamaño que tu tarjeta gráfica puede dibujar 60 veces por segundo. En tarjetas AMD el juego dibuja con Direct3D 11, que allí es más rápido.
+- **Linux:** `play-on-linux.sh` se puede seguir iniciando después de una actualización del launcher.
+- **Los dos jugadores necesitáis 0.1.0-beta.4** para una partida en línea. Después de actualizar, compila el juego una vez más: **COMPILAR JUEGO**. Las partidas guardadas y los ajustes se conservan.
+
 ## 0.1.0-beta.3
 
 Los combates muestran más, los PC lentos reciben más ayuda y se han corregido varios fallos.

@@ -12,6 +12,11 @@ Build one Windows x64 DLL host per title. With the player module merged, use
 Build the `ps2play` target. Check its link inputs for `host_loader.cpp` and the absence of `ps2game` and generated units.
 The same DLL option builds a headless `t5run` target for validation. See [the ABI](../../engine/gamedll/README.md).
 
+Build the three programs of BUILD GAME with Microsoft's compiler: `python tools/player/build_translators.py --game <tag1|t5ps2> --out <folder>`,
+and give that folder to `package_release.py --tools`. The versions the CMake build makes write the same files, but Microsoft
+Defender takes them for a trojan by guess. Look up every program of the package on VirusTotal by itself before a release:
+a clean ZIP says nothing about the programs inside it.
+
 Rebuild the developer tools from the same tree and place `eerecomp.exe`, `vurecomp.exe` and `t5disc.exe`
 in one developer output directory. Use the wide-path version of t5disc. For VU0, merge the recipes,
 `tools/vu0_extract.py`, the runtime and the translator together. Confirm the EE and VU1 tree digests

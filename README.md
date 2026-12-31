@@ -1,6 +1,6 @@
 # Tekken 5 Rollback
 
-**0.1.0-beta.4 · Windows x64, Linux (new)** · Open source by TheWishin.
+**0.1.0-beta.5 · Windows x64, Linux (new)** · Open source by TheWishin.
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
@@ -10,7 +10,7 @@ The download contains no game, disc image or BIOS.
 
 On Linux or the Steam Deck: start with [Linux and Steam Deck](LINUX.md).
 
-1. Extract all of `Tekken5-Rollback-v0.1.0-beta.4-Windows-x64.zip` to a new folder you can write to.
+1. Extract all of `Tekken5-Rollback-v0.1.0-beta.5-Windows-x64.zip` to a new folder you can write to.
    No other launcher or tools needed: Python and the compiler are included.
 2. Open **Start Tekken 5 Rollback.cmd**. Choose **Build → Browse…**, select the ISO and press **BUILD GAME**.
    Leave the ISO in place after the build.

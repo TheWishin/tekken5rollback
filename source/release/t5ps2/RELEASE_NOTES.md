@@ -1,8 +1,8 @@
-# Tekken 5 Rollback 0.1.0-beta.4
+# Tekken 5 Rollback 0.1.0-beta.5
 
-**New in this version:** **Tekken, Tekken 2 and Tekken 3** of the Arcade History can now be played **online with rollback**. For a challenge or a room, both choose the same game in the list of stages. In the game, START joins; to leave, both hold START and press SELECT. **Jinpachi Mishima** can be played in Practice, VS Battle and casual matches, and ten fighters have their extra costumes online. The thin lines in the old games' pictures at higher resolutions are gone, and the old games need much less processor time. **Weak and old graphics cards:** **Auto** tries out your card before the game starts and picks a size it can draw 60 times a second; on AMD cards it uses Direct3D 11, which is much faster there. All changes: `docs\CHANGELOG.md` in the download.
+**New in this version:** Microsoft Defender took small programs of the package for a trojan, only by guess (`Wacatac…!ml`). They were harmless, but had no name and no version for Windows. Now every program of ours says what it is and what it does, and each one was checked on its own before this release. **Online matches run smoother:** after a correction the game no longer draws a whole extra picture, so fewer pictures come late.
 
-**Both players need 0.1.0-beta.4.** It can't meet older versions online. After the update, build the game once again: **Build → BUILD GAME**. Your saves and settings stay.
+**Both players need 0.1.0-beta.5.** It can't meet older versions online. After the update, build the game once again: **Build → BUILD GAME**. Your saves and settings stay.
 
 **If you have 0.1.0-beta.1:** its update button can't install this version. It says that the update is “damaged or not genuine”, only because the old launcher expects a start program that is gone. Download the ZIP once and extract it to a new folder. To keep your saves and settings, copy the folder `save` and the file `launcher\settings.json` from the old folder into the new one before you start it.
 

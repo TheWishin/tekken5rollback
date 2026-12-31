@@ -236,7 +236,11 @@ void Ring::wait_for_work(int timeout_ms) {
 void frame(std::uint64_t f) {
     if (!redo::on()) return;
     redo::Mode mode = redo::kLive;
-    if (rollback::silent()) mode = f < g_newest ? redo::kSkip : redo::kRedraw;
+    // The last frame run again used to be drawn as well, so its picture could be shown corrected. That was a second whole
+    // picture within one frame's time: 4-5 % of a match's pictures came over 20 ms after the one before. Left out, the next
+    // picture shown is the one drawn before the correction and the corrected fight is seen one frame later: 0.4-1.5 %.
+    static const bool redraw = [] { const char *v = std::getenv("PS2G_RB_REDRAW"); return v && *v == '1'; }();
+    if (rollback::silent()) mode = f < g_newest || !redraw ? redo::kSkip : redo::kRedraw;
     else g_newest = f;
     g_telling = g_told = true;
     g_unseen = mode == redo::kSkip;

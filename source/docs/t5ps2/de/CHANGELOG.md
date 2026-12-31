@@ -1,5 +1,13 @@
 # Tekken 5 Rollback · Änderungen
 
+## 0.1.0-beta.5
+
+Microsoft Defender hält die Bau-Programme nicht mehr für einen Trojaner, und Online-Matches laufen flüssiger.
+
+- **Falscher Virenalarm:** Microsoft Defender hielt kleine Programme des Pakets für einen Trojaner, nur als Vermutung (`Wacatac…!ml`): `eerecomp.exe` und `vurecomp.exe`, die das Spiel auf deinem PC übersetzen. Sie waren harmlos, zeigten Windows aber keinen Namen und keine Version. Jetzt sagt jedes unserer Programme, was es ist und was es tut, und wir prüfen vor einem Release jedes einzeln.
+- **Flüssigere Online-Matches:** Nach einer Korrektur zeichnet das Spiel kein ganzes Bild mehr zusätzlich. In unserem Test-Match mit 100 ms Ping kam etwa ein Fünftel weniger Bilder zu spät.
+- **Für ein Online-Match braucht ihr beide 0.1.0-beta.5.** Erstelle das Spiel nach dem Update einmal neu: **Bauen → SPIEL ERSTELLEN**. Spielstände und Einstellungen bleiben.
+
 ## 0.1.0-beta.4
 
 Tekken, Tekken 2 und Tekken 3 sind online spielbar, Jinpachi ist dabei, und langsame PCs haben weniger zu tun.
