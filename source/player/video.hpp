@@ -23,11 +23,13 @@ public:
     // The renderer for that window, on any thread while the main one keeps handling events: a first start on this PC
     // compiles the shaders for half a minute (player/graphics.hpp). Before everything of the GS thread below.
     bool start_renderer(const Settings &settings, const coregs::GameProfile *profile = nullptr);
+    bool open_renderer(const std::string &scale, const Settings &s, const coregs::GameProfile *profile);
     void stop_renderer();
     void stop();
     bool event(const SDL_Event &event);  // false requests a clean shutdown
     void tick();    // main thread, with every round of the events: takes the loading text away
     void toggle_fullscreen();
+    void toggle_wide();  // F9: 4:3 and the wider view
     void minimize();
     void restore();
     SDL_Window *window() const { return window_; }
@@ -46,6 +48,8 @@ private:
     // Drawing thread: is this the time to show a picture? Until the first one the window says that the game loads.
     bool uncover(std::uint64_t frame, const std::function<bool()> &visible);
     void shown() { if (covered_ && ++pictures_ >= 2) covered_ = false; }
+    // Drawing thread: the shape of the picture follows a change of the drawing after the last old picture.
+    void follow_shape();
     void display_changed();
     void size_changed();
     SDL_Window *window_ = nullptr;
@@ -59,7 +63,9 @@ private:
     int restore_w_ = 0, restore_h_ = 0;
     int last_w_ = 0, last_h_ = 0, screen_height_ = 0;
     bool software_ = false, smooth_ = true;
-    double aspect_ = 4.0 / 3.0;
+    std::atomic<bool> wide_{false};     // the picture is to be shown at 16:9, wider view or stretched
+    bool shown_wide_ = false;           // drawing thread, like the next
+    int until_shape_ = 0;
     std::vector<std::uint32_t> pixels_;
     std::atomic<bool> minimized_{false};
     std::atomic<float> refresh_{0};

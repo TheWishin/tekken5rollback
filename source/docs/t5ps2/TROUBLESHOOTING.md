@@ -9,7 +9,7 @@ on its first few words or error code. File names and numbers can change.
 ## Nothing opens, or a file is missing
 
 Close any other copy. Extract the entire Windows x64 zip again into a new writable folder.
-Run **Tekken 5 Rollback.exe** from there. Check Windows Security protection history if a file disappeared.
+Run **Start Tekken 5 Rollback.cmd** from there. Check Windows Security protection history if a file disappeared.
 Keep protection enabled. Verify the package before trusting a blocked file.
 
 ## Disc rejected, or the game can't find the ISO
@@ -19,6 +19,8 @@ The matching ISO has 4,483,547,136 bytes. Other regions, revisions and modified 
 The quick disc check can pass even when the full build detects damaged or changed data.
 [Compare the SHA-256](FAQ.md) and make a fresh image of the same original disc if necessary.
 Keep the image accessible after the build.
+
+A BIN/CUE copy works, too: choose the `.cue` or `.bin` file and the launcher makes the ISO itself.
 
 ## Build stopped, cancelled or out of space
 
@@ -61,6 +63,9 @@ Try the keyboard to isolate a controller problem. [Check defaults](CONTROLS.md).
 - Could not save your progress. Check free disk space and make sure you can write to the save folder.
 - The game is already running. Close its window before starting it again.
 - The launch settings are invalid. Check them in the launcher and try again.
+- StarBlade from Arcade History does not work in this version yet. Your saves are safe. Start the game again from the launcher.
+- Your memory card file was damaged. The game uses the last backup; the damaged file is still in the “save” folder.
+- Your memory card file was damaged and there was no backup. The game starts with an empty card; the damaged file is still in the “save” folder.
 
 ## Report a problem safely
 
@@ -70,3 +75,5 @@ steps, and whether it happened offline or online. Remove names, private paths, n
 passwords, tokens and recovery codes. Never attach the ISO, `game/`, saves or login files.
 
 [Start again](QUICKSTART.md) · [Known issues](KNOWN_ISSUES.md) · [Privacy](PRIVACY.md)
+
+Linux and Steam Deck: see [LINUX.md](LINUX.md).

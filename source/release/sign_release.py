@@ -3,9 +3,10 @@
 
     python -B release/sign_release.py --game <t5ps2|tag1> --version <v> --key <file> <folder>
 
-<folder> holds <Name>-v<version>-Windows-x64.zip and <Name>-v<version>-source.zip. This writes SHA256SUMS (both
-zips) and SHA256SUMS.sig beside them, then checks the two files the way a player's launcher does, against the public
-key in games/<game>/profile.json. The key file holds one 64-digit hexadecimal seed and stays outside this checkout.
+<folder> holds <Name>-v<version>-Windows-x64.zip and <Name>-v<version>-source.zip, and perhaps the Linux download made by
+linux/linux_archive.py, <Name>-v<version>-Linux-x64.tar.gz. This writes SHA256SUMS (of
+all of them) and SHA256SUMS.sig beside them, then checks the two files the way a player's launcher does, against the
+public key in games/<game>/profile.json. The key file holds one 64-digit hexadecimal seed and stays outside this checkout.
 Nothing is written with a key that does not belong to that public key, and no key material is ever printed.
 """
 import argparse
@@ -18,7 +19,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(ROOT / "launcher"))
+sys.path[:0] = [str(ROOT / "launcher"), str(ROOT / "linux")]
+import linux_archive  # noqa: E402
 
 
 def read_seed(path):
@@ -72,6 +74,10 @@ def sign(game, version, key, folder):
         if broken:
             raise ValueError(f"{path.name} is damaged.")
     check_package(zips[0], updater, version)
+    linux = folder / linux_archive.name_for(windows)
+    if linux.is_file():                 # the Linux download: the same files as the zip
+        linux_archive.check(zips[0], linux)
+        zips.append(linux)
     seed = read_seed(key)
     public = release_sig.public_key(seed)
     if public.hex() not in updater.RELEASE_PUBLIC_KEYS:

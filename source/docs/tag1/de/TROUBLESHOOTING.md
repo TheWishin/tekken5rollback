@@ -10,6 +10,8 @@ Schließe andere Instanzen. Entpacke die ganze ZIP-Datei erneut in einen neuen O
 
 Wähle unter **Bauen → Durchsuchen…** erneut das Abbild deiner eigenen Originaldisc von **Tekken Tag Tournament USA (SLUS-20001 v2.00)**. Die ISO muss genau 634.030.080 Byte groß sein. Prüfe, ob die Datei nur die Nutzdaten der CD mit 2.048 Byte pro Sektor enthält. Auch wenn die erste Prüfung erfolgreich war, kann die vollständige Prüfung noch beschädigte Daten erkennen. [Vergleiche den SHA-256-Prüfwert](FAQ.md) und erstelle bei Bedarf ein neues Abbild deiner Originaldisc. Lass die ISO danach am selben Ort.
 
+Eine BIN/CUE-Kopie geht auch: Wähle die `.cue`- oder `.bin`-Datei, der Launcher macht daraus selbst die ISO.
+
 ## Das Erstellen wurde abgebrochen oder das Laufwerk ist voll
 
 Schließe das Spiel und warte, bis andere laufende Vorgänge zum Erstellen des Spiels beendet sind. Schaffe auf dem Installationslaufwerk mindestens 1 GiB freien Speicher und etwas Reserve. Klicke im selben Ordner erneut auf **SPIEL ERSTELLEN**. Scheitert der Versuch, wähle **Build-Log öffnen** und suche in `logs/build_game.log` nach dem ersten Fehler vor `BUILD FAILED`.
@@ -18,7 +20,7 @@ Schließe das Spiel und warte, bis andere laufende Vorgänge zum Erstellen des S
 
 Ein Match kann bis zu einer Minute laden. Das Fenster zeigt an, dass es lädt: Schließe es nicht, sonst gilt das Match als verlassen. Erst ein Fenster, das nach einer Minute noch schwarz ist, ist ein Fehler.
 
-Dann schließe das Spiel. Deaktiviere unter **Einstellungen** die Option **Vollbild** und stelle **Renderer** auf **Automatisch**. Versuche bei Bedarf **Direct3D 11**. Für Kämpfe ist das zu langsam, aber du siehst, ob das Spiel startet. Stelle die Auflösung auf **Nativ** und teste offline. Falls das Spiel wieder stoppt, sieh vor dem nächsten Start in `logs/launcher/last_run.log` nach.
+Dann schließe das Spiel. Deaktiviere unter **Einstellungen** die Option **Vollbild** und stelle **Renderer** auf **Automatisch**. Versuche bei Bedarf **Direct3D 11**. Das kann langsamer sein, aber du siehst, ob das Spiel startet. Stelle die Auflösung auf **Nativ** und teste offline. Falls das Spiel wieder stoppt, sieh vor dem nächsten Start in `logs/launcher/last_run.log` nach.
 
 ## Der Controller reagiert nicht
 
@@ -40,9 +42,13 @@ Schließe den Controller vor dem Start an. Teste und speichere die Belegung für
 - Dein Fortschritt konnte nicht gespeichert werden. Prüfe den freien Speicherplatz und die Schreibrechte für den Ordner „save“.
 - Das Spiel läuft bereits. Schließe das Spielfenster, bevor du es erneut startest.
 - Die Starteinstellungen sind ungültig. Prüfe sie im Launcher und versuche es erneut.
+- Deine Memory-Card-Datei war beschädigt. Das Spiel nimmt die letzte Sicherung; die beschädigte Datei liegt weiter im Ordner „save“.
+- Deine Memory-Card-Datei war beschädigt und es gab keine Sicherung. Das Spiel startet mit einer leeren Karte; die beschädigte Datei liegt weiter im Ordner „save“.
 
 ## Ein Problem melden
 
 Wähle unter **Offline spielen** zuerst **Mein Problem prüfen...**. Über **Problem melden... → Bericht speichern** kannst du den Bericht vor dem Versand prüfen. Nenne Version, Build-ID, genaue Fehlermeldung und die Schritte bis zum Fehler. Gib an, ob du online oder offline gespielt hast.
 
 Entferne Namen, private Dateipfade, Netzwerkdaten, Passwörter, Anmeldeschlüssel und Wiederherstellungscodes. Schicke niemals die ISO, den Ordner `game/`, Spielstände oder Anmeldedateien mit. [Datenschutz](PRIVACY.md)
+
+Linux und Steam Deck: siehe [LINUX.md](LINUX.md).

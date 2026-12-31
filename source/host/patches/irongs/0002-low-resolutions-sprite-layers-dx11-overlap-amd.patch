@@ -1,0 +1,1029 @@
+IronGS Core 0.1.0-rc.2: resolutions below the PS2's own, fewer batches for a 2D copy, Direct3D 11 without waits, AMD
+
+1. COREGS_HW_SCALE=0.5 and 0.75. The 3D part of a wide picture is drawn into small images of colour and depth; the first 2D
+   batch after it (a life bar, text) enlarges the colour to the 1x image, and the picture stays there until its next clear.
+   Menus, films and 2D stay at 1x. The general shaders of both Direct3D backends are built for these two scales as well.
+2. Two sprite layers drawn in turn become two batches. Tekken Tag Tournament makes its displayed picture from 560 sprites of
+   64x8, each once without and once with blending: 560 batches, each waiting for the one before. Sprites that share no pixel
+   with the pending ones of the other layer trade places with them. The picture is the same bit for bit.
+   COREGS_FRONTEND_LAYERS=0 turns it off.
+3. Direct3D 11 waits between two draws that write the same views, although ordered views keep the order by themselves. On
+   NVIDIA cards the driver's own interface (nvapi64.dll of the installed driver, if it is there) is asked to leave the wait
+   out for runs of such draws. COREGS_HW_D3D11_OVERLAP=0 turns it off.
+4. Vulkan on AMD: general shaders only. The driver for Windows crashed while it compiled a specialised shader with the pixel
+   interlock. COREGS_CORE2_SPECIALIZE=1 asks for the specialised ones all the same.
+
+Applies after 0001 to the IronGS Core source in the Tekken 4 Native Recomp 0.3.0 source archive (Apache-2.0).
+---
+diff --git a/src/config/irongs_switches.def b/src/config/irongs_switches.def
+index 56ba3de..0aea004 100644
+--- a/src/config/irongs_switches.def
++++ b/src/config/irongs_switches.def
+@@ -10,6 +10,7 @@
+ // Bulk categories come from bench/config/migrate_switches.py (name rules, FEATURES.md, options.h) and are
+ // reviewed by hand; a switch moves to "flag" only when every read of it has that exact form.
+ // No #pragma once: this file is included several times with different IRONGS_SWITCH definitions.
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: the switches COREGS_FRONTEND_LAYERS and COREGS_HW_D3D11_OVERLAP.
+ IRONGS_SWITCH(COREGS_CLUT_DECODE_MEMO, experiment, raw, 0)
+ IRONGS_SWITCH(COREGS_CORE2_ANISO, experiment, raw, 0)
+ IRONGS_SWITCH(COREGS_CORE2_BARRIER_TRACE, diagnostic, raw, 0)
+@@ -142,6 +143,7 @@ IRONGS_SWITCH(COREGS_CORE2_UPLOAD_MEMO_EDGES, experiment, flag, 0)
+ IRONGS_SWITCH(COREGS_CORE2_WHOLE_BLOCK_WRITES, experiment, raw, 0)
+ IRONGS_SWITCH(COREGS_CORE2_WIDTH_GRACE_LONG, experiment, raw, 0)
+ IRONGS_SWITCH(COREGS_FRONTEND_E4_CENSUS, production, raw, 0)
++IRONGS_SWITCH(COREGS_FRONTEND_LAYERS, production, raw, 0)
+ IRONGS_SWITCH(COREGS_HW_ACCURATE_ATEST, production, typed_options, 0)
+ IRONGS_SWITCH(COREGS_HW_ADAPTER, experiment, raw, 0)
+ IRONGS_SWITCH(COREGS_HW_ANTIBLUR, production, typed_options, 0)
+@@ -157,6 +159,7 @@ IRONGS_SWITCH(COREGS_HW_CORE, experiment, raw, 0)
+ IRONGS_SWITCH(COREGS_HW_CROP, production, typed_options, 0)
+ IRONGS_SWITCH(COREGS_HW_D3D11_DEBUG, diagnostic, raw, 0)
+ IRONGS_SWITCH(COREGS_HW_D3D11_LEVEL, diagnostic, raw, 0)
++IRONGS_SWITCH(COREGS_HW_D3D11_OVERLAP, experiment, flag, 1)
+ IRONGS_SWITCH(COREGS_HW_D3D12_DEBUG, diagnostic, raw, 0)
+ IRONGS_SWITCH(COREGS_HW_D3D12_SDK, diagnostic, raw, 0)
+ IRONGS_SWITCH(COREGS_HW_DECODE_REUSE, production, typed_options, 0)
+diff --git a/src/core2/core2_gpu.cpp b/src/core2/core2_gpu.cpp
+index 4d3712e..09c53d8 100644
+--- a/src/core2/core2_gpu.cpp
++++ b/src/core2/core2_gpu.cpp
+@@ -2,6 +2,7 @@
+ // Copyright (c) 2026 João Alano and GT4Recomp contributors.
+ // Written from docs/hw-renderer-spec/CORE2-SPEC.md and CORE2-DESIGN.md (TASK-027 core rewrite), clean room
+ // (decision 0070). Vulkan entry points are called through pointers (hw_gs_vulkan_loader.hpp, device table).
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture; general shaders only on AMD.
+ 
+ // Vulkan create-info structs are initialised with sType only (pNext defaults to null by the spec).
+ #pragma clang diagnostic ignored "-Wmissing-field-initializers"
+@@ -2780,8 +2781,8 @@ bool Gpu::Init(const gpu::VulkanHandles &handles, RasterScale scale, float shift
+     if (!check(coregs_hwd_vkCreateRenderPass(s.device, &info, nullptr, &s.renderPass), "vkCreateRenderPass", error)) {
+       return false;
+     }
+-    s.framebufferWidth = std::min<std::uint32_t>(s.limits.maxFramebufferWidth, s.scale.Size(2048u));
+-    s.framebufferHeight = std::min<std::uint32_t>(s.limits.maxFramebufferHeight, s.scale.Size(2048u));
++    s.framebufferWidth = std::min<std::uint32_t>(s.limits.maxFramebufferWidth, s.scale.AtLeast1x().Size(2048u));
++    s.framebufferHeight = std::min<std::uint32_t>(s.limits.maxFramebufferHeight, s.scale.AtLeast1x().Size(2048u));
+     VkFramebufferCreateInfo fb{VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO};
+     fb.renderPass = s.renderPass;
+     fb.width = s.framebufferWidth;
+@@ -2867,6 +2868,14 @@ bool Gpu::Init(const gpu::VulkanHandles &handles, RasterScale scale, float shift
+     s.interlockTriangles = s.make_graphics(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST, s.interlockModule, error);
+     if (!s.interlockTriangles) return false;
+     s.interlock = true;
++    // The AMD driver for Windows (seen with the graphics unit of a Ryzen 7000) reads freed or empty memory while it compiles
++    // a specialised shader with the interlock: the game was gone in its first fight. The general shader draws the same picture.
++    VkPhysicalDeviceProperties device{};
++    coregs_hw_vkGetPhysicalDeviceProperties(s.physical, &device);
++    if (device.vendorID == 0x1002u && ::irongs::config::Raw(::irongs::config::Switch::COREGS_CORE2_SPECIALIZE) == nullptr) {
++      s.specMode = Impl::SpecMode::off;
++      std::fprintf(stderr, "[core2] AMD: general shaders only\n");
++    }
+   }
+   s.patchModule = s.make_module(coregs::shaders::core2_patch_words, coregs::shaders::core2_patch_word_count, error);
+   s.reduceModule = s.make_module(coregs::shaders::core2_reduce_words, coregs::shaders::core2_reduce_word_count, error);
+@@ -3116,7 +3125,7 @@ bool Gpu::Init(const gpu::VulkanHandles &handles, RasterScale scale, float shift
+   }
+ 
+   if (!s.make_image(s.atlas, kAtlasSide, kAtlasSide, RasterScale(), error)) return false;
+-  if (!s.make_image(s.display, s.scale.Size(640u), s.scale.Size(448u), RasterScale(), error)) return false;
++  if (!s.make_image(s.display, s.scale.AtLeast1x().Size(640u), s.scale.AtLeast1x().Size(448u), RasterScale(), error)) return false;
+   s.queue_known_variants();  // IN-489
+   s.ready = true;
+   std::fprintf(stderr, "[core2] ready: scale %g, shift %.3f, pixel interlock %s, max native side %u\n", static_cast<double>(s.scale.Value()),
+diff --git a/src/core2/core2_gpu_dx11.cpp b/src/core2/core2_gpu_dx11.cpp
+index 7a94eb2..782b16b 100644
+--- a/src/core2/core2_gpu_dx11.cpp
++++ b/src/core2/core2_gpu_dx11.cpp
+@@ -11,6 +11,7 @@
+ //    graphics and compute bindings change places once, not at every batch;
+ //  - one immediate context, the GS thread's. Pixel shaders are compiled on other threads: the device is free threaded;
+ //  - the driver renames what is discarded and delays what is destroyed: images come back to the pool at once.
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture; ordered draws without waits on NVIDIA cards.
+ #include "core2_gpu_dx11.hpp"
+ #include "core2_draw_rules.hpp"
+ #include "core2_variants.hpp"
+@@ -44,10 +45,14 @@ IRONGS_BLOB(hw_pixel_uber_core2_ordered_hlsl)
+ IRONGS_BLOB(hw_pixel_uber_core2_rop_hlsl)
+ IRONGS_BLOB(hw_pixel_uber_core2_rop_blend_hlsl)
+ IRONGS_BLOB(hw_pixel_uber_core2_q0_dxbc)
++IRONGS_BLOB(hw_pixel_uber_core2_q2_dxbc)
++IRONGS_BLOB(hw_pixel_uber_core2_q3_dxbc)
+ IRONGS_BLOB(hw_pixel_uber_core2_q5_dxbc)
+ IRONGS_BLOB(hw_pixel_uber_core2_q6_dxbc)
+ IRONGS_BLOB(hw_pixel_uber_core2_q7_dxbc)
+ IRONGS_BLOB(hw_pixel_uber_core2_ordered_q0_dxbc)
++IRONGS_BLOB(hw_pixel_uber_core2_ordered_q2_dxbc)
++IRONGS_BLOB(hw_pixel_uber_core2_ordered_q3_dxbc)
+ IRONGS_BLOB(hw_pixel_uber_core2_ordered_q5_dxbc)
+ IRONGS_BLOB(hw_pixel_uber_core2_ordered_q6_dxbc)
+ IRONGS_BLOB(hw_pixel_uber_core2_ordered_q7_dxbc)
+@@ -224,6 +229,7 @@ struct GpuDx11::Impl {
+     Pipeline pipeline = nullptr;
+     std::uint32_t first = 0, count = 0;
+     gpu::GpuTopology topology = gpu::GpuTopology::Triangles;
++    bool inOrder = false;  // the pixel shader orders its reads and writes with those of other draws
+   };
+   struct DeferredDraw {
+     ID3D11UnorderedAccessView *frame = nullptr, *depth = nullptr;  // depth null: the batch has none
+@@ -487,10 +493,37 @@ struct GpuDx11::Impl {
+     return state.Get();
+   }
+ 
++  // Direct3D 11 finishes the unordered writes of one draw before the next one starts: with a thousand batches a picture the
++  // card mostly waits. With ordered views the pixels keep the order of the draws by themselves, so between two such draws on the
++  // same targets the wait is not needed. Only the driver can leave it out (NVIDIA: nvapi64.dll, a part of the driver). Every
++  // change of targets ends the overlap, so a texture that was a target has all its pixels.
++  using OverlapCall = int(__cdecl *)(IUnknown *);
++  OverlapCall beginOverlap = nullptr, endOverlap = nullptr;
++  bool overlapping = false;
++  std::uint64_t overlaps = 0;
++  void find_overlap() {
++    if (!ordered || !Flag(Switch::COREGS_HW_D3D11_OVERLAP)) return;
++    const HMODULE module = LoadLibraryExW(L"nvapi64.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
++    if (!module) return;
++    const auto query = reinterpret_cast<void *(__cdecl *)(unsigned)>(reinterpret_cast<void *>(GetProcAddress(module, "nvapi_QueryInterface")));
++    if (!query) return;
++    const auto initialize = reinterpret_cast<int(__cdecl *)()>(query(0x0150E828u));
++    if (!initialize || initialize() != 0) return;
++    const auto begin = reinterpret_cast<OverlapCall>(query(0x65B93CA8u)), end = reinterpret_cast<OverlapCall>(query(0x2216A357u));
++    if (!begin || !end || begin(context) != 0 || end(context) != 0) return;
++    beginOverlap = begin;
++    endOverlap = end;
++  }
++  void stop_overlap() {
++    if (overlapping) endOverlap(context);
++    overlapping = false;
++  }
++
+   void set_targets(const DeferredDraw &draw) {
+     const bool rop = draw.ropWord != 0;
+     if (bound.targetsSet && bound.rop == rop && bound.frame == draw.frame && bound.depth == draw.depth && bound.ropFrame == draw.ropFrame &&
+         bound.ropDepth == draw.ropDepth) return;
++    stop_overlap();
+     if (bound.texturesSet) {  // what was a texture may become a target now
+       ID3D11ShaderResourceView *none[2] = {};
+       context->PSSetShaderResources(3, 2, none);
+@@ -513,6 +546,16 @@ struct GpuDx11::Impl {
+ 
+   void record_draw(const DeferredDraw &draw) {
+     set_targets(draw);
++    if (beginOverlap) {
++      // A draw whose pixels are not ordered by the shader (the output merger, a plain variant, lines and points) waits as before.
++      bool inOrder = draw.ropWord == 0;
++      for (std::uint32_t i = 0; i < draw.commandCount; ++i) inOrder = inOrder && deferredCommands[draw.firstCommand + i].inOrder;
++      if (!inOrder) stop_overlap();
++      else if (!overlapping) {
++        overlapping = beginOverlap(context) == 0;
++        overlaps++;
++      }
++    }
+     if (!bound.texturesSet || bound.textures[0] != draw.textures[0] || bound.textures[1] != draw.textures[1]) {
+       context->PSSetShaderResources(3, 2, draw.textures);
+       bound.textures[0] = draw.textures[0];
+@@ -576,6 +619,7 @@ struct GpuDx11::Impl {
+     if (deferred.empty()) return;
+     enter_draws();
+     for (const DeferredDraw &draw : deferred) record_draw(draw);
++    stop_overlap();
+     drawReads.clear();
+     drawWrites.clear();
+     deferred.clear();
+@@ -824,10 +868,12 @@ struct GpuDx11::Impl {
+   // The uber shader at this session's scale: built in for every public scale with the default early tests.
+   bool make_uber(bool withOrder, ComPtr<ID3D11PixelShader> &out, std::string &error) {
+     const std::uint32_t q = scale.IsWhole() ? 0u : scale.Q();
+-    if (earlyOut && (q == 0 || (q >= 5 && q <= 7))) {
+-      out.Attach(make_pixel(withOrder ? (q == 0 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q0) : q == 5 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q5)
++    if (earlyOut && q != 1 && q != 4 && q <= 7) {
++      out.Attach(make_pixel(withOrder ? (q == 0 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q0) : q == 2 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q2) : q == 3 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q3)
++              : q == 5 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q5)
+                                          : q == 6 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q6) : IRONGS_DXBC(hw_pixel_uber_core2_ordered_q7))
+-                                      : (q == 0 ? IRONGS_DXBC(hw_pixel_uber_core2_q0) : q == 5 ? IRONGS_DXBC(hw_pixel_uber_core2_q5)
++                                      : (q == 0 ? IRONGS_DXBC(hw_pixel_uber_core2_q0) : q == 2 ? IRONGS_DXBC(hw_pixel_uber_core2_q2) : q == 3 ? IRONGS_DXBC(hw_pixel_uber_core2_q3)
++              : q == 5 ? IRONGS_DXBC(hw_pixel_uber_core2_q5)
+                                          : q == 6 ? IRONGS_DXBC(hw_pixel_uber_core2_q6) : IRONGS_DXBC(hw_pixel_uber_core2_q7)), error));
+       return out != nullptr;
+     }
+@@ -941,6 +987,8 @@ GpuDx11::~GpuDx11() {
+     s.context->Flush();
+   }
+   if (s.ready) {
++    std::fprintf(stderr, "[dx11] draws without a wait between them: %s, %llu runs\n", s.beginOverlap ? "yes" : "no",
++                 static_cast<unsigned long long>(s.overlaps));
+     std::fprintf(stderr, "[dx11] shaders: %llu variants compiled, %llu taken from the disk; %llu batches sampled a copy of their own target (%.1f Mpixels)\n",
+                  static_cast<unsigned long long>(s.variants.compiled.load()), static_cast<unsigned long long>(s.variants.from_disk.load()),
+                  static_cast<unsigned long long>(s.hazardCopies), static_cast<double>(s.hazardPixels) / 1.0e6);
+@@ -1006,6 +1054,7 @@ bool GpuDx11::Init(const coregs::dx11::Handles &handles, RasterScale scale, floa
+   s.lastSubmitted = s.slotCount - 1u;
+   // COREGS_HW_INTERLOCK=0: without ordered views, as on an adapter that has none (A/B and tests).
+   s.ordered = s.caps.rov && onOff(Switch::COREGS_HW_INTERLOCK, true);
++  s.find_overlap();
+   for (std::uint32_t i = 0; i < s.slotCount; ++i) {
+     Impl::Slot &slot = s.slots[i];
+     const auto query = [&](D3D11_QUERY kind, ComPtr<ID3D11Query> &out) {
+@@ -1052,7 +1101,7 @@ bool GpuDx11::Init(const coregs::dx11::Handles &handles, RasterScale scale, floa
+       !s.make_words(s.glmTables, static_cast<std::uint32_t>(words.size() * 4u), words.data(), false, error) ||
+       !s.make_words(s.inverseCt32, static_cast<std::uint32_t>(inverse.size() * 4u), inverse.data(), false, error)) return false;
+   if (!s.make_image(s.atlas, kAtlasSide, kAtlasSide, RasterScale(), error) ||
+-      !s.make_image(s.display, s.scale.Size(640u), s.scale.Size(448u), RasterScale(), error)) return false;
++      !s.make_image(s.display, s.scale.AtLeast1x().Size(640u), s.scale.AtLeast1x().Size(448u), RasterScale(), error)) return false;
+   s.variants.queue_known();
+   s.ready = true;
+   std::fprintf(stderr,
+@@ -1243,8 +1292,8 @@ bool GpuDx11::Draw(const DrawBatch &batch, std::string &error) {
+   }
+   const RasterScale sc = frame->scale;
+   const float shift = frame->scale == s.scale ? s.shift : 1.0f;
+-  const std::int32_t limitX = static_cast<std::int32_t>(std::min(frame->width, s.scale.Size(2048u)));
+-  const std::int32_t limitY = static_cast<std::int32_t>(std::min(frame->height, s.scale.Size(2048u)));
++  const std::int32_t limitX = static_cast<std::int32_t>(std::min(frame->width, s.scale.AtLeast1x().Size(2048u)));
++  const std::int32_t limitY = static_cast<std::int32_t>(std::min(frame->height, s.scale.AtLeast1x().Size(2048u)));
+ 
+   // IN-442 and IN-494: a constant fill of rectangles as dispatches, or as clears when it is the whole target.
+   if (batch.constantFill && s.computeFills && (!(ropPipeline && s.ropFills) || s.clearWhole)) {
+@@ -1357,7 +1406,10 @@ bool GpuDx11::Draw(const DrawBatch &batch, std::string &error) {
+           if (sheen) s.stats.sheensEarly++;
+         }
+       }
+-      if (!command.pipeline) command.pipeline = s.triangle_pipeline(state.fields, record.push[7]);
++      if (!command.pipeline) {
++        command.pipeline = s.triangle_pipeline(state.fields, record.push[7]);
++        command.inOrder = s.ordered;
++      }
+       command.first = first;
+       command.count = end - first;
+       s.deferredCommands.push_back(command);
+diff --git a/src/core2/core2_gpu_dx12.cpp b/src/core2/core2_gpu_dx12.cpp
+index 56e2e1a..a1a347f 100644
+--- a/src/core2/core2_gpu_dx12.cpp
++++ b/src/core2/core2_gpu_dx12.cpp
+@@ -11,6 +11,7 @@
+ //    are split into groups that share no pixel, with a barrier between groups;
+ //  - one fence with a rising value; a submission's number is its value;
+ //  - DXIL has no specialization constants: variants are compiled from the HLSL with DXC and kept on disk.
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture.
+ #include "core2_gpu_dx12.hpp"
+ #include "core2_draw_rules.hpp"
+ #include "core2_ring.hpp"
+@@ -45,10 +46,14 @@ IRONGS_BLOB(hw_pixel_uber_core2_interlock_hlsl)
+ IRONGS_BLOB(hw_pixel_uber_core2_rop_hlsl)
+ IRONGS_BLOB(hw_pixel_uber_core2_rop_blend_hlsl)
+ IRONGS_BLOB(hw_pixel_uber_core2_q0_dxil)
++IRONGS_BLOB(hw_pixel_uber_core2_q2_dxil)
++IRONGS_BLOB(hw_pixel_uber_core2_q3_dxil)
+ IRONGS_BLOB(hw_pixel_uber_core2_q5_dxil)
+ IRONGS_BLOB(hw_pixel_uber_core2_q6_dxil)
+ IRONGS_BLOB(hw_pixel_uber_core2_q7_dxil)
+ IRONGS_BLOB(hw_pixel_uber_core2_interlock_q0_dxil)
++IRONGS_BLOB(hw_pixel_uber_core2_interlock_q2_dxil)
++IRONGS_BLOB(hw_pixel_uber_core2_interlock_q3_dxil)
+ IRONGS_BLOB(hw_pixel_uber_core2_interlock_q5_dxil)
+ IRONGS_BLOB(hw_pixel_uber_core2_interlock_q6_dxil)
+ IRONGS_BLOB(hw_pixel_uber_core2_interlock_q7_dxil)
+@@ -1314,12 +1319,14 @@ struct GpuDx12::Impl {
+   // The uber shader at this session's scale: built in for every public scale with the default early tests.
+   bool uber_dxil(bool withOrder, std::vector<std::uint8_t> &storage, Blob &out, std::string &error) {
+     const std::uint32_t q = scale.IsWhole() ? 0u : scale.Q();
+-    if (earlyOut && (q == 0 || (q >= 5 && q <= 7))) {
++    if (earlyOut && q != 1 && q != 4 && q <= 7) {
+       if (withOrder) {
+-        out = q == 0 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q0) : q == 5 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q5)
++        out = q == 0 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q0) : q == 2 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q2) : q == 3 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q3)
++              : q == 5 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q5)
+               : q == 6 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q6) : IRONGS_DXIL(hw_pixel_uber_core2_interlock_q7);
+       } else {
+-        out = q == 0 ? IRONGS_DXIL(hw_pixel_uber_core2_q0) : q == 5 ? IRONGS_DXIL(hw_pixel_uber_core2_q5)
++        out = q == 0 ? IRONGS_DXIL(hw_pixel_uber_core2_q0) : q == 2 ? IRONGS_DXIL(hw_pixel_uber_core2_q2) : q == 3 ? IRONGS_DXIL(hw_pixel_uber_core2_q3)
++              : q == 5 ? IRONGS_DXIL(hw_pixel_uber_core2_q5)
+               : q == 6 ? IRONGS_DXIL(hw_pixel_uber_core2_q6) : IRONGS_DXIL(hw_pixel_uber_core2_q7);
+       }
+       return true;
+@@ -1629,7 +1636,7 @@ bool GpuDx12::Init(const coregs::dx12::Handles &handles, RasterScale scale, floa
+   s.full_barrier();
+ 
+   if (!s.make_image(s.atlas, kAtlasSide, kAtlasSide, RasterScale(), error) ||
+-      !s.make_image(s.display, s.scale.Size(640u), s.scale.Size(448u), RasterScale(), error)) return false;
++      !s.make_image(s.display, s.scale.AtLeast1x().Size(640u), s.scale.AtLeast1x().Size(448u), RasterScale(), error)) return false;
+   s.variants.queue_known();
+   s.ready = true;
+   std::fprintf(stderr,
+@@ -1829,8 +1836,8 @@ bool GpuDx12::Draw(const DrawBatch &batch, std::string &error) {
+   }
+   const RasterScale sc = frame->scale;
+   const float shift = frame->scale == s.scale ? s.shift : 1.0f;
+-  const std::int32_t limitX = static_cast<std::int32_t>(std::min(frame->width, s.scale.Size(2048u)));
+-  const std::int32_t limitY = static_cast<std::int32_t>(std::min(frame->height, s.scale.Size(2048u)));
++  const std::int32_t limitX = static_cast<std::int32_t>(std::min(frame->width, s.scale.AtLeast1x().Size(2048u)));
++  const std::int32_t limitY = static_cast<std::int32_t>(std::min(frame->height, s.scale.AtLeast1x().Size(2048u)));
+ 
+   // IN-442 and IN-494: a constant fill of rectangles as dispatches, or as clears when it is the whole target.
+   if (batch.constantFill && s.computeFills && (!(ropPipeline && s.ropFills) || s.clearWhole)) {
+diff --git a/src/core2/core2_renderer.cpp b/src/core2/core2_renderer.cpp
+index 19fd2ea..abf46be 100644
+--- a/src/core2/core2_renderer.cpp
++++ b/src/core2/core2_renderer.cpp
+@@ -2,6 +2,7 @@
+ // Copyright (c) 2026 João Alano and GT4Recomp contributors.
+ // Written from docs/hw-renderer-spec/CORE2-SPEC.md and CORE2-DESIGN.md (TASK-027 core rewrite), clean room
+ // (decision 0070). Section numbers in comments refer to CORE2-SPEC.
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture.
+ 
+ #include "core2_renderer.hpp"
+ #include "config/irongs_config.hpp"
+@@ -277,6 +278,11 @@ struct Target {
+     BufferView view{0, 0, Psm::Ct32};  // base, width and the format of its last draw
+     ImageId image = kNoImage;
+     std::uint32_t width = 0, height = 0;  // native size of its image
++    // Reduced 3D picture: `image` is the one in use, `spare` the same target at the other scale (kNoImage: never needed).
++    ImageId spare = kNoImage;
++    bool reduced = false;                 // `image` is the small one
++    bool sharp = false;                   // the 2D part of the picture began: 1x until the next clear
++    std::uint64_t sameDraw = ~std::uint64_t{0}, sameChanges = 0;  // a clear went into both images at this draw
+     PixelRect valid;                      // content that is defined
+     PixelRect drawn;                      // drawn since the last readback
+     std::vector<Dirty> dirty;             // newer in GS memory than in the image
+@@ -473,6 +479,14 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+ #endif
+     GsDevice *gpu_ = &vk_;  // the one Init was called for: everything else goes through it
+     RasterScale scale_;
++    // A scale below 1x: scale_ stays 1x (display, menus, films, 2D) and only the 3D part of a wide picture is drawn into
++    // small images of this scale (ChooseSize).
++    bool low_ = false;
++    RasterScale deviceScale_;
++    float deviceShift_ = 1.0f;
++    std::vector<gpu::GpuVertex> resizeVertices_;
++    std::vector<gpu::GpuDraw> resizeDraws_;
++    std::uint64_t sizeCopies_ = 0, reducedBatches_ = 0, fullBatches_ = 0;
+     float shift_ = 1.0f;
+     bool failed_ = false;
+     std::string failure_;
+@@ -2236,6 +2250,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+                 lost = std::max(lost, t.lastDraw);
+             }
+         }
++        if (t.spare != kNoImage) gpu_->DestroyImage(t.spare);
+         gpu_->DestroyImage(t.image);
+         t = Target{};
+     }
+@@ -2284,7 +2299,8 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+         const std::uint32_t newHeight =
+             std::min(maxSide, std::max(t.height, (height + pageRows - 1u) / pageRows * pageRows));
+         std::string error;
+-        if (!gpu_->GrowImage(t.image, newWidth, newHeight, error)) {
++        if (!gpu_->GrowImage(t.image, newWidth, newHeight, error) ||
++            (t.spare != kNoImage && !gpu_->GrowImage(t.spare, newWidth, newHeight, error))) {
+             Fail(error);
+             return false;
+         }
+@@ -2294,6 +2310,173 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+         return true;
+     }
+ 
++    // ---- The reduced 3D picture (COREGS_HW_SCALE=0.5 or 0.75) ----
++    // A wide target has a 1x image and, once 3D is drawn into it, a small one. The 3D batches of a picture go into the small
++    // pair of colour and depth; the first 2D batch after them (a life bar, text) enlarges the colour to the 1x image and the
++    // picture stays there until its next clear. A clear goes into both, so the usual picture costs one enlargement. Every
++    // image knows its own scale, so readbacks, texture reads and palettes work with whichever is in use.
++    bool NeedSpare(Target &t) {
++        if (t.spare != kNoImage) return true;
++        std::string error;
++        t.spare = gpu_->CreateImage(t.width, t.height, !t.reduced, error);
++        if (t.spare == kNoImage) Fail(error);
++        return t.spare != kNoImage;
++    }
++
++    void SwapSize(Target &t) {
++        std::swap(t.image, t.spare);
++        t.reduced = !t.reduced;
++    }
++
++    static bool SameInBoth(const Target &t) { return t.sameDraw == t.lastDraw && t.sameChanges == t.imageChanges; }
++
++    // Makes the image of the other scale the one in use, with the same content.
++    bool Resize(Target &t) {
++        if (!NeedSpare(t)) return false;
++        const PixelRect area = Intersect(t.valid, PixelRect{0, 0, static_cast<std::int32_t>(t.width) - 1,
++                                                            static_cast<std::int32_t>(t.height) - 1});
++        if (!area.Empty() && !SameInBoth(t)) {
++            ++sizeCopies_;
++            if (!(IsDepthClass(t.cls) ? ResizeDepth(t, area) : ResizeColour(t, area))) return false;
++        }
++        SwapSize(t);
++        return true;
++    }
++    bool FullSize(Target &t) { return !t.reduced || Resize(t); }
++
++    // Colour: one bilinear sprite. The pixel at X takes the texel centre at X + 1/2, at either scale.
++    bool ResizeColour(Target &t, const PixelRect &area) {
++        namespace gf = gpu::gpufield;
++        DrawBatch draw;
++        draw.frame = t.spare;
++        draw.texture = t.image;
++        auto &f = draw.state.fields;
++        const bool half = t.cls == FormatClass::Colour16;
++        f[gf::Format] = half ? 2u : 0u;
++        f[gf::TexelKind] = half ? 1u : 0u;
++        f[gf::Ta1] = 128u;
++        f[gf::Atst] = 1u;
++        f[gf::Ztst] = 1u;
++        f[gf::Zmsk] = 1u;
++        f[gf::Colclamp] = 1u;
++        f[gf::TexOn] = 1u;
++        f[gf::Tfx] = 1u;  // the texel as it is
++        f[gf::Tcc] = 1u;
++        f[gf::TexFst] = 1u;
++        f[gf::TexLinear] = 1u;
++        f[gf::WrapS] = f[gf::WrapT] = 2u;  // never past the defined pixels
++        f[gf::WrapMinS] = static_cast<std::uint32_t>(area.x0);
++        f[gf::WrapMaxS] = static_cast<std::uint32_t>(area.x1);
++        f[gf::WrapMinT] = static_cast<std::uint32_t>(area.y0);
++        f[gf::WrapMaxT] = static_cast<std::uint32_t>(area.y1);
++        f[gf::TexLog2W] = f[gf::TexLog2H] = 10u;
++        const auto corner = [](std::int32_t x, std::int32_t y) {
++            gpu::GpuVertex v{};
++            v.rgba[0] = v.rgba[1] = v.rgba[2] = v.rgba[3] = 128;
++            v.q = 1.0f;
++            v.x = static_cast<std::uint16_t>(x * 16);
++            v.y = static_cast<std::uint16_t>(y * 16);
++            v.u = static_cast<std::uint16_t>(x * 16 + 8);
++            v.v = static_cast<std::uint16_t>(y * 16 + 8);
++            return v;
++        };
++        const std::int32_t x1 = area.x1 + 1, y1 = area.y1 + 1;
++        resizeVertices_ = {corner(area.x0, area.y0), corner(x1, area.y0), corner(area.x0, y1),
++                           corner(x1, area.y0), corner(area.x0, y1), corner(x1, y1)};
++        gpu::GpuDraw d;
++        d.count = 6;
++        d.x0 = area.x0, d.y0 = area.y0, d.x1 = area.x1, d.y1 = area.y1;
++        resizeDraws_.assign(1, d);
++        draw.vertices = &resizeVertices_;
++        draw.draws = &resizeDraws_;
++        std::string error;
++        if (gpu_->Draw(draw, error)) return true;
++        Fail(error);
++        return false;
++    }
++
++    // Depth: through its own words in the GLM (they are this target's to write), the nearest pixel.
++    bool ResizeDepth(Target &t, const PixelRect &area) {
++        const Psm layout = MaterializeLayout(t);
++        const BufferView view{t.view.basePointer, t.view.bufferWidth, layout};
++        const BlockSpan span = SpanOfRect(view, area);
++        if (!MakeGlmCurrent(span, true)) return false;
++        std::string error;
++        if (!gpu_->MaterializeTarget(t.image, static_cast<std::uint32_t>(layout), t.view.basePointer, t.view.bufferWidth, area.x0,
++                                     area.y0, area.x1, area.y1, t.fullWordWritten, error)) {
++            Fail(error);
++            return false;
++        }
++        ++glmWriteSequence_;
++        ForEachPageOfSpan(SpanOfRect(t.view, area), [&](std::uint32_t page) {
++            if (t.lastDraw < glmPageNewest_[page]) {
++                glmPageWrong_[page] = glmWriteSequence_;
++            } else {
++                glmPageNewest_[page] = t.lastDraw;
++            }
++        });
++        t.readOnGpu = true;
++        if (!gpu_->PatchFromGlm(t.spare, t.view.basePointer, t.view.bufferWidth, static_cast<std::uint32_t>(layout), area.x0,
++                                area.y0, area.x1, area.y1, 0xFFFFFFFFu, error)) {
++            Fail(error);
++            return false;
++        }
++        return true;
++    }
++
++    // Do the rectangles of a sprite batch fill the batch's rectangle (a clear drawn in strips)?
++    static bool Tiles(const writeback::BatchTranslation &t) {
++        std::int64_t area = 0;
++        for (const gpu::GpuDraw &d : t.draws) area += static_cast<std::int64_t>(d.x1 - d.x0 + 1) * (d.y1 - d.y0 + 1);
++        return area >= static_cast<std::int64_t>(t.rect.x1 - t.rect.x0 + 1) * (t.rect.y1 - t.rect.y0 + 1);
++    }
++
++    // Which size this batch is drawn at; both targets of a draw have the same one.
++    bool ChooseSize(const Batch &batch, const writeback::BatchTranslation &t, Target &frame, Target *depth, bool &clearBoth) {
++        namespace gf = gpu::gpufield;
++        const auto &f = t.state.fields;
++        bool small = frame.reduced;
++        if (t.frameView.bufferWidth < 8u) {
++            small = false;
++        } else {
++            const PixelRect all = depth ? Union(frame.valid, depth->valid) : frame.valid;
++            const bool covers = t.rect.x0 <= all.x0 && t.rect.y0 <= all.y0 && t.rect.x1 >= all.x1 && t.rect.y1 >= all.y1;
++            const bool whole = covers && !t.hasTexture && batch.cls == PrimClass::Sprite && t.rect.x1 - t.rect.x0 >= 400;
++            if (whole && f[gf::BlendOn] == 0 && f[gf::FogOn] == 0 && f[gf::DateOn] == 0 && f[gf::Ate] == 0 &&
++                (f[gf::Ztest] == 0 || f[gf::Ztst] == 1u) && Tiles(t)) {
++                // A clear: what it overwrites needs no copy; a lane it leaves alone does.
++                const bool depthWritten = depth && f[gf::Zmsk] == 0;
++                const bool colourWhole = f[gf::Fbmsk] == 0;
++                frame.sharp = false;
++                if (frame.reduced && !(colourWhole ? NeedSpare(frame) : FullSize(frame))) return false;
++                if (depth && depth->reduced && !(depthWritten ? NeedSpare(*depth) : FullSize(*depth))) return false;
++                if (frame.reduced) SwapSize(frame);
++                if (depth && depth->reduced) SwapSize(*depth);
++                clearBoth = colourWhole && (!depth || depthWritten) && NeedSpare(frame) && (!depth || NeedSpare(*depth));
++                return !failed_;
++            }
++            bool flat = true;
++            if (batch.cls == PrimClass::Triangle) {  // portraits of a menu lie at different depths, but each one is flat
++                for (size_t i = 0; i + 2u < batch.vertices.size() && flat; i += 3u) {
++                    flat = batch.vertices[i].z == batch.vertices[i + 1u].z && batch.vertices[i].z == batch.vertices[i + 2u].z;
++                }
++            } else {
++                for (const Vertex &v : batch.vertices) flat = flat && v.z == batch.vertices.front().z;
++            }
++            const bool solid = batch.cls == PrimClass::Triangle && depth && !flat && !(t.hasTexture && f[gf::TexFst] != 0u);
++            if (solid) {
++                small = !frame.sharp;
++            } else if (small && textureTarget_ < 0 && !whole && !(depth && !flat)) {
++                small = false;  // a bar, a letter: the 2D part of the picture begins
++                frame.sharp = true;
++            }
++        }
++        if (frame.reduced != small && !Resize(frame)) return false;
++        if (depth && depth->reduced != small && !Resize(*depth)) return false;
++        ++(small ? reducedBatches_ : fullBatches_);
++        return true;
++    }
++
+     // 2.4b: the areas of a new target that recent EE uploads cover become dirty rectangles.
+     void SeedFromRecentUploads(Target &t) {
+         const BlockSpan whole = TargetSpan(t, PixelRect{0, 0, static_cast<std::int32_t>(t.width) - 1,
+@@ -2321,7 +2504,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+         std::string error;
+         // A game profile may keep small effect targets at 1x in a scaled picture, like a lower shadow or
+         // reflection resolution in a modern game (reflections, glow reductions; the picture's own target is wider).
+-        const ImageId image = gpu_->CreateImage(width, height, !(profile_.effect_targets_at_1x && width <= 256u), error);
++        const ImageId image = gpu_->CreateImage(width, height, !low_ && !(profile_.effect_targets_at_1x && width <= 256u), error);
+         if (image == kNoImage) {
+             Fail(error);
+             return nullptr;
+@@ -5505,6 +5688,9 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+         Target *textureTarget = textureTarget_ >= 0 ? &targets_[static_cast<std::size_t>(textureTarget_)] : nullptr;
+         if (textureTarget && textureTarget->alive && !ApplyDirty(*textureTarget)) return;
+ 
++        bool clearBoth = false;
++        if (low_ && !ChooseSize(batch, t, *frameTarget, depthTarget, clearBoth)) return;
++
+         targetsTimer.Stop();
+         DrawBatch draw;
+         draw.frame = frameTarget->image;
+@@ -5823,6 +6009,13 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+         {
+             ScopedUs timer(clock_, &PhaseTimes::draw);
+             drawn = gpu_->Draw(draw, error);
++            if (drawn && clearBoth) {
++                draw.frame = frameTarget->spare;
++                if (depthTarget) draw.depth = depthTarget->spare;
++                drawn = gpu_->Draw(draw, error);
++                draw.frame = frameTarget->image;
++                if (depthTarget) draw.depth = depthTarget->image;
++            }
+             stats.specialisedBatches = gpu_->Stats().specialisedBatches;
+             stats.computeFills = gpu_->Stats().computeFills;
+             stats.selfCopies = gpu_->Stats().selfCopies;
+@@ -5859,6 +6052,14 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+                 if (depthIntoColour_) CarryDepthFillIntoColour(t, *frameTarget, number, draw.constantFill);
+             }
+         }
++        if (clearBoth) {
++            frameTarget->sameDraw = frameTarget->lastDraw;
++            frameTarget->sameChanges = frameTarget->imageChanges;
++            if (depthTarget) {
++                depthTarget->sameDraw = depthTarget->lastDraw;
++                depthTarget->sameChanges = depthTarget->imageChanges;
++            }
++        }
+         ProbeAfterDraw(number, *frameTarget, depthTarget);
+         if (progressiveCapture_ != 0 && textureTarget && draw.texture != kNoImage && !depthTarget &&
+             batch.cls == PrimClass::Sprite && textureTarget != frameTarget) {
+@@ -6431,7 +6632,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+             capture_.imageHeight < static_cast<std::uint32_t>(rows)) {
+             if (capture_.image != kNoImage) gpu_->DestroyImage(capture_.image);
+             capture_ = {};
+-            capture_.image = gpu_->CreateImage(static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(rows), true, error);
++            capture_.image = gpu_->CreateImage(static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(rows), !low_, error);
+             if (capture_.image == kNoImage) {
+                 Fail(error);
+                 return;
+@@ -6606,7 +6807,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+         if (found && dbx >= 0 && dby >= 0) {
+             if (!Grow(*found, static_cast<std::uint32_t>(dbx) + circuit.read_width,
+                       static_cast<std::uint32_t>(dby) + circuit.read_height) ||
+-                !ApplyDirty(*found)) {
++                !ApplyDirty(*found) || !FullSize(*found)) {
+                 return false;
+             }
+             found->usedThisFrame = true;
+@@ -6916,7 +7117,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+         std::string error;
+         if (copy->colour == kNoImage || copy->width != frame.width || copy->height != frame.height) {
+             if (copy->colour != kNoImage) gpu_->DestroyImage(copy->colour);
+-            copy->colour = gpu_->CreateImage(frame.width, frame.height, true, error);
++            copy->colour = gpu_->CreateImage(frame.width, frame.height, !low_, error);
+             copy->width = frame.width;
+             copy->height = frame.height;
+         }
+@@ -7219,12 +7420,20 @@ void Renderer::SetProfile(const GameProfile &profile) {
+     impl_->paletteSegments_ = impl_->paletteRows_ && profile.palette_segments;
+ }
+ Renderer::~Renderer() {
++    if (impl_->low_) {
++        std::fprintf(stderr, "[core2] reduced 3D picture: %llu batches small, %llu at 1x, %llu size changes with a copy, %llu vblanks\n",
++                     static_cast<unsigned long long>(impl_->reducedBatches_), static_cast<unsigned long long>(impl_->fullBatches_),
++                     static_cast<unsigned long long>(impl_->sizeCopies_), static_cast<unsigned long long>(impl_->vblanks_));
++    }
+     PrintCore2Stats(impl_->stats, impl_->gpu_->Stats(), impl_->vblanks_, impl_->gpu_->BarrierReport(), impl_->frontEnd_.Clut());
+ }
+ 
+ void Renderer::SetScale(RasterScale scale, float shift) {
+-    impl_->scale_ = scale;
+-    impl_->shift_ = shift;
++    impl_->deviceScale_ = scale;
++    impl_->deviceShift_ = shift;
++    impl_->low_ = scale.Below1x();
++    impl_->scale_ = scale.AtLeast1x();
++    impl_->shift_ = impl_->low_ ? 1.0f : shift;
+     impl_->frontEnd_.SetCullUncovered(!impl_->scale_.Above1x());  // IN-403
+ }
+ 
+@@ -7238,7 +7447,7 @@ bool Renderer::Init(const gpu::VulkanHandles &handles, std::string &error) {
+     impl_->ProfileSwitches();
+     impl_->gpu_ = &impl_->vk_;
+     impl_->vk_.SetProfile(impl_->profile_);
+-    if (!impl_->vk_.Init(handles, impl_->scale_, impl_->shift_, error)) return false;
++    if (!impl_->vk_.Init(handles, impl_->deviceScale_, impl_->deviceShift_, error)) return false;
+     impl_->DeviceReady();
+     return true;
+ }
+@@ -7248,7 +7457,7 @@ bool Renderer::Init(const coregs::dx11::Handles &handles, std::string &error) {
+     impl_->ProfileSwitches();
+     impl_->gpu_ = &impl_->dx11_;
+     impl_->dx11_.SetProfile(impl_->profile_);
+-    if (!impl_->dx11_.Init(handles, impl_->scale_, impl_->shift_, error)) return false;
++    if (!impl_->dx11_.Init(handles, impl_->deviceScale_, impl_->deviceShift_, error)) return false;
+     impl_->DeviceReady();
+     return true;
+ }
+@@ -7259,7 +7468,7 @@ bool Renderer::Init(const coregs::dx12::Handles &handles, std::string &error) {
+     impl_->ProfileSwitches();
+     impl_->gpu_ = &impl_->dx_;
+     impl_->dx_.SetProfile(impl_->profile_);
+-    if (!impl_->dx_.Init(handles, impl_->scale_, impl_->shift_, error)) return false;
++    if (!impl_->dx_.Init(handles, impl_->deviceScale_, impl_->deviceShift_, error)) return false;
+     impl_->DeviceReady();
+     return true;
+ }
+diff --git a/src/core2/core2_scale.hpp b/src/core2/core2_scale.hpp
+index 3217df8..ee018cd 100644
+--- a/src/core2/core2_scale.hpp
++++ b/src/core2/core2_scale.hpp
+@@ -14,6 +14,7 @@
+ // tiles the grid with no gap and no overlap. It is also what the rasteriser covers for an edge at N * q / 4, so uploads,
+ // scissors, clears, copies and drawn rectangles agree on every pixel. With a whole scale s, First(N) = N * s exactly: the
+ // rule every whole scale already followed.
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture.
+ #pragma once
+ 
+ #include <cstdint>
+@@ -26,9 +27,12 @@ public:
+ 
+     constexpr RasterScale() = default;
+     static constexpr RasterScale Whole(std::uint32_t scale) { return RasterScale(4u * (scale == 0 ? 1u : scale)); }
+-    static constexpr RasterScale Quarters(std::uint32_t quarters) { return RasterScale(quarters < 4u ? 4u : quarters); }
++    static constexpr RasterScale Quarters(std::uint32_t quarters) { return RasterScale(quarters < 2u ? 2u : quarters); }
+ 
+     constexpr std::uint32_t Q() const { return q_; }
++    constexpr bool Below1x() const { return q_ < 4u; }  // a reduced 3D picture, see Renderer::SetScale
++    // The larger of this scale and the PS2's own: with a reduced 3D picture the display and most targets stay at 1x.
++    constexpr RasterScale AtLeast1x() const { return RasterScale(q_ < 4u ? 4u : q_); }
+     constexpr bool Above1x() const { return q_ > 4u; }
+     constexpr bool IsWhole() const { return (q_ & 3u) == 0u; }
+     constexpr std::uint32_t Ceil() const { return (q_ + 3u) / 4u; }
+diff --git a/src/frontend/hw_front_end.cpp b/src/frontend/hw_front_end.cpp
+index 3d3a72b..3d6d2dc 100644
+--- a/src/frontend/hw_front_end.cpp
++++ b/src/frontend/hw_front_end.cpp
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // Copyright 2026 GT4Recomp contributors.
+ // Written from the TASK-026 specification (docs/hw-renderer-spec) (clean room).
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: two sprite layers drawn in turn become two batches.
+ #include "hw_front_end.hpp"
+ #include "config/irongs_config.hpp"
+ 
+@@ -143,6 +144,12 @@ TransferHooks FrontEnd::MakeTransferHooks() {
+         if (batch_.Empty()) {
+             return;
+         }
++        if (!aside_.Empty()) {  // BatchTouches knows one batch
++            inTransferHook_ = true;
++            FlushBatch(FlushReason::Transfer);
++            inTransferHook_ = false;
++            return;
++        }
+         if (BatchTouches(commit.dbp, FootprintBlocks(commit.dbw, commit.dsay + commit.rrh), true)) {
+             counters_.Add(Counter::TransferOverlapFlushes);
+             inTransferHook_ = true;
+@@ -157,6 +164,12 @@ TransferHooks FrontEnd::MakeTransferHooks() {
+         if (batch_.Empty()) {
+             return;
+         }
++        if (!aside_.Empty()) {
++            inTransferHook_ = true;
++            FlushBatch(FlushReason::Transfer);
++            inTransferHook_ = false;
++            return;
++        }
+         const bool touches =
+             BatchTouches(move.sbp, FootprintBlocks(move.sbw, move.ssay + move.rrh), false) ||
+             BatchTouches(move.dbp, FootprintBlocks(move.dbw, move.dsay + move.rrh), true);
+@@ -171,6 +184,12 @@ TransferHooks FrontEnd::MakeTransferHooks() {
+         if (batch_.Empty()) {
+             return;
+         }
++        if (!aside_.Empty()) {  // BatchTouches knows one batch
++            inTransferHook_ = true;
++            FlushBatch(FlushReason::Transfer);
++            inTransferHook_ = false;
++            return;
++        }
+         if (BatchTouches(setup.sbp, FootprintBlocks(setup.sbw, setup.ssay + setup.rrh), false)) {
+             counters_.Add(Counter::TransferOverlapFlushes);
+             inTransferHook_ = true;
+@@ -387,7 +406,7 @@ void FrontEnd::OnTex0Write(uint32_t contextIndex) {
+             if (Tme(batch_.state.effectivePrim) && IsIndexedPsm(tex0::Psm(snapCtx.tex0))) {
+                 flush = true;
+             }
+-            if (BatchTouches(write.cbp, 4, false)) {
++            if (!aside_.Empty() || BatchTouches(write.cbp, 4, false)) {
+                 flush = true;
+             }
+         }
+@@ -564,7 +583,9 @@ void FrontEnd::Kick(const GifKick& kick) {
+             // answered "no flush", it would answer the same.
+             if (!options_.fastPaths || flushDecisionStale_) {
+                 if (const std::optional<FlushReason> reason = DecideFlush()) {
+-                    FlushBatch(*reason);
++                    if (*reason != FlushReason::PrimChanged || !kick.drawing || !SwitchLayer()) {
++                        FlushBatch(*reason);
++                    }
+                 } else {
+                     flushDecisionStale_ = false;
+                 }
+@@ -588,11 +609,17 @@ void FrontEnd::Kick(const GifKick& kick) {
+ 
+     Candidate candidate;
+     if (!BuildCandidate(type, candidate)) {
++        if (batch_.Empty() && !aside_.Empty()) {  // the new layer has no sprite yet: the next vertex asks again
++            std::swap(batch_, aside_);
++        }
+         return;  // not enough vertices yet
+     }
+ 
+     PixelRect rect;
+     const bool drawable = kick.drawing && ShouldDraw(candidate, type, contextIndex, rect);
++    if (!aside_.Empty() && (!drawable || !LayerAllows(candidate))) {
++        FlushBatch(FlushReason::PrimChanged);
++    }
+     if (drawable) {
+         if (!batch_.Empty() && AutoflushWanted(candidate, type)) {
+             counters_.Add(Counter::AutoflushSplits);
+@@ -1201,12 +1228,104 @@ void FrontEnd::E4CensusAt(FlushReason reason) {
+     e4GroupArea_ += (1ull << tex0::Tw(live.tex0)) << tex0::Th(live.tex0);
+ }
+ 
++namespace {
++
++// Do two sprites share a pixel, at any resolution? Their edges as the 12.4 coordinates give them, half open.
++bool SpritesMeet(const Vertex& a0, const Vertex& a1, const Vertex& b0, const Vertex& b1) {
++    return std::min(a0.x4, a1.x4) < std::max(b0.x4, b1.x4) && std::min(b0.x4, b1.x4) < std::max(a0.x4, a1.x4) &&
++           std::min(a0.y4, a1.y4) < std::max(b0.y4, b1.y4) && std::min(b0.y4, b1.y4) < std::max(a0.y4, a1.y4);
++}
++
++constexpr size_t kLayerSprites = 1024;  // of the other layer: every new sprite is compared with each of them
++
++}  // namespace
++
++// The pending batch no longer fits the registers. True when they only ask for the other layer of a pair: the pending batch is
++// put aside and `batch_` is that layer (empty when it is new).
++bool FrontEnd::SwitchLayer() {
++    static const bool wanted = [] {
++        const char* v = ::irongs::config::Raw(::irongs::config::Switch::COREGS_FRONTEND_LAYERS);
++        return v == nullptr || std::string(v) != "0";
++    }();
++    if (!wanted || !options_.fastPaths || batch_.cls != PrimClass::Sprite || !batch_.paletteSegments.empty()) {
++        return false;
++    }
++    const uint64_t prim = registers_.EffectivePrim();
++    constexpr uint64_t kBlend = uint64_t{1} << primbit::kAbe;
++    if (((prim ^ batch_.state.effectivePrim) & 0x7FFu) != kBlend || !Tme(prim) || !Fst(prim)) {
++        return false;
++    }
++    if (!aside_.Empty()) {
++        std::swap(batch_, aside_);
++        if (DecideFlush()) {  // other registers changed as well
++            std::swap(batch_, aside_);
++            return false;
++        }
++        asideFirst_ = !asideFirst_;
++        return true;
++    }
++    // Colour alone, from a true colour texture somewhere else: nothing depends on the order but the pixels both layers share.
++    const ContextRegs& ctx = batch_.state.ctx;
++    const uint32_t texture = tex0::Psm(ctx.tex0), target = frame::Psm(ctx.frame);
++    if (texture > 1u || target > 1u || test::Ate(ctx.test) != 0u || test::Date(ctx.test) != 0u ||
++        zbuf::Zmsk(ctx.zbuf) == 0u || (test::Zte(ctx.test) != 0u && test::Ztst(ctx.test) != kZtstAlways) ||
++        tex0::Tbp0(ctx.tex0) == frame::Fbp(ctx.frame) * kBlocksPerPage || tex1::Mxl(ctx.tex1) != 0u ||
++        (batch_.state.env.scanmsk & 2u) != 0u) {
++        return false;
++    }
++    batch_.state.effectivePrim ^= kBlend;
++    const bool same = !DecideFlush();
++    batch_.state.effectivePrim ^= kBlend;
++    if (!same) {
++        return false;
++    }
++    std::swap(batch_, aside_);
++    batch_.Clear();
++    asideFirst_ = true;
++    return true;
++}
++
++// May the sprite join `batch_` although the batch emitted after it was drawn before it?
++bool FrontEnd::LayerAllows(const Candidate& candidate) const {
++    if (candidate.count != 2u || aside_.vertices.size() > 2u * kLayerSprites) {
++        return false;
++    }
++    // Neither layer may draw into what the other one reads. The rows the sprite reads, as the GS samples them.
++    const ContextRegs& ctx = aside_.state.ctx;
++    const Vertex &a = candidate.vertices[0], &b = candidate.vertices[1];
++    if (b.y4 <= a.y4 || b.v < a.v || clampreg::Wmt(ctx.clamp) > 1u) {
++        return false;
++    }
++    const int64_t lastRow = ((static_cast<int64_t>(b.y4) + 15) >> 4) - 1;
++    const int64_t lastV = a.v + (lastRow * 16 - a.y4) * static_cast<int64_t>(b.v - a.v) / (b.y4 - a.y4);
++    const uint32_t rows = static_cast<uint32_t>(std::max<int64_t>((lastV + 8) >> 4, 0)) + 1u;  // the lower one of a bilinear pair
++    const uint32_t texture = tex0::Tbp0(ctx.tex0), target = frame::Fbp(ctx.frame) * kBlocksPerPage;
++    if (rows > (1u << tex0::Th(ctx.tex0)) ||
++        (texture < target ? texture + FootprintBlocks(tex0::Tbw(ctx.tex0), rows) > target
++                          : target + FootprintBlocks(frame::Fbw(ctx.frame), static_cast<uint32_t>(BitRange(ctx.scissor, 48, 58)) + 1u) > texture)) {
++        return false;
++    }
++    if (asideFirst_) {
++        return true;
++    }
++    for (size_t i = 0; i + 1u < aside_.vertices.size(); i += 2u) {
++        if (SpritesMeet(candidate.vertices[0], candidate.vertices[1], aside_.vertices[i], aside_.vertices[i + 1u])) {
++            return false;
++        }
++    }
++    return true;
++}
++
+ void FrontEnd::FlushBatch(FlushReason reason) {
+     if (flushing_) {
+         return;
+     }
+     E4CensusAt(reason);
+     flushing_ = true;
++    if (!aside_.Empty() && asideFirst_) {
++        EmitBatch(aside_, reason);
++        aside_.Clear();
++    }
+     if (!batch_.Empty()) {
+         const bool textured = Tme(batch_.state.effectivePrim);
+         EmitBatch(batch_, reason);
+@@ -1215,6 +1334,10 @@ void FrontEnd::FlushBatch(FlushReason reason) {
+         }
+     }
+     batch_.Clear();
++    if (!aside_.Empty()) {
++        EmitBatch(aside_, reason);
++        aside_.Clear();
++    }
+     if (!inTransferHook_) {
+         transfers_.CommitPending(TransferReason::BatchFlush);
+     }
+@@ -1370,6 +1493,7 @@ void FrontEnd::VBlank(const BlockRange* displays, size_t count) {
+ void FrontEnd::ResetGs() {
+     batch_.Clear();
+     batch_ = Batch{};
++    aside_ = Batch{};
+     queue_.clear();
+     registers_.Reset();
+     flushDecisionStale_ = true;
+diff --git a/src/frontend/hw_front_end.hpp b/src/frontend/hw_front_end.hpp
+index 97289eb..add6f4a 100644
+--- a/src/frontend/hw_front_end.hpp
++++ b/src/frontend/hw_front_end.hpp
+@@ -4,6 +4,7 @@
+ // snapshots and the flush rules, auto-flush, transfers, VBlank and CLUT loads
+ // (chapter 02, with chapter 07.3 for loads).
+ // Written from the TASK-026 specification (docs/hw-renderer-spec) (clean room).
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: two sprite layers drawn in turn become two batches.
+ #pragma once
+ 
+ #include <functional>
+@@ -226,6 +227,14 @@ private:
+     std::vector<uint8_t> zeroMemory_;
+ 
+     Batch batch_;
++    // Two sprite layers drawn in turn: Tekken Tag makes its displayed picture from 560 sprites of 64x8, each once without and
++    // once with blending, which would be 560 batches. The sprites of one layer that share no pixel with the pending ones of the
++    // other may trade places with them: both layers stay pending, `aside_` holds the one not in use, and the flush emits the
++    // layer that came first, then the other. Outside Kick `aside_` is only filled while `batch_` is.
++    Batch aside_;
++    bool asideFirst_ = false;
++    bool SwitchLayer();
++    bool LayerAllows(const Candidate& candidate) const;
+     // IN-366: the vertex queue holds at most 3 vertices (strips keep 2, fans keep the centre and the last, lists and
+     // sprites clear), so a fixed array replaces the vector. IN-455 (CPU survey R7): a ring over that array, so the
+     // strip advance moves an index instead of copying the remaining vertices.
+diff --git a/src/hw_gs_options.cpp b/src/hw_gs_options.cpp
+index ebb69ae..90c529e 100644
+--- a/src/hw_gs_options.cpp
++++ b/src/hw_gs_options.cpp
+@@ -2,6 +2,7 @@
+ // Copyright (c) 2026 João Alano and GT4Recomp contributors.
+ // Written from the TASK-026 specification (docs/hw-renderer-spec), clean room per decision 0069.
+ // Implements chapter 12.2 (COREGS_RENDERER) and chapter 12.8 (COREGS_HW_* table).
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture.
+ 
+ #include "coregs/options.h"
+ 
+@@ -213,8 +214,8 @@ Options parse_options(const EnvironmentLookup &lookup) {
+   std::string v;
+ 
+   if (read_value(lookup, "COREGS_HW_SCALE", v)) {
+-    o.scale_quarters = v == "1.25" ? 5u : v == "1.5" ? 6u : v == "1.75" ? 7u : 0u;  // G3
+-    o.scale = o.scale_quarters != 0 ? 2u : parse_integer("COREGS_HW_SCALE", v, 1, 12);  // owner 2026-10-27: up to 12x (8K)
++    o.scale_quarters = v == "1.25" ? 5u : v == "1.5" ? 6u : v == "1.75" ? 7u : v == "0.5" ? 2u : v == "0.75" ? 3u : 0u;  // G3
++    o.scale = o.scale_quarters != 0 ? (o.scale_quarters + 3u) / 4u : parse_integer("COREGS_HW_SCALE", v, 1, 12);  // owner 2026-10-27: up to 12x (8K)
+   }
+   if (read_value(lookup, "COREGS_HW_HALF_PIXEL", v)) o.half_pixel = parse_token("COREGS_HW_HALF_PIXEL", v, half_pixel_tokens);
+   if (read_value(lookup, "COREGS_HW_SPRITE_FIX", v)) o.sprite_fix = parse_bit_list("COREGS_HW_SPRITE_FIX", v, sprite_fix_tokens);
+@@ -259,6 +260,8 @@ std::vector<std::string> describe_options(const Options &o) {
+       "COREGS_HW_SCALE=" + (o.scale == 2u && o.scale_quarters == 5u   ? std::string("1.25")
+                             : o.scale == 2u && o.scale_quarters == 6u ? std::string("1.5")
+                             : o.scale == 2u && o.scale_quarters == 7u ? std::string("1.75")
++                            : o.scale == 1u && o.scale_quarters == 2u ? std::string("0.5")
++                            : o.scale == 1u && o.scale_quarters == 3u ? std::string("0.75")
+                                                                       : std::to_string(o.scale)),
+       std::string("COREGS_HW_HALF_PIXEL=") + token_text(o.half_pixel, half_pixel_tokens),
+       "COREGS_HW_SPRITE_FIX=" + bit_list_text(o.sprite_fix, sprite_fix_tokens),
+diff --git a/src/shaders/CMakeLists.txt b/src/shaders/CMakeLists.txt
+index 4cc3bc7..7829a3b 100644
+--- a/src/shaders/CMakeLists.txt
++++ b/src/shaders/CMakeLists.txt
+@@ -7,6 +7,7 @@
+ # The compiler is pinned by SHA-256 so that every build of a release uses the same glslang.
+ # COREGS_GLSLANG_PIN=OFF exists for CI images whose distro package differs; the build then
+ # records the compiler version it used and says so.
++# Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: general shaders for internal resolutions of 0.5 and 0.75 for the 3D picture.
+ 
+ # The SDK keeps the tool under Bin/ on Windows and bin/ on Linux, and Windows needs the .exe suffix
+ # for the existence check to succeed when the SDK's Bin directory is not on PATH.
+@@ -203,7 +204,7 @@ if(WIN32 AND IRONGS_SPIRV_CROSS AND IRONGS_DXC)
+     irongs_add_hlsl(hw_pixel_uber_core2_rop_blend "${pixel}" frag TEXT_ONLY DEFINES HWR_FLAT_COLOUR=0 HWR_ROP=2 HWR_PALETTE_ROW=1)
+     # The uber pipelines must exist before any run-time compile: one per value of constant 104 (the quarters of a fractional
+     # scale, 0 at whole ones), with constant 103 at its default of 2 (IN-492).
+-    foreach(quarters 0 5 6 7)
++    foreach(quarters 0 2 3 5 6 7)
+         irongs_add_hlsl(hw_pixel_uber_core2_q${quarters} "${pixel}" frag
+                         DEFINES HWR_FLAT_COLOUR=0 HWR_EARLY_Z=1 HWR_PALETTE_ROW=1 CONSTANTS 103=2u 104=${quarters}u)
+         irongs_add_hlsl(hw_pixel_uber_core2_interlock_q${quarters} "${pixel}" frag
+@@ -296,7 +297,7 @@ if(WIN32 AND IRONGS_SPIRV_CROSS AND IRONGS_FXC)
+     irongs_add_hlsl11(hw_pixel_uber_core2_ordered "${pixel}" frag TEXT ORDERED DEFINES ${core2} HWR_EARLY_Z=1)
+     irongs_add_hlsl11(hw_pixel_uber_core2_rop "${pixel}" frag TEXT DEFINES ${core2} HWR_ROP=1)
+     irongs_add_hlsl11(hw_pixel_uber_core2_rop_blend "${pixel}" frag TEXT DEFINES ${core2} HWR_ROP=2)
+-    foreach(quarters 0 5 6 7)
++    foreach(quarters 0 2 3 5 6 7)
+         irongs_add_hlsl11(hw_pixel_uber_core2_q${quarters} "${pixel}" frag QUICK
+                           DEFINES ${core2} HWR_EARLY_Z=1 CONSTANTS 103=2u 104=${quarters}u)
+         irongs_add_hlsl11(hw_pixel_uber_core2_ordered_q${quarters} "${pixel}" frag QUICK ORDERED
+diff --git a/src/hw_options_fixture.cpp b/src/hw_options_fixture.cpp
+index f835f5c..a66c916 100644
+--- a/src/hw_options_fixture.cpp
++++ b/src/hw_options_fixture.cpp
+@@ -2,6 +2,7 @@
+ // Copyright (c) 2026 João Alano and GT4Recomp contributors.
+ // Written from the TASK-026 specification (docs/hw-renderer-spec), clean room per decision 0069.
+ // CTest hw_options: COREGS_RENDERER and COREGS_HW_* parsing, defaults, validation and descriptions.
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: 0.5 and 0.75 are internal resolutions now.
+ 
+ #include "coregs/options.h"
+ 
+@@ -148,7 +149,11 @@ int main() {
+     expect(f.scale == 2 && f.scale_quarters == quarters, "fractional scale parsed");
+   }
+   expect(rejected("COREGS_HW_SCALE", "1.3"), "unsupported fraction rejected");
+-  expect(rejected("COREGS_HW_SCALE", "0.5"), "scale below 1x rejected");
++  for (const auto &[text, quarters] : {std::pair<const char *, std::uint32_t>{"0.5", 2u}, {"0.75", 3u}}) {
++    const Options f = parse_options(env_of({{"COREGS_HW_SCALE", text}}));
++    expect(f.scale == 1 && f.scale_quarters == quarters, "scale below 1x parsed");
++  }
++  expect(rejected("COREGS_HW_SCALE", "0.25"), "other scale below 1x rejected");
+   expect(rejected("COREGS_HW_HALF_PIXEL", "half"), "unknown half pixel rejected");
+   expect(rejected("COREGS_HW_SPRITE_FIX", "round,,align"), "empty list token rejected");
+   expect(rejected("COREGS_HW_SPRITE_FIX", "round,bogus"), "unknown sprite fix token rejected");

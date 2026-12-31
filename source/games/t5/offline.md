@@ -1,46 +1,26 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-# Tekken 5 USA v1.00 offline probes
+# Tekken 5 USA v1.00: what was played offline
 
-The numbered probes are from before the restart. I checked the
-contact sheets and logs again. Each numbered probe ran to its 3,600-frame
-limit. Story ran to 2,400 frames and VS2 to 3,500. The logs end at the requested
-limit, with no missing-code halt. These picture checks do not measure PC
-speed or establish VU1 coverage.
+Played with scripted pads in the lab runner (`devtools/offline_play.py`, `devtools/t5vs.py`), each run from power-on, with
+pictures and sound looked at. "Knock-out hook" means that the lab emptied the other side's life; the game did the rest.
 
-Seconds are approximate active play from the round clock or the sampled
-frame range at 60 Hz. A zero means the script did not reach gameplay.
-A dash means untested or untimed. Picture paths are relative to the local
-`D:/tekken-ps2/runs/covt5/` folder. Each run folder also contains `log.txt`.
-No captures ship with the source.
+| Mode | Reached | Limits of the check |
+|---|---|---|
+| Story Battle | One fighter through all 9 stages, Jinpachi, dialogue and ending, then a second story | Knock-out hook. Other fighters' endings not seen |
+| Arcade Battle | More than 17 opponents in a row, promotions | Knock-out hook. The mode has no end by design |
+| Time Attack | 9 stages with Jinpachi, results, a second run | Knock-out hook |
+| VS Battle | 16 fights: all 32 fighters, all 16 stages | One costume each |
+| Team Battle, Survival | To the end | Knock-out hook |
+| Practice | Free play, its menu, the command list | |
+| Devil Within | About 13,000 frames of the first level, pause, Restart, back to the title, back to the mode menu | Later levels, its save data |
+| Arcade History, Tekken 1, 2 and 3 | Fights, leaving to the old title and to Tekken 5 | Not played to the end |
+| Arcade History, StarBlade | Not in this version. `host/modes.cpp` recognises the choice and says so | Message seen in the log, not in the player's window |
+| Customize, Options, Controller Setup | Every page opened and left | Buying items |
+| Memory card | New card, format, save, load at the next start, full card, missing card, damaged card, window closed or process killed while saving, second window | Read-only card file |
+| Attract mode | Movies and demo fights | Two VU1 programs had no translation (59596D58DE0D43F5_2500, 931A07E720CEDA22_2800); the effect on the picture is unchecked |
 
-| Mode | Reached | Seconds | Problem or limit | Pictures |
-|---|---|---:|---|---|
-| Story Battle | Raven vs Hwoarang, stage 1, hits | 8 | Stopped at 52 on the clock. The scenario comment names Jin. | `story1/sheet.png`, `offline/story.png` |
-| Arcade Battle | Raven vs Nina, KO and replay | 22 | First round only | `probe1/a.png` |
-| Time Attack | Raven vs Bryan, KO and replay | 18 | First round only | `probe2/a.png` |
-| VS Battle, two pads | King vs Feng, KO and replay | 15 | First round in this run | `vs2/a.png` |
-| Team Battle | Team size 4, three portraits filled | 0 | Repeated confirmation on the same fighter did not complete the team | `probe3/a.png`, `probe3/b.png` |
-| Survival | Raven vs Christie, KO and replay | 19 | First opponent only | `probe4/a.png` |
-| Practice | Raven mirror, hits and two-hit combos on ice | ≥23 | Frames 1820 to 3240 | `offline/practice.png`, `probe5/sheet.png` |
-| Devil Within | Title and New Game menu | 0 | Cleared three card prompts, still at New Game at 4575 | `devil3sum.png` |
-| Arcade History, Tekken 1 | Kazuya vs Michelle, Kyoto | 17 | Repeated unmapped writes to 1F802041 at PC 100914. Fight continues. | `arc0sum.png`, `arc0/shots` |
-| Arcade History, Tekken 2 | Jun vs Lei, stage 1 | 30 | Repeated unmapped writes to 1F802041, including PC 100A60. Round continued to the frame limit. | `arc1menu.png`, `arc1sum.png` |
-| Arcade History, Tekken 3 | Xiaoyu select | 0 | Gameplay pending | `arc2menu.png` |
-| Arcade History, StarBlade | Unavailable | — | The standalone entry is explicitly excluded by `host/modes.cpp`. | — |
-| StarBlade at boot | Flight sequence and Start prompt | 8 | Frames 200 to 700, then skipped into the main game | `story1/sheet.png` |
-| Customize | Name editor, typed characters, returned to menu | — | Character edits and persistence untested | `probe8/a.png` |
-| Options | Game Options, highlighted Rounds, returned to menu | — | Defaults 2 rounds and 60 seconds. Persistence untested | `probe9/a.png` |
-| Memory card | No-card prompt at boot | 0 | No save or reload tested | `story1/sheet.png` |
-| Attract mode and movies | Unverified | — | No dedicated run | — |
+Leaving a game of Arcade History: hold START, then press SELECT. The first time leads to that game's title, the
+second time back to Tekken 5. START has to be down first.
 
-The numbered probes used `scn/probeN.txt` under the run root, generated from
-the corresponding `.scn` with `devtools/scn.py`. The shared boot sequence is
-in `tests/scenarios_usa/boot.scn`. For VS2 the second pad used
-`--press2-file scn/vs2.p2.txt`. The common runner settings were
-`--gs irongs --rtc 1735689600 --threads ee-vu-gs --frame-every 20`.
-The story script is `tests/scenarios/story_fight.txt`, sampled every 100 frames.
-
-Arcade History used `scn/arc0.txt` and variants `arc1.txt` and `arc2.txt`.
-The latter two pressed Right at 1420, then again at 1470 for Tekken 3.
-Both used a 4400-frame budget and sampled every 100 frames. See
-`arc1.cmdline` and `arc2.cmdline` for the local runner arguments.
+Tekken 3 needs `host/patches/irongs/0003-csm2-palette-range.patch`. Without it every palette load reads the whole graphics memory
+back and the game runs at one to three pictures a second.

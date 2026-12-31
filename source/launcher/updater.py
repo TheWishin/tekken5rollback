@@ -84,7 +84,7 @@ REQUIRED = ("python/pythonw.exe", "launcher/ps2_launcher.pyw", "launcher/updater
             "launcher/release_sig.py", "launcher/gameprofile.py", "lobby/ps2lobby/__init__.py",
             f"games/{GAME_ID}/profile.json")
 # What belongs to the player and is never replaced: the built game, saves and controls, logs, settings.
-_PROTECTED = {"save", "game", "logs", "settings.json", WORK}
+_PROTECTED = {"save", "game", "logs", "disc", "settings.json", WORK}
 ASSET_HOSTS = ("objects.githubusercontent.com", "release-assets.githubusercontent.com")
 RE_ASSET_PATH = re.compile(r"^/github-production-release-asset(?:-[0-9a-z]+)?/(\d+)/[^/]+$")
 

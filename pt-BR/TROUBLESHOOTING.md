@@ -10,7 +10,7 @@ Os nomes de arquivos e os números podem variar.
 ## Nada abre ou falta um arquivo
 
 Feche as outras cópias do programa. Extraia todo o ZIP para Windows x64 em uma nova pasta onde você possa gravar arquivos.
-Abra **Tekken 5 Rollback.exe** nessa pasta. Se um arquivo sumiu, confira o histórico de proteção no aplicativo Segurança do Windows.
+Abra **Start Tekken 5 Rollback.cmd** nessa pasta. Se um arquivo sumiu, confira o histórico de proteção no aplicativo Segurança do Windows.
 Mantenha a proteção ativada e confira a procedência do pacote antes de confiar em um arquivo bloqueado.
 
 ## O programa recusou o disco ou não encontra a ISO
@@ -20,6 +20,8 @@ A ISO correta tem 4.483.547.136 bytes. Imagens modificadas ou de outras regiões
 Mesmo que o teste rápido aceite o disco, a verificação completa pode detectar alterações ou danos.
 [Compare o SHA-256](FAQ.md) e, se necessário, crie outra imagem do mesmo disco original.
 Mantenha a ISO acessível depois de compilar o jogo.
+
+Uma cópia BIN/CUE também serve: escolha o arquivo `.cue` ou `.bin` e o launcher cria a ISO.
 
 ## A compilação parou, foi cancelada ou ficou sem espaço
 
@@ -62,6 +64,9 @@ Teste o teclado para saber se o problema está no controle. [Veja os comandos pa
 - Não foi possível salvar seu progresso. Confira o espaço livre e a permissão de gravação na pasta “save”.
 - O jogo já está em execução. Feche a janela do jogo antes de iniciá-lo novamente.
 - As configurações de inicialização são inválidas. Confira os ajustes no inicializador e tente novamente.
+- O StarBlade do Arcade History ainda não funciona nesta versão. Seus jogos salvos estão seguros. Inicie o jogo novamente pelo inicializador.
+- O arquivo do seu cartão de memória estava danificado. O jogo usa o último backup; o arquivo danificado continua na pasta “save”.
+- O arquivo do seu cartão de memória estava danificado e não havia backup. O jogo começa com um cartão vazio; o arquivo danificado continua na pasta “save”.
 
 ## Como relatar um problema com segurança
 
@@ -71,3 +76,5 @@ e se aconteceu online ou offline. Remova nomes, caminhos pessoais, dados da rede
 Nunca anexe a ISO, a pasta `game/`, jogos salvos ou arquivos de login.
 
 [Início rápido](QUICKSTART.md) · [Problemas conhecidos](KNOWN_ISSUES.md) · [Privacidade](PRIVACY.md)
+
+Linux e Steam Deck: veja [LINUX.md](LINUX.md).

@@ -7,6 +7,7 @@
 # The compiler is pinned by SHA-256 so that every build of a release uses the same glslang.
 # COREGS_GLSLANG_PIN=OFF exists for CI images whose distro package differs; the build then
 # records the compiler version it used and says so.
+# Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: general shaders for internal resolutions of 0.5 and 0.75 for the 3D picture.
 
 # The SDK keeps the tool under Bin/ on Windows and bin/ on Linux, and Windows needs the .exe suffix
 # for the existence check to succeed when the SDK's Bin directory is not on PATH.
@@ -203,7 +204,7 @@ if(WIN32 AND IRONGS_SPIRV_CROSS AND IRONGS_DXC)
     irongs_add_hlsl(hw_pixel_uber_core2_rop_blend "${pixel}" frag TEXT_ONLY DEFINES HWR_FLAT_COLOUR=0 HWR_ROP=2 HWR_PALETTE_ROW=1)
     # The uber pipelines must exist before any run-time compile: one per value of constant 104 (the quarters of a fractional
     # scale, 0 at whole ones), with constant 103 at its default of 2 (IN-492).
-    foreach(quarters 0 5 6 7)
+    foreach(quarters 0 2 3 5 6 7)
         irongs_add_hlsl(hw_pixel_uber_core2_q${quarters} "${pixel}" frag
                         DEFINES HWR_FLAT_COLOUR=0 HWR_EARLY_Z=1 HWR_PALETTE_ROW=1 CONSTANTS 103=2u 104=${quarters}u)
         irongs_add_hlsl(hw_pixel_uber_core2_interlock_q${quarters} "${pixel}" frag
@@ -296,7 +297,7 @@ if(WIN32 AND IRONGS_SPIRV_CROSS AND IRONGS_FXC)
     irongs_add_hlsl11(hw_pixel_uber_core2_ordered "${pixel}" frag TEXT ORDERED DEFINES ${core2} HWR_EARLY_Z=1)
     irongs_add_hlsl11(hw_pixel_uber_core2_rop "${pixel}" frag TEXT DEFINES ${core2} HWR_ROP=1)
     irongs_add_hlsl11(hw_pixel_uber_core2_rop_blend "${pixel}" frag TEXT DEFINES ${core2} HWR_ROP=2)
-    foreach(quarters 0 5 6 7)
+    foreach(quarters 0 2 3 5 6 7)
         irongs_add_hlsl11(hw_pixel_uber_core2_q${quarters} "${pixel}" frag QUICK
                           DEFINES ${core2} HWR_EARLY_Z=1 CONSTANTS 103=2u 104=${quarters}u)
         irongs_add_hlsl11(hw_pixel_uber_core2_ordered_q${quarters} "${pixel}" frag QUICK ORDERED

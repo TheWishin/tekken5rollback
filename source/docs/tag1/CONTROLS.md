@@ -19,7 +19,7 @@ Each key listed in a row works on its own. The numbers in brackets are the attac
 | L2, R2 | L2, R2 | LT, RT | Left Shift, Right Shift |
 | L3, R3 | Click left or right stick | Click left or right stick | Unassigned |
 
-In the game window, **Esc sends Circle**. Press **F11** or **Alt+Enter** to switch between a window and full screen. Click the game window if your keyboard stops responding.
+In the game window, **Esc sends Circle**. Press **F11** or **Alt+Enter** to switch between a window and full screen. Press **F9** to switch between the 4:3 picture and the wider 16:9 view, also during a fight. Click the game window if your keyboard stops responding.
 
 ## Switch partners
 

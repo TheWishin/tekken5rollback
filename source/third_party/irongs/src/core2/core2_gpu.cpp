@@ -2,6 +2,7 @@
 // Copyright (c) 2026 João Alano and GT4Recomp contributors.
 // Written from docs/hw-renderer-spec/CORE2-SPEC.md and CORE2-DESIGN.md (TASK-027 core rewrite), clean room
 // (decision 0070). Vulkan entry points are called through pointers (hw_gs_vulkan_loader.hpp, device table).
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture; general shaders only on AMD.
 
 // Vulkan create-info structs are initialised with sType only (pNext defaults to null by the spec).
 #pragma clang diagnostic ignored "-Wmissing-field-initializers"
@@ -2780,8 +2781,8 @@ bool Gpu::Init(const gpu::VulkanHandles &handles, RasterScale scale, float shift
     if (!check(coregs_hwd_vkCreateRenderPass(s.device, &info, nullptr, &s.renderPass), "vkCreateRenderPass", error)) {
       return false;
     }
-    s.framebufferWidth = std::min<std::uint32_t>(s.limits.maxFramebufferWidth, s.scale.Size(2048u));
-    s.framebufferHeight = std::min<std::uint32_t>(s.limits.maxFramebufferHeight, s.scale.Size(2048u));
+    s.framebufferWidth = std::min<std::uint32_t>(s.limits.maxFramebufferWidth, s.scale.AtLeast1x().Size(2048u));
+    s.framebufferHeight = std::min<std::uint32_t>(s.limits.maxFramebufferHeight, s.scale.AtLeast1x().Size(2048u));
     VkFramebufferCreateInfo fb{VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO};
     fb.renderPass = s.renderPass;
     fb.width = s.framebufferWidth;
@@ -2867,6 +2868,14 @@ bool Gpu::Init(const gpu::VulkanHandles &handles, RasterScale scale, float shift
     s.interlockTriangles = s.make_graphics(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST, s.interlockModule, error);
     if (!s.interlockTriangles) return false;
     s.interlock = true;
+    // The AMD driver for Windows (seen with the graphics unit of a Ryzen 7000) reads freed or empty memory while it compiles
+    // a specialised shader with the interlock: the game was gone in its first fight. The general shader draws the same picture.
+    VkPhysicalDeviceProperties device{};
+    coregs_hw_vkGetPhysicalDeviceProperties(s.physical, &device);
+    if (device.vendorID == 0x1002u && ::irongs::config::Raw(::irongs::config::Switch::COREGS_CORE2_SPECIALIZE) == nullptr) {
+      s.specMode = Impl::SpecMode::off;
+      std::fprintf(stderr, "[core2] AMD: general shaders only\n");
+    }
   }
   s.patchModule = s.make_module(coregs::shaders::core2_patch_words, coregs::shaders::core2_patch_word_count, error);
   s.reduceModule = s.make_module(coregs::shaders::core2_reduce_words, coregs::shaders::core2_reduce_word_count, error);
@@ -3116,7 +3125,7 @@ bool Gpu::Init(const gpu::VulkanHandles &handles, RasterScale scale, float shift
   }
 
   if (!s.make_image(s.atlas, kAtlasSide, kAtlasSide, RasterScale(), error)) return false;
-  if (!s.make_image(s.display, s.scale.Size(640u), s.scale.Size(448u), RasterScale(), error)) return false;
+  if (!s.make_image(s.display, s.scale.AtLeast1x().Size(640u), s.scale.AtLeast1x().Size(448u), RasterScale(), error)) return false;
   s.queue_known_variants();  // IN-489
   s.ready = true;
   std::fprintf(stderr, "[core2] ready: scale %g, shift %.3f, pixel interlock %s, max native side %u\n", static_cast<double>(s.scale.Value()),

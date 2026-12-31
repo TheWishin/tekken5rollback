@@ -1,4 +1,4 @@
-# Tekken Tag Rollback · Problemas conocidos de 0.1.0-beta.2
+# Tekken Tag Rollback · Problemas conocidos de 0.1.0-beta.3
 
 Prueba un combate corto sin conexión antes de [jugar en línea](ONLINE.md). Conserva tu ISO. Cierra el juego y haz una copia de `save/` antes de cambiar de versión.
 
@@ -13,10 +13,10 @@ Prueba un combate corto sin conexión antes de [jugar en línea](ONLINE.md). Con
 
 - Juegan dos personas, una por cada equipo de dos luchadores. No pueden participar cuatro personas en el mismo combate.
 - Unknown no se puede elegir en línea. Panda, Alex, Tetsujin, Tiger Jackson y Angel tienen su propia casilla, pero en el juego comparten puesto con Kuma, Roger, Mokujin, Eddy y Devil. Esas parejas no pueden formar equipo. Aún se prueban distintas combinaciones de orden, trajes y escenarios. Comprueba quién empieza y prueba un cambio de luchador. Si algo falla, anota las cuatro elecciones en orden y quién apareció.
-- Que funcione un combate VS no garantiza que funcionen todos los modos, desbloqueos o videos.
-- **Solo con Direct3D 11 va demasiado lento.** Necesitas una tarjeta gráfica con Vulkan o Direct3D 12. Con Direct3D 11, cada imagen tardó entre 42 y 72 milisegundos en nuestra prueba, demasiado para un combate. Deja **Ajustes → Motor de renderizado** en **Automático**: solo usa Direct3D 11 si no funciona nada más.
-- No hay requisitos mínimos verificados para jugar con fluidez. Si el juego va lento sin conexión, prueba **Ajustes → Resolución interna → Nativa**.
-- **16:9** estira la imagen 4:3. Esta beta aún no tiene una vista panorámica real.
+- Sin conexión hemos jugado todos los modos del menú, y Arcade hasta el video final y los créditos. Funcionan el guardado, los desbloqueos, Theater y Tekken Bowl. No hemos visto el final de cada personaje ni la Gallery con imágenes propias.
+- **Direct3D 11 puede ir más lento.** Es mejor una tarjeta gráfica con Vulkan o Direct3D 12. Con una tarjeta NVIDIA, los combates van ahora a 60 imágenes por segundo en nuestra prueba. Con la pequeña unidad gráfica AMD de un procesador fueron a unas 47. Deja **Ajustes → Motor de renderizado** en **Automático**: solo usa Direct3D 11 si no funciona nada más.
+- Los requisitos mínimos de las [preguntas frecuentes](FAQ.md) se midieron en equipos simulados, no en PC antiguos reales. Si el juego va lento sin conexión, prueba **Ajustes → Resolución interna → Nativa** y después **Baja** o **Mínima**. Estas dos solo reducen el detalle de la imagen 3D; las barras de vida, los textos y los menús siguen nítidos. Ayudan poco si el lento es el procesador.
+- **16:9 (vista más amplia)** muestra más escenario a ambos lados durante los combates. Los menús, los vídeos y las pantallas de carga siguen en 4:3 con barras negras. En algunos escenarios faltan trozos de suelo o de cielo en los bordes, porque el juego no dibuja lo que no cabe en una imagen 4:3. **16:9 (estirado)** estira la imagen 4:3.
 
 ## Si falla una partida
 

@@ -2,11 +2,19 @@
 
 ## Was brauche ich?
 
-Windows x64, einen Ordner mit Schreibzugriff und ein ISO-Abbild deiner eigenen Originaldisc von **Tekken Tag Tournament USA (SLUS-20001 v2.00)**. Entpacke das Spielerpaket mit allen Werkzeugen. Das Quellcodearchiv ist für die Entwicklung gedacht. Für CPU und Grafikkarte gibt es noch keine bestätigten Mindestanforderungen. Teste zuerst [offline](QUICKSTART.md).
+Windows x64, einen Ordner mit Schreibzugriff und ein ISO-Abbild deiner eigenen Originaldisc von **Tekken Tag Tournament USA (SLUS-20001 v2.00)**. Entpacke das Spielerpaket mit allen Werkzeugen. Das Quellcodearchiv ist für die Entwicklung gedacht.
+
+**Mindestens:** ein Prozessor mit 2 Kernen und 4 Threads und eine Grafik mit Vulkan 1.2 oder Direct3D 12 (Funktionsebene 12_0). Auch mit einer Karte, die nur Direct3D 11 (Funktionsebene 11_0) kann, startet das Spiel. Nimm die interne Auflösung „Nativ“.
+
+**Empfohlen:** 4 Kerne und 8 Threads, für 1080p oder mehr eine eigene Grafikkarte.
+
+Diese Werte sind an Stellvertretern gemessen: an Teilen eines Ryzen 9 7950X, nicht an echten alten PCs. Mit 4 Threads liefen Offline-Kämpfe in nativer Auflösung mit 60 Bildern pro Sekunde, mit 2 Threads mit 54. Die kleine Grafikeinheit in diesem Prozessor schaffte nativ mit 8 Threads ebenfalls 60, in 1080p aber nur 12. Ältere Prozessoren sind pro Kern langsamer. Teste deshalb zuerst [offline](QUICKSTART.md).
 
 ## Passt meine ISO?
 
 Die ISO muss pro Sektor 2.048 Byte Nutzdaten enthalten. Eine rohe CD-Spur hat ein anderes Format. Die ISO muss genau **634.030.080 Byte** groß sein. Öffne PowerShell im Ordner der ISO. Ersetze im folgenden Befehl `disc.iso` durch deinen Dateinamen.
+
+Eine BIN/CUE-Kopie geht auch: Wähle die `.cue`- oder `.bin`-Datei, der Launcher macht daraus selbst die ISO.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath '.\disc.iso'
@@ -28,7 +36,7 @@ Das Spiel zeigt deinen Tastendruck sofort und korrigiert das Bild, wenn der Gegn
 
 ## Wie bekomme ich Updates?
 
-Drücke oben im Launcher auf **Nach Updates suchen**. Der Launcher sucht nur, wenn du darauf drückst. Er lädt das Update herunter, prüft und installiert es und öffnet sich danach neu. Spielstände, Steuerung, Einstellungen, Anmeldung und ISO bleiben erhalten. Manchmal musst du danach noch einmal **BUILD GAME** drücken. Schlägt ein Update fehl, läuft deine bisherige Version weiter: Versuche es später erneut. Kommt der Launcher nicht zurück, öffne das Programm noch einmal. Es schließt das Update ab oder stellt die vorherige Version wieder her.
+Drücke oben im Launcher auf **Nach Updates suchen**. Der Launcher sucht nur, wenn du darauf drückst. Er lädt das Update herunter, prüft und installiert es und öffnet sich danach neu. Spielstände, Steuerung, Einstellungen, Anmeldung und ISO bleiben erhalten. Manchmal musst du danach noch einmal **SPIEL ERSTELLEN** drücken. Schlägt ein Update fehl, läuft deine bisherige Version weiter: Versuche es später erneut. Kommt der Launcher nicht zurück, öffne das Programm noch einmal. Es schließt das Update ab oder stellt die vorherige Version wieder her.
 
 ## Kann ich RecompLauncher verwenden?
 

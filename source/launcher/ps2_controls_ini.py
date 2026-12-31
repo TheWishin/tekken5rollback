@@ -103,7 +103,7 @@ VK_NAME = {}
 for _name, _vk in KEY_NAMES:
     VK_NAME.setdefault(_vk, _name)
 VK_NAME.update({vk: name for name, vk in KEY_VK.items() if len(name) == 1})
-GAME_KEYS = ("F11",)               # the game window's fullscreen key: never a game button
+GAME_KEYS = ("F9", "F11")          # the game window's own keys (wide view, fullscreen): never a game button
 
 # Presets: (id, label key, hint key, {kind: {slot: sources}}). `default` is "no overrides at all".
 PRESETS = (

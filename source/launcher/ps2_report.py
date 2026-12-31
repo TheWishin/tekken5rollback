@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # The game's own output of the last two starts, the build's log and state, and the online logs of the last match.
 # Treat even these logs as untrusted. A failed launch may have echoed its environment.
 LOG_FILES = ("logs/launcher/last_run.log", "logs/launcher/previous_run.log", "logs/build_game.log",
-             "logs/build_game_state.json", "logs/net.log", "logs/net_frames.log")
+             "logs/build_game_state.json", "logs/net.log", "logs/net_frames.log",
+             "logs/launcher/linux-start.log")       # written by play-on-linux.sh
 MAX_LOG_BYTES = 64 * 1024 * 1024
 _PRIVATE = re.compile(
     r"private key|\bbearer\s+\S|PS2G_NET_(?:KEY|NAMES|PEER|BIND)\b|"
@@ -87,7 +88,8 @@ def create_report(output, root=None, *, selected=None, note="", include_index=Fa
         path = source_path(root, name)
         _no_links(path)
         if not path.is_file():
-            notes.append(name + ": not found.")
+            if not name.endswith("linux-start.log"):        # it exists on Linux only
+                notes.append(name + ": not found.")
             continue
         if path.stat().st_size > MAX_LOG_BYTES:
             notes.append(name + ": omitted (over 64 MiB).")

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "boot.hpp"
+#include "messages.hpp"
 #include "settings.hpp"
 
 #include "modes.hpp"
@@ -154,12 +155,15 @@ public:
         if (lock_ != INVALID_HANDLE_VALUE) CloseHandle(lock_);
     }
 
+    std::optional<Problem> problem, notice;
+
     bool open(const fs::path &root, const std::string &game, std::string &error) {
         using t5::play::CardFile;
         using t5::play::check_card;
         std::error_code ec;
         fs::create_directories(root / "save", ec);
         if (ec) {
+            problem = Problem::save;
             error = "Cannot create the save folder. Move the game to a writable folder.";
             return false;
         }
@@ -168,6 +172,7 @@ public:
         lock_ = CreateFileW(sibling(".lock").c_str(), GENERIC_WRITE | DELETE, 0, nullptr, OPEN_ALWAYS,
                             FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
         if (lock_ == INVALID_HANDLE_VALUE) {
+            problem = GetLastError() == ERROR_SHARING_VIOLATION ? Problem::playing : Problem::save;
             error = "Cannot open the memory card for saving. Close any other game window and check the save folder.";
             return false;
         }
@@ -177,9 +182,11 @@ public:
             // repeated interrupted recovery attempts.
             const auto aside = sibling((".damaged." + std::to_string(GetTickCount64())).c_str());
             if (!MoveFileW(path.c_str(), aside.c_str())) {
+                problem = Problem::save;
                 error = "Cannot recover the memory card. Check that the save folder is writable.";
                 return false;
             }
+            notice = Problem::card_empty;
             std::puts("[save] damaged card preserved separately");
         }
         if (state != CardFile::good) {
@@ -191,9 +198,11 @@ public:
                 if (!ec) std::puts("[save] recovered the backup card");
             }
             if (ec) {
+                problem = Problem::save;
                 error = "Cannot restore the last save. Check the free space and try again.";
                 return false;
             }
+            if (notice && check_card(path) == CardFile::good) notice = Problem::card_backup;
         }
 
         store_.open(path);
@@ -252,7 +261,10 @@ bool Boot::start(const fs::path &root, const std::string &game, const Settings &
     const char *no_card = std::getenv("PS2G_NO_CARD");
     if (!direct && !(no_card && std::string_view(no_card) == "1")) {
         auto card = std::make_unique<Card>();
-        if (!card->open(root, game, error)) return false;
+        const bool open = card->open(root, game, error);
+        problem = card->problem;
+        notice = card->notice;
+        if (!open) return false;
         card_ = std::move(card);
     } else {
         options.memcard_path.clear();

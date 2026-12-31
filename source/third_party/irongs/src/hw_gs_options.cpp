@@ -2,6 +2,7 @@
 // Copyright (c) 2026 João Alano and GT4Recomp contributors.
 // Written from the TASK-026 specification (docs/hw-renderer-spec), clean room per decision 0069.
 // Implements chapter 12.2 (COREGS_RENDERER) and chapter 12.8 (COREGS_HW_* table).
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture.
 
 #include "coregs/options.h"
 
@@ -213,8 +214,8 @@ Options parse_options(const EnvironmentLookup &lookup) {
   std::string v;
 
   if (read_value(lookup, "COREGS_HW_SCALE", v)) {
-    o.scale_quarters = v == "1.25" ? 5u : v == "1.5" ? 6u : v == "1.75" ? 7u : 0u;  // G3
-    o.scale = o.scale_quarters != 0 ? 2u : parse_integer("COREGS_HW_SCALE", v, 1, 12);  // owner 2026-10-27: up to 12x (8K)
+    o.scale_quarters = v == "1.25" ? 5u : v == "1.5" ? 6u : v == "1.75" ? 7u : v == "0.5" ? 2u : v == "0.75" ? 3u : 0u;  // G3
+    o.scale = o.scale_quarters != 0 ? (o.scale_quarters + 3u) / 4u : parse_integer("COREGS_HW_SCALE", v, 1, 12);  // owner 2026-10-27: up to 12x (8K)
   }
   if (read_value(lookup, "COREGS_HW_HALF_PIXEL", v)) o.half_pixel = parse_token("COREGS_HW_HALF_PIXEL", v, half_pixel_tokens);
   if (read_value(lookup, "COREGS_HW_SPRITE_FIX", v)) o.sprite_fix = parse_bit_list("COREGS_HW_SPRITE_FIX", v, sprite_fix_tokens);
@@ -259,6 +260,8 @@ std::vector<std::string> describe_options(const Options &o) {
       "COREGS_HW_SCALE=" + (o.scale == 2u && o.scale_quarters == 5u   ? std::string("1.25")
                             : o.scale == 2u && o.scale_quarters == 6u ? std::string("1.5")
                             : o.scale == 2u && o.scale_quarters == 7u ? std::string("1.75")
+                            : o.scale == 1u && o.scale_quarters == 2u ? std::string("0.5")
+                            : o.scale == 1u && o.scale_quarters == 3u ? std::string("0.75")
                                                                       : std::to_string(o.scale)),
       std::string("COREGS_HW_HALF_PIXEL=") + token_text(o.half_pixel, half_pixel_tokens),
       "COREGS_HW_SPRITE_FIX=" + bit_list_text(o.sprite_fix, sprite_fix_tokens),

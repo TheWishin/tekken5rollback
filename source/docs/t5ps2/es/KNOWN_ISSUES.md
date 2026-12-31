@@ -1,4 +1,4 @@
-# Tekken 5 Rollback · Problemas conocidos de 0.1.0-beta.2
+# Tekken 5 Rollback · Problemas conocidos de 0.1.0-beta.3
 
 Prueba un combate corto sin conexión antes de [jugar en línea](ONLINE.md). Conserva tu ISO. Cierra el juego y haz una copia de `save/` antes de cambiar de versión.
 
@@ -12,9 +12,10 @@ Prueba un combate corto sin conexión antes de [jugar en línea](ONLINE.md). Con
 ## Tekken 5
 
 - Cada jugador controla a un luchador en línea. Faltan opciones de vestuario. Kuma y Panda solo tienen un traje cada uno en el selector. Si aparece un luchador, traje o escenario inesperado, anota qué elegiste y qué apareció.
-- Las pruebas breves sin conexión llegaron a combates en Story Battle, Arcade Battle, Time Attack, VS Battle, Survival y Practice. Quedan por verificar partidas completas, finales y juegos adicionales. Llegar a los menús de Devil Within o Arcade History no confirma que funcionen los juegos que contienen.
-- No hay requisitos mínimos verificados para jugar con fluidez. Si el juego va lento sin conexión, prueba **Ajustes → Resolución interna → Nativa**.
-- **16:9** estira la imagen 4:3. Esta beta aún no tiene una vista panorámica real.
+- Sin conexión hemos jugado todos los modos del menú: Story Battle, Arcade Battle, Time Attack, VS Battle, Team Battle, Survival, Practice, Customize, Options y el guardado en la tarjeta de memoria. Todos funcionan. No hemos visto el final de cada personaje, y de Devil Within solo el primer nivel.
+- **Arcade History:** Tekken 1, 2 y 3 funcionan. Para salir, mantén Start y pulsa Select. La primera vez vuelves al título del juego antiguo; la segunda, a Tekken 5. StarBlade no está incluido en esta versión.
+- Los requisitos mínimos de las [preguntas frecuentes](FAQ.md) se midieron en equipos simulados, no en PC antiguos reales. Si el juego va lento sin conexión, prueba **Ajustes → Resolución interna → Nativa** y después **Baja** o **Mínima**. Estas dos solo reducen el detalle de la imagen 3D; las barras de vida, los textos y los menús siguen nítidos. Ayudan poco si el lento es el procesador.
+- **16:9 (vista más amplia)** muestra más escenario a ambos lados durante los combates. Los menús, los vídeos y las pantallas de carga siguen en 4:3 con barras negras. En algunos escenarios faltan trozos de suelo o de cielo en los bordes, porque el juego no dibuja lo que no cabe en una imagen 4:3. Donde se rompe el suelo, puede verse más claro en el centro que a los lados. **16:9 (estirado)** estira la imagen 4:3. Deja desactivada la opción panorámica del propio juego (**Options** → **Display Settings**): muestra menos escenario y no encaja con esta vista.
 
 ## Si falla una partida
 

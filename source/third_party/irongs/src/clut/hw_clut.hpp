@@ -7,6 +7,8 @@
 // The pixel location functions here cover the three CLUT source formats only
 // (CT32, CT16, CT16S). The memory model (M2) owns the general swizzle library;
 // when the two are merged both must agree (their tests cover the same tables).
+//
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: a CSM2 palette load names only the pages it reads.
 #pragma once
 
 #include <array>
@@ -65,6 +67,23 @@ struct Tex0Write {
     uint32_t texclutCou = 0;     // TEXCLUT.COU (16-pixel units)
     uint32_t texclutCov = 0;     // TEXCLUT.COV
 };
+
+// The blocks of GS memory a CLUT load reads. CSM1: one page from CBP (a second one covers an unaligned CBP). CSM2: the
+// pages of the TEXCLUT row (row COV, columns COU * 16 onwards) in a CBW-wide 16-bit buffer at CBP.
+struct LoadSpan {
+    uint32_t begin = 0;
+    uint32_t count = 64;
+};
+inline LoadSpan SpanOfLoad(const Tex0Write& write) {
+    if (write.csm == 0u) return {write.cbp & ~31u, 64u};
+    const uint32_t entries = (write.psm & 7u) == 3u ? 256u : 16u;
+    const uint32_t firstX = write.texclutCou * 16u;
+    const uint32_t firstPage = firstX / 64u;
+    const uint32_t lastPage = (firstX + entries - 1u) / 64u;
+    const uint32_t row = write.texclutCov / 64u * write.texclutCbw;
+    const uint32_t begin = ((write.cbp & ~31u) + (row + firstPage) * 32u) & 16383u;
+    return {begin, (lastPage - firstPage + ((write.cbp & 31u) != 0u ? 2u : 1u)) * 32u};
+}
 
 struct ClutDecision {
     bool load = false;

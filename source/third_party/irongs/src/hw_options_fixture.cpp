@@ -2,6 +2,7 @@
 // Copyright (c) 2026 João Alano and GT4Recomp contributors.
 // Written from the TASK-026 specification (docs/hw-renderer-spec), clean room per decision 0069.
 // CTest hw_options: COREGS_RENDERER and COREGS_HW_* parsing, defaults, validation and descriptions.
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: 0.5 and 0.75 are internal resolutions now.
 
 #include "coregs/options.h"
 
@@ -148,7 +149,11 @@ int main() {
     expect(f.scale == 2 && f.scale_quarters == quarters, "fractional scale parsed");
   }
   expect(rejected("COREGS_HW_SCALE", "1.3"), "unsupported fraction rejected");
-  expect(rejected("COREGS_HW_SCALE", "0.5"), "scale below 1x rejected");
+  for (const auto &[text, quarters] : {std::pair<const char *, std::uint32_t>{"0.5", 2u}, {"0.75", 3u}}) {
+    const Options f = parse_options(env_of({{"COREGS_HW_SCALE", text}}));
+    expect(f.scale == 1 && f.scale_quarters == quarters, "scale below 1x parsed");
+  }
+  expect(rejected("COREGS_HW_SCALE", "0.25"), "other scale below 1x rejected");
   expect(rejected("COREGS_HW_HALF_PIXEL", "half"), "unknown half pixel rejected");
   expect(rejected("COREGS_HW_SPRITE_FIX", "round,,align"), "empty list token rejected");
   expect(rejected("COREGS_HW_SPRITE_FIX", "round,bogus"), "unknown sprite fix token rejected");

@@ -6,6 +6,7 @@
 #include "graphics.hpp"
 #include "player_match.hpp"
 #include "messages.hpp"
+#include "modes.hpp"
 #include "pads/pads.hpp"
 #include "settings.hpp"
 #include "unlock.hpp"
@@ -188,6 +189,12 @@ struct Player {
     std::atomic<int> screen{opening};
     std::thread opener;
 
+    void tell(Problem what, SDL_Window *over) {
+        const char *text = message(what, settings.language);
+        std::fprintf(stderr, "[player] %s\n", text);
+        if (settings.dialogs) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "PS2", text, over);
+    }
+
     int fail(Problem p, int status) {
         problem = p;
         return status;
@@ -222,8 +229,10 @@ struct Player {
             match.stop();
             if (closing) return settings.session ? 7 : 0;
             if (match_failed) return fail(Problem::match, match.exit_code() > 0 ? match.exit_code() : 6);
-            return fail(Problem::boot, 1);
+            return fail(boot.problem.value_or(Problem::boot), 1);
         }
+        // The game waits until this was read. A match never gets here: it starts without a card.
+        if (boot.notice) tell(*boot.notice, video.window());
         // Everything else is loaded and the opponent has his answer. Only a first start still compiles now.
         while (screen == opening && !closing && match.preparing(true)) std::this_thread::sleep_for(20ms);
         if (screen != ready || !match.preparing(false)) {
@@ -314,6 +323,7 @@ struct Player {
         const auto &why = ps2::halt_reason();
         std::printf("[player] stopped after %llu frames (%s)\n", static_cast<unsigned long long>(frame.load()), why.c_str());
         if (!boot.finish()) return fail(Problem::save, 6);
+        if (!settings.session && t5::starblade_chosen() && why != "window closed") return fail(Problem::starblade, 0);
         if (!settings.session && why != "window closed" && why != "frame limit reached" && why != "match ended")
             return fail(Problem::stuck, 6);
         return result;
@@ -357,7 +367,9 @@ struct Player {
                 }
                 case 3: video.minimize(); break;
                 case 4: video.restore(); break;
-                case 5: audio.simulate_loss(); test.exercise = 0; break;
+                case 5: audio.simulate_loss(); break;
+                case 6: video.toggle_wide(); break;
+                case 7: video.toggle_wide(); test.exercise = 0; break;
                 }
             }
         }

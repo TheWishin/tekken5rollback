@@ -21,6 +21,7 @@ call :one match_t5ps2 %SRC%\tests\t5_match_test.cpp %SRC%\match\match.cpp %SRC%\
 call :one video_mode %SRC%\tests\play\runtime_video_test.cpp %SRC%\host\video_mode.cpp
 call :one pads %SRC%\player\pads\pads.cpp %SRC%\player\pads\fake.cpp %SRC%\player\pads\pads_test.cpp -ldinput8 -ldxguid -lsetupapi -lhid -luser32
 call :one bindings %SRC%\tests\player\bindings_test.cpp
+call :one messages %SRC%\tests\player\messages_test.cpp
 call :one hid_report %SRC%\tests\player\hid_report_test.cpp
 if defined FAILED (
   echo FAILED:%FAILED%

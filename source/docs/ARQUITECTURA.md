@@ -59,11 +59,13 @@ No hay cuarto hilo: el IOP y el SPU2 cuestan unos 2 ms por fotograma, menos de l
 
 ## Ajustes de IronGS
 
-Son interruptores internos: hay que repetir la comparación de imágenes al cambiar de versión. `set_renderer_switches()` los pone. Decisión tomada al cerrar F4: se mantienen, e IronGS no se modifica.
+Son interruptores internos: hay que repetir la comparación de imágenes al cambiar de versión. `set_renderer_switches()` los pone. Decisión tomada al cerrar F4: se mantienen. Los cambios de IronGS están en `host/patches/irongs/` y se aplican en orden: 0001, 0002, 0003.
 
 Tekken 5 sube unas 30 texturas por fotograma encima de un búfer que también se dibuja. IronGS combina esas escrituras bit a bit y espera a la GPU muchas veces. `COREGS_CORE2_PATCH_BITS=0` evita esa ruta. La imagen es idéntica en todas las comparaciones hechas.
 
 `COREGS_CORE2_CLEAR_WHOLE=0` evita un fallo. IronGS convierte el relleno de un búfer entero en un borrado de su imagen. Después de que el sol del escenario urbano dibuje un búfer de 128 × 128 sobre la memoria de texturas, ese camino deja todas las texturas en negro hasta el final de la sesión. El relleno como dibujo es correcto, y no cuesta más de forma medible.
+
+El parche `0003-csm2-palette-range` corrige la carga de paletas CSM2 (una fila de un búfer de 16 bits). IronGS declaraba leída toda la memoria del GS, así que cada carga devolvía a la CPU todos los búferes dibujados. Tekken 3, dentro de Arcade History, lo hace cientos de veces por fotograma y bajaba a menos de 3 imágenes por segundo. Con el parche solo cuentan las páginas de esa fila. Tekken 5 y Tekken Tag dan las mismas imágenes que antes.
 
 ## Campos entrelazados
 

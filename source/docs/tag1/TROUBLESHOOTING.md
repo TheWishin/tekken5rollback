@@ -20,6 +20,8 @@ The quick disc check can pass even when the full build detects damaged or change
 [Compare the SHA-256](FAQ.md) and make a fresh image of the same original disc if necessary.
 Keep the image accessible after the build.
 
+A BIN/CUE copy works, too: choose the `.cue` or `.bin` file and the launcher makes the ISO itself.
+
 ## Build stopped, cancelled or out of space
 
 Free at least 1 GiB on the installation drive and allow extra room. Close the running game and
@@ -32,7 +34,7 @@ A match can take up to a minute to load. The window says that it is loading: do 
 counts as left. Only a window that is still black after a minute is a fault.
 
 If that happens, close the game. In **Settings**, turn fullscreen off and set **Renderer** to **Auto**.
-If that fails, try Direct3D 11 if offered. It is too slow for fights, but it shows whether the game starts. Lower the resolution to native and test offline.
+If that fails, try Direct3D 11 if offered. It can be slower, but it shows whether the game starts. Lower the resolution to native and test offline.
 If the game still stops, check `logs/launcher/last_run.log` before launching again.
 
 ## My controller does nothing
@@ -61,6 +63,8 @@ Try the keyboard to isolate a controller problem. [Check defaults](CONTROLS.md).
 - Could not save your progress. Check free disk space and make sure you can write to the save folder.
 - The game is already running. Close its window before starting it again.
 - The launch settings are invalid. Check them in the launcher and try again.
+- Your memory card file was damaged. The game uses the last backup; the damaged file is still in the “save” folder.
+- Your memory card file was damaged and there was no backup. The game starts with an empty card; the damaged file is still in the “save” folder.
 
 ## Report a problem safely
 
@@ -70,3 +74,5 @@ steps, and whether it happened offline or online. Remove names, private paths, n
 passwords, tokens and recovery codes. Never attach the ISO, `game/`, saves or login files.
 
 [Start again](QUICKSTART.md) · [Known issues](KNOWN_ISSUES.md) · [Privacy](PRIVACY.md)
+
+Linux and Steam Deck: see [LINUX.md](LINUX.md).

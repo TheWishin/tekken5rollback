@@ -11,6 +11,7 @@
 //    graphics and compute bindings change places once, not at every batch;
 //  - one immediate context, the GS thread's. Pixel shaders are compiled on other threads: the device is free threaded;
 //  - the driver renames what is discarded and delays what is destroyed: images come back to the pool at once.
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture; ordered draws without waits on NVIDIA cards.
 #include "core2_gpu_dx11.hpp"
 #include "core2_draw_rules.hpp"
 #include "core2_variants.hpp"
@@ -44,10 +45,14 @@ IRONGS_BLOB(hw_pixel_uber_core2_ordered_hlsl)
 IRONGS_BLOB(hw_pixel_uber_core2_rop_hlsl)
 IRONGS_BLOB(hw_pixel_uber_core2_rop_blend_hlsl)
 IRONGS_BLOB(hw_pixel_uber_core2_q0_dxbc)
+IRONGS_BLOB(hw_pixel_uber_core2_q2_dxbc)
+IRONGS_BLOB(hw_pixel_uber_core2_q3_dxbc)
 IRONGS_BLOB(hw_pixel_uber_core2_q5_dxbc)
 IRONGS_BLOB(hw_pixel_uber_core2_q6_dxbc)
 IRONGS_BLOB(hw_pixel_uber_core2_q7_dxbc)
 IRONGS_BLOB(hw_pixel_uber_core2_ordered_q0_dxbc)
+IRONGS_BLOB(hw_pixel_uber_core2_ordered_q2_dxbc)
+IRONGS_BLOB(hw_pixel_uber_core2_ordered_q3_dxbc)
 IRONGS_BLOB(hw_pixel_uber_core2_ordered_q5_dxbc)
 IRONGS_BLOB(hw_pixel_uber_core2_ordered_q6_dxbc)
 IRONGS_BLOB(hw_pixel_uber_core2_ordered_q7_dxbc)
@@ -224,6 +229,7 @@ struct GpuDx11::Impl {
     Pipeline pipeline = nullptr;
     std::uint32_t first = 0, count = 0;
     gpu::GpuTopology topology = gpu::GpuTopology::Triangles;
+    bool inOrder = false;  // the pixel shader orders its reads and writes with those of other draws
   };
   struct DeferredDraw {
     ID3D11UnorderedAccessView *frame = nullptr, *depth = nullptr;  // depth null: the batch has none
@@ -487,10 +493,37 @@ struct GpuDx11::Impl {
     return state.Get();
   }
 
+  // Direct3D 11 finishes the unordered writes of one draw before the next one starts: with a thousand batches a picture the
+  // card mostly waits. With ordered views the pixels keep the order of the draws by themselves, so between two such draws on the
+  // same targets the wait is not needed. Only the driver can leave it out (NVIDIA: nvapi64.dll, a part of the driver). Every
+  // change of targets ends the overlap, so a texture that was a target has all its pixels.
+  using OverlapCall = int(__cdecl *)(IUnknown *);
+  OverlapCall beginOverlap = nullptr, endOverlap = nullptr;
+  bool overlapping = false;
+  std::uint64_t overlaps = 0;
+  void find_overlap() {
+    if (!ordered || !Flag(Switch::COREGS_HW_D3D11_OVERLAP)) return;
+    const HMODULE module = LoadLibraryExW(L"nvapi64.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!module) return;
+    const auto query = reinterpret_cast<void *(__cdecl *)(unsigned)>(reinterpret_cast<void *>(GetProcAddress(module, "nvapi_QueryInterface")));
+    if (!query) return;
+    const auto initialize = reinterpret_cast<int(__cdecl *)()>(query(0x0150E828u));
+    if (!initialize || initialize() != 0) return;
+    const auto begin = reinterpret_cast<OverlapCall>(query(0x65B93CA8u)), end = reinterpret_cast<OverlapCall>(query(0x2216A357u));
+    if (!begin || !end || begin(context) != 0 || end(context) != 0) return;
+    beginOverlap = begin;
+    endOverlap = end;
+  }
+  void stop_overlap() {
+    if (overlapping) endOverlap(context);
+    overlapping = false;
+  }
+
   void set_targets(const DeferredDraw &draw) {
     const bool rop = draw.ropWord != 0;
     if (bound.targetsSet && bound.rop == rop && bound.frame == draw.frame && bound.depth == draw.depth && bound.ropFrame == draw.ropFrame &&
         bound.ropDepth == draw.ropDepth) return;
+    stop_overlap();
     if (bound.texturesSet) {  // what was a texture may become a target now
       ID3D11ShaderResourceView *none[2] = {};
       context->PSSetShaderResources(3, 2, none);
@@ -513,6 +546,16 @@ struct GpuDx11::Impl {
 
   void record_draw(const DeferredDraw &draw) {
     set_targets(draw);
+    if (beginOverlap) {
+      // A draw whose pixels are not ordered by the shader (the output merger, a plain variant, lines and points) waits as before.
+      bool inOrder = draw.ropWord == 0;
+      for (std::uint32_t i = 0; i < draw.commandCount; ++i) inOrder = inOrder && deferredCommands[draw.firstCommand + i].inOrder;
+      if (!inOrder) stop_overlap();
+      else if (!overlapping) {
+        overlapping = beginOverlap(context) == 0;
+        overlaps++;
+      }
+    }
     if (!bound.texturesSet || bound.textures[0] != draw.textures[0] || bound.textures[1] != draw.textures[1]) {
       context->PSSetShaderResources(3, 2, draw.textures);
       bound.textures[0] = draw.textures[0];
@@ -576,6 +619,7 @@ struct GpuDx11::Impl {
     if (deferred.empty()) return;
     enter_draws();
     for (const DeferredDraw &draw : deferred) record_draw(draw);
+    stop_overlap();
     drawReads.clear();
     drawWrites.clear();
     deferred.clear();
@@ -824,10 +868,12 @@ struct GpuDx11::Impl {
   // The uber shader at this session's scale: built in for every public scale with the default early tests.
   bool make_uber(bool withOrder, ComPtr<ID3D11PixelShader> &out, std::string &error) {
     const std::uint32_t q = scale.IsWhole() ? 0u : scale.Q();
-    if (earlyOut && (q == 0 || (q >= 5 && q <= 7))) {
-      out.Attach(make_pixel(withOrder ? (q == 0 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q0) : q == 5 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q5)
+    if (earlyOut && q != 1 && q != 4 && q <= 7) {
+      out.Attach(make_pixel(withOrder ? (q == 0 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q0) : q == 2 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q2) : q == 3 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q3)
+              : q == 5 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q5)
                                          : q == 6 ? IRONGS_DXBC(hw_pixel_uber_core2_ordered_q6) : IRONGS_DXBC(hw_pixel_uber_core2_ordered_q7))
-                                      : (q == 0 ? IRONGS_DXBC(hw_pixel_uber_core2_q0) : q == 5 ? IRONGS_DXBC(hw_pixel_uber_core2_q5)
+                                      : (q == 0 ? IRONGS_DXBC(hw_pixel_uber_core2_q0) : q == 2 ? IRONGS_DXBC(hw_pixel_uber_core2_q2) : q == 3 ? IRONGS_DXBC(hw_pixel_uber_core2_q3)
+              : q == 5 ? IRONGS_DXBC(hw_pixel_uber_core2_q5)
                                          : q == 6 ? IRONGS_DXBC(hw_pixel_uber_core2_q6) : IRONGS_DXBC(hw_pixel_uber_core2_q7)), error));
       return out != nullptr;
     }
@@ -941,6 +987,8 @@ GpuDx11::~GpuDx11() {
     s.context->Flush();
   }
   if (s.ready) {
+    std::fprintf(stderr, "[dx11] draws without a wait between them: %s, %llu runs\n", s.beginOverlap ? "yes" : "no",
+                 static_cast<unsigned long long>(s.overlaps));
     std::fprintf(stderr, "[dx11] shaders: %llu variants compiled, %llu taken from the disk; %llu batches sampled a copy of their own target (%.1f Mpixels)\n",
                  static_cast<unsigned long long>(s.variants.compiled.load()), static_cast<unsigned long long>(s.variants.from_disk.load()),
                  static_cast<unsigned long long>(s.hazardCopies), static_cast<double>(s.hazardPixels) / 1.0e6);
@@ -1006,6 +1054,7 @@ bool GpuDx11::Init(const coregs::dx11::Handles &handles, RasterScale scale, floa
   s.lastSubmitted = s.slotCount - 1u;
   // COREGS_HW_INTERLOCK=0: without ordered views, as on an adapter that has none (A/B and tests).
   s.ordered = s.caps.rov && onOff(Switch::COREGS_HW_INTERLOCK, true);
+  s.find_overlap();
   for (std::uint32_t i = 0; i < s.slotCount; ++i) {
     Impl::Slot &slot = s.slots[i];
     const auto query = [&](D3D11_QUERY kind, ComPtr<ID3D11Query> &out) {
@@ -1052,7 +1101,7 @@ bool GpuDx11::Init(const coregs::dx11::Handles &handles, RasterScale scale, floa
       !s.make_words(s.glmTables, static_cast<std::uint32_t>(words.size() * 4u), words.data(), false, error) ||
       !s.make_words(s.inverseCt32, static_cast<std::uint32_t>(inverse.size() * 4u), inverse.data(), false, error)) return false;
   if (!s.make_image(s.atlas, kAtlasSide, kAtlasSide, RasterScale(), error) ||
-      !s.make_image(s.display, s.scale.Size(640u), s.scale.Size(448u), RasterScale(), error)) return false;
+      !s.make_image(s.display, s.scale.AtLeast1x().Size(640u), s.scale.AtLeast1x().Size(448u), RasterScale(), error)) return false;
   s.variants.queue_known();
   s.ready = true;
   std::fprintf(stderr,
@@ -1243,8 +1292,8 @@ bool GpuDx11::Draw(const DrawBatch &batch, std::string &error) {
   }
   const RasterScale sc = frame->scale;
   const float shift = frame->scale == s.scale ? s.shift : 1.0f;
-  const std::int32_t limitX = static_cast<std::int32_t>(std::min(frame->width, s.scale.Size(2048u)));
-  const std::int32_t limitY = static_cast<std::int32_t>(std::min(frame->height, s.scale.Size(2048u)));
+  const std::int32_t limitX = static_cast<std::int32_t>(std::min(frame->width, s.scale.AtLeast1x().Size(2048u)));
+  const std::int32_t limitY = static_cast<std::int32_t>(std::min(frame->height, s.scale.AtLeast1x().Size(2048u)));
 
   // IN-442 and IN-494: a constant fill of rectangles as dispatches, or as clears when it is the whole target.
   if (batch.constantFill && s.computeFills && (!(ropPipeline && s.ropFills) || s.clearWhole)) {
@@ -1357,7 +1406,10 @@ bool GpuDx11::Draw(const DrawBatch &batch, std::string &error) {
           if (sheen) s.stats.sheensEarly++;
         }
       }
-      if (!command.pipeline) command.pipeline = s.triangle_pipeline(state.fields, record.push[7]);
+      if (!command.pipeline) {
+        command.pipeline = s.triangle_pipeline(state.fields, record.push[7]);
+        command.inOrder = s.ordered;
+      }
       command.first = first;
       command.count = end - first;
       s.deferredCommands.push_back(command);

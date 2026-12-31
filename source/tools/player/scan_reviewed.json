@@ -577,6 +577,30 @@
    "kind": "format",
    "hex": "20697320616c7265616479206f70656e",
    "what": "Common words of our own text (launcher/updater.py, launcher/update_languages.json: '{game} is already open'); the disc's program has the same words in a message."
-  }
- ]
+  },
+  {
+   "kind": "words",
+   "text": " la lista de comandos ",
+   "what": "Common words in our own text (docs/tag1/es/CHANGELOG.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": " las pantallas de ",
+   "what": "Common words in our own text (docs/tag1/es/KNOWN_ISSUES.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "a lista de comandos ",
+   "what": "Common words in our own text (docs/tag1/pt-BR/CHANGELOG.md). The disc's program has the same words in a message of its own."
+  },
+  {
+   "kind": "words",
+   "text": "t is already open",
+   "what": "Common words in our own text (docs/t5ps2/CHANGELOG.md). The disc's program has the same words in a message of its own."
+  },
+  {"kind": "words", "text": " the PlayStation 2 ", "what": "Common words in our own text (launcher/disc_image.py) about disc images of PlayStation 2 games. The disc's program has the same words in a message of its own."},
+  {"kind": "words", "text": " del juego y vuelve a ", "what": "Common words in our own text (launcher/ps2_languages.json) about disc images of PlayStation 2 games. The disc's program has the same words in a message of its own."},
+  {"kind": "words", "text": " de PlayStation 2.", "what": "Common words in our own text (launcher/ps2_languages.json) about disc images of PlayStation 2 games. The disc's program has the same words in a message of its own."},
+  {"kind": "words", "text": "e PlayStation 2.", "what": "Common words in our own text (launcher/ps2_languages.json) about disc images of PlayStation 2 games. The disc's program has the same words in a message of its own."}
+  ]
 }

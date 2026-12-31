@@ -1,5 +1,21 @@
 # Tekken 5 Rollback · Histórico de versões
 
+## 0.1.0-beta.3
+
+As lutas mostram mais, PCs lentos recebem mais ajuda e várias falhas foram corrigidas.
+
+- Uma cópia BIN/CUE também serve: escolha o arquivo `.cue` ou `.bin` e o launcher cria a ISO.
+- **Linux e Steam Deck (novo):** o pacote agora também abre no Linux com `play-on-linux.sh`. Online você encontra jogadores do Windows. Testamos em um Ubuntu sem placa de vídeo real; conte para nós como roda aí: [Linux e Steam Deck](LINUX.md).
+- **Os dois jogadores precisam da 0.1.0-beta.3** para uma partida online. Depois de atualizar, compile o jogo mais uma vez: **COMPILAR JOGO**. Saves e configurações continuam lá.
+- **16:9 (visão mais ampla)** agora mostra mais do cenário dos dois lados durante a luta. Na 0.1.0-beta.1, o 16:9 só esticava a imagem; essa opção continua disponível como **16:9 (esticado)**. **F9** alterna entre 4:3 e 16:9 no jogo. O padrão continua sendo 4:3.
+- Para PCs lentos, **Configurações → Resolução interna** tem duas opções novas: **Baixa** e **Mínima**. O FAQ indica um PC mínimo e um recomendado.
+- **Arcade History:** o Tekken 3 roda na velocidade certa. Antes, só chegava a algumas imagens por segundo.
+- Agora o launcher abre com **Start Tekken 5 Rollback.cmd**, um arquivo de texto curto que qualquer pessoa pode ler. O programa de início `Tekken 5 Rollback.exe` não existe mais. O antivírus da Microsoft o apontava por engano como ameaça e podia bloqueá-lo.
+- **Placas de vídeo AMD:** a falha na primeira luta agora está corrigida no próprio jogo.
+- O jogo agora avisa quando já está aberto e quando um arquivo danificado do cartão de memória foi separado.
+- **Se você tem a 0.1.0-beta.1:** o botão de atualização dela não consegue instalar esta versão e diz que ela está danificada ou não é autêntica, só porque espera o programa de início removido. Baixe o ZIP uma vez e extraia em uma pasta nova. Para manter seus saves e configurações, copie para ela a pasta `save` e o arquivo `launcher\settings.json` da pasta antiga. Depois compile o jogo de novo. No OpenRecomp-FGC e no RecompLauncher a atualização funciona como sempre.
+- **Launcher:** em alguns PCs ele fechava sozinho quando havia um controle conectado e você abria a página on-line. Uma parte antiga do Windows travava ali; o launcher não a usa mais.
+
 ## 0.1.0-beta.2
 
 Uma atualização pequena. O jogo em si não mudou.

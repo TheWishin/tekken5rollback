@@ -4,11 +4,13 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace ps2g {
 
 struct Settings;
+enum class Problem;
 
 // One machine per process. The game thread owns the machine and its card.
 class Boot {
@@ -20,6 +22,8 @@ public:
     // After ps2::run, while the machine's card is still accessible.
     bool finish();
     std::string build_id;
+    std::optional<Problem> problem;  // start() failed for a reason with a sentence of its own
+    std::optional<Problem> notice;   // start() went on, and the player should know
 
 private:
     class Card;

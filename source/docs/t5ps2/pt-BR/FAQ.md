@@ -4,12 +4,18 @@
 
 Use Windows x64, uma pasta onde possa gravar arquivos e uma ISO do seu disco original de PlayStation 2 de **Tekken 5 USA (SLUS-21059 v1.00)**.
 Extraia o pacote para jogadores com todas as ferramentas. O arquivo de código-fonte é para desenvolvedores.
-Ainda não há requisitos mínimos confirmados de processador ou placa de vídeo. [Teste offline primeiro](QUICKSTART.md).
+**Mínimo:** um processador de 2 núcleos e 4 threads, e vídeo com Vulkan 1.2 ou Direct3D 12 (nível de recurso 12_0). O jogo também abre com uma placa que só tenha Direct3D 11 (nível 11_0). Use a resolução interna nativa.
+
+**Recomendado:** 4 núcleos e 8 threads, e uma placa de vídeo dedicada para 1080p ou mais.
+
+Esses valores foram medidos em configurações simuladas: partes de um Ryzen 9 7950X, não PCs antigos de verdade. Com 4 threads, as lutas offline em resolução nativa rodaram a 60 quadros por segundo; com 2 threads, a 60. O pequeno vídeo integrado desse processador também chegou a 60 em resolução nativa com 8 threads, mas só a 20 em 1080p. Processadores antigos são mais lentos por núcleo: [teste offline primeiro](QUICKSTART.md).
 
 ## Como confiro a ISO?
 
 Use a edição americana de Tekken 5 para PS2. Dark Resurrection é outro jogo.
 O arquivo deve ter exatamente **4.483.547.136 bytes**. Para conferir o conteúdo sem alterar o arquivo, abra o PowerShell na pasta da ISO e substitua `disc.iso` pelo nome do seu arquivo.
+
+Uma cópia BIN/CUE também serve: escolha o arquivo `.cue` ou `.bin` e o launcher cria a ISO.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath '.\disc.iso'
@@ -40,7 +46,7 @@ Se um dos dois jogadores escolheu input delay, os dois jogam com input delay. O 
 
 Clique em **Verificar atualizações** no topo do launcher. Ele só procura quando você clica.
 A atualização é baixada, verificada e instalada, e o launcher abre de novo. Saves, controles, configurações,
-login e ISO são mantidos. Às vezes será preciso clicar em **BUILD GAME** mais uma vez. Se uma atualização falhar,
+login e ISO são mantidos. Às vezes será preciso clicar em **COMPILAR JOGO** mais uma vez. Se uma atualização falhar,
 sua versão continua funcionando: tente mais tarde. Se o launcher não voltar, abra o programa de novo.
 Ele termina a atualização ou restaura a versão anterior.
 

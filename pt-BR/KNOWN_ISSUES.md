@@ -1,4 +1,4 @@
-# Tekken 5 Rollback · Problemas conhecidos do beta 0.1.0-beta.2
+# Tekken 5 Rollback · Problemas conhecidos do beta 0.1.0-beta.3
 
 Teste uma luta offline antes de [jogar online](ONLINE.md). Mantenha a ISO no lugar e, antes de trocar de versão, feche o jogo e faça uma cópia da pasta `save/`.
 
@@ -12,9 +12,10 @@ Teste uma luta offline antes de [jogar online](ONLINE.md). Mantenha a ISO no lug
 ## Limitações do jogo
 
 - Cada jogador escolhe um lutador online. Nem todos os trajes estão disponíveis. Kuma e Panda têm um traje cada. Se algo estiver errado, anote quais lutadores, trajes e cenário você escolheu e quais apareceram.
-- Testes curtos chegaram a lutas em Story Battle, Arcade Battle, Time Attack, VS Battle, Survival e Practice. Ainda faltam testes de campanhas completas, finais e jogos extras. Abrir os menus de Devil Within ou Arcade History não confirma que os jogos funcionam.
-- Ainda não há uma configuração mínima de PC confirmada. Se o jogo ficar lento offline, tente **Configurações → Resolução interna → Nativa**.
-- **16:9** estica a imagem 4:3. Esta beta ainda não tem uma visão widescreen de verdade.
+- Offline, jogamos todos os modos do menu: Story Battle, Arcade Battle, Time Attack, VS Battle, Team Battle, Survival, Practice, Customize, Options e o salvamento no cartão de memória. Todos funcionam. Não vimos o final de cada personagem, e de Devil Within vimos só a primeira fase.
+- **Arcade History:** Tekken 1, 2 e 3 funcionam. Para sair, segure Start e pressione Select. Na primeira vez você volta ao título do jogo antigo; na segunda, ao Tekken 5. StarBlade não faz parte desta versão.
+- Os requisitos mínimos do [FAQ](FAQ.md) foram medidos em configurações simuladas, não em PCs antigos de verdade. Se o jogo ficar lento offline, tente **Configurações → Resolução interna → Nativa** e depois **Baixa** ou **Mínima**. Essas duas só deixam a imagem 3D menos detalhada; barras de vida, textos e menus continuam nítidos. Elas ajudam pouco quando o processador é que está lento.
+- **16:9 (visão mais ampla)** mostra mais do cenário dos dois lados durante as lutas. Menus, vídeos e telas de carregamento continuam em 4:3 com barras pretas. Em alguns cenários faltam pedaços do chão ou do céu nas bordas, porque o jogo não desenha o que não cabe em uma imagem 4:3. Onde o chão se quebra, ele pode parecer mais claro no meio do que nos lados. **16:9 (esticado)** estica a imagem 4:3. Deixe desligada a opção widescreen do próprio jogo (**Options** → **Display Settings**): ela mostra menos do cenário e não combina com esta visão.
 
 ## Se a partida der errado
 

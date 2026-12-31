@@ -28,18 +28,25 @@ template <class T> bool read(std::uint32_t address, T &out) {
     return true;
 }
 
+std::uint32_t g_shift = 0;  // SLUS_210.59 keeps the same data 0x2000 lower than SCES_532.02
+
 bool jin(double &x, double &z) {  // where he stands; false while no level is on
     std::uint32_t p = 0, q = 0;
     float at[4];
     static const bool aimed = std::getenv("T5_BOT_AIM") != nullptr;  // (a boss room has no map)
-    if (!read(0x41DCB8u, p) || !read(p + 0x168u, q) || (!q && !aimed) || !read(0x2ACB70u, at) || at[3] != 1.0f) return false;
-    x = at[0], z = at[2];
-    return true;
+    for (const std::uint32_t shift : {0u, 0x2000u}) {
+        // (where the USA disc keeps the pointer to the map is not known; there his place alone has to do)
+        if (!shift && (!read(0x41DCB8u, p) || !read(p + 0x168u, q) || (!q && !aimed))) continue;
+        if (!read(0x2ACB70u - shift, at) || at[3] != 1.0f) continue;
+        x = at[0], z = at[2], g_shift = shift;
+        return true;
+    }
+    return false;
 }
 
 double camera() {  // the angle that turns a tilt of the stick into a direction on the ground, from the view matrix
     float right[4], back[4];
-    if (!read(0x2AECE0u, right) || !read(0x2AED00u, back)) return 0;
+    if (!read(0x2AECE0u - g_shift, right) || !read(0x2AED00u - g_shift, back)) return 0;
     return std::atan2(-back[2], -right[2]) + kPi / 2;
 }
 

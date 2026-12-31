@@ -4,11 +4,13 @@
 
 ## Der Launcher öffnet sich nicht oder eine Datei fehlt
 
-Schließe andere Instanzen. Entpacke die ganze ZIP-Datei erneut in einen neuen Ordner mit Schreibzugriff. Öffne dort **Tekken 5 Rollback.exe**. Falls eine Datei verschwunden ist, prüfe den Schutzverlauf in der Windows-Sicherheit. Lass den Virenschutz eingeschaltet und prüfe das Paket, bevor du einer blockierten Datei vertraust.
+Schließe andere Instanzen. Entpacke die ganze ZIP-Datei erneut in einen neuen Ordner mit Schreibzugriff. Öffne dort **Start Tekken 5 Rollback.cmd**. Falls eine Datei verschwunden ist, prüfe den Schutzverlauf in der Windows-Sicherheit. Lass den Virenschutz eingeschaltet und prüfe das Paket, bevor du einer blockierten Datei vertraust.
 
 ## Die ISO wird abgelehnt oder nicht gefunden
 
 Wähle unter **Bauen → Durchsuchen…** erneut das Abbild deiner eigenen Originaldisc von **Tekken 5 USA (SLUS-21059 v1.00)**. Die ISO muss genau 4.483.547.136 Byte groß sein. Andere Regionen oder Versionen werden nicht unterstützt. Auch wenn die erste Prüfung erfolgreich war, kann die vollständige Prüfung noch beschädigte Daten erkennen. [Vergleiche den SHA-256-Prüfwert](FAQ.md) und erstelle bei Bedarf ein neues Abbild deiner Originaldisc. Lass die ISO danach am selben Ort.
+
+Eine BIN/CUE-Kopie geht auch: Wähle die `.cue`- oder `.bin`-Datei, der Launcher macht daraus selbst die ISO.
 
 ## Das Erstellen wurde abgebrochen oder das Laufwerk ist voll
 
@@ -40,9 +42,14 @@ Schließe den Controller vor dem Start an. Teste und speichere die Belegung für
 - Dein Fortschritt konnte nicht gespeichert werden. Prüfe den freien Speicherplatz und die Schreibrechte für den Ordner „save“.
 - Das Spiel läuft bereits. Schließe das Spielfenster, bevor du es erneut startest.
 - Die Starteinstellungen sind ungültig. Prüfe sie im Launcher und versuche es erneut.
+- StarBlade aus Arcade History läuft in dieser Version noch nicht. Deine Spielstände sind sicher. Starte das Spiel über den Launcher neu.
+- Deine Memory-Card-Datei war beschädigt. Das Spiel nimmt die letzte Sicherung; die beschädigte Datei liegt weiter im Ordner „save“.
+- Deine Memory-Card-Datei war beschädigt und es gab keine Sicherung. Das Spiel startet mit einer leeren Karte; die beschädigte Datei liegt weiter im Ordner „save“.
 
 ## Ein Problem melden
 
 Wähle unter **Offline spielen** zuerst **Mein Problem prüfen...**. Über **Problem melden... → Bericht speichern** kannst du den Bericht vor dem Versand prüfen. Nenne Version, Build-ID, genaue Fehlermeldung und die Schritte bis zum Fehler. Gib an, ob du online oder offline gespielt hast.
 
 Entferne Namen, private Dateipfade, Netzwerkdaten, Passwörter, Anmeldeschlüssel und Wiederherstellungscodes. Schicke niemals die ISO, den Ordner `game/`, Spielstände oder Anmeldedateien mit. [Datenschutz](PRIVACY.md)
+
+Linux und Steam Deck: siehe [LINUX.md](LINUX.md).

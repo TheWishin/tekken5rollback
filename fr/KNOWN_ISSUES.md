@@ -1,4 +1,4 @@
-# Tekken 5 Rollback · Problèmes connus de la version 0.1.0-beta.2
+# Tekken 5 Rollback · Problèmes connus de la version 0.1.0-beta.3
 
 Teste un combat hors ligne avant de [jouer en ligne](ONLINE.md). Garde l’ISO en place.
 Ferme le jeu et copie le dossier `save/` en lieu sûr avant de remplacer la bêta.
@@ -23,14 +23,20 @@ Ferme le jeu et copie le dossier `save/` en lieu sûr avant de remplacer la bêt
 Chaque joueur choisit un combattant en ligne. Certains costumes manquent. Kuma et Panda n’ont qu’un seul costume
 chacun dans le lobby. Si le jeu se trompe de combattant, de costume ou de terrain, note le choix et le résultat.
 
-De courts essais hors ligne ont atteint des combats dans Story Battle, Arcade Battle, Time Attack, VS Battle,
-Survival et Practice. Les parties complètes, les fins et les jeux bonus restent à vérifier.
-L’accès aux menus de Devil Within et d’Arcade History ne garantit pas le fonctionnement de leur contenu.
+Hors ligne, nous avons joué à tous les modes du menu : Story Battle, Arcade Battle, Time Attack, VS Battle,
+Team Battle, Survival, Practice, Customize, Options et la sauvegarde sur la carte mémoire. Tous fonctionnent.
+Nous n’avons pas vu la fin de chaque personnage et, dans Devil Within, seulement le premier niveau.
 
-Aucune configuration minimale n’a été confirmée pour des combats fluides. Si le jeu ralentit hors ligne,
-essaie la résolution native dans **Paramètres**.
+**Arcade History :** Tekken 1, 2 et 3 fonctionnent. Pour quitter, maintiens Start et appuie sur Select.
+La première fois, tu reviens au titre de l’ancien jeu ; la deuxième, à Tekken 5.
+StarBlade ne fait pas partie de cette version.
 
-**16:9** étire l’image 4:3. Cette bêta n’a pas encore de vrai format large.
+La configuration minimale de la [FAQ](FAQ.md) a été mesurée sur des configurations simulées, pas sur de vrais
+vieux PC. Si le jeu ralentit hors ligne, essaie la résolution interne native dans **Paramètres**, puis **Basse**
+ou **Minimale**. Ces deux choix ne réduisent que l’image 3D ; les barres de vie, les textes et les menus restent
+nets. Ils aident peu si c’est le processeur qui est trop lent.
+
+**16:9 (vue élargie)** montre davantage l’arène des deux côtés pendant les combats. Les menus, les vidéos et les écrans de chargement restent en 4:3 avec des bandes noires. Dans certaines arènes, des morceaux de sol ou de ciel manquent sur les bords, car le jeu ne dessine pas ce qu’une image 4:3 ne montre pas. Là où le sol se brise, il peut paraître plus clair au milieu que sur les côtés. **16:9 (étiré)** étire l’image 4:3. Laissez désactivée l’option écran large du jeu lui-même (**Options** → **Display Settings**) : elle montre moins l’arène et ne convient pas à cette vue.
 
 ## En cas de problème
 

@@ -1087,6 +1087,7 @@ void vblank(bool start) {
             const std::uint64_t frame = frame_count();
             queue::post(queue::kVblank, g_observer ? (g_odd_field ? 2u : 1u) : 0u, 0, &frame, sizeof frame);
         } else {
+            gif::render_vblank();
             if (g_observer) {
                 g_observed_frame = frame_count();
                 g_observer->vblank(g_odd_field);
@@ -1314,6 +1315,7 @@ Rendered render_pending(const std::function<void(const DisplayRegs &)> &on_prese
             break;
         }
         case queue::kVblank:
+            if (!keep || redo::shown()) gif::render_vblank();
             if (h.arg0 && g_observer && (!keep || redo::shown())) {
                 std::memcpy(&g_observed_frame, payload, sizeof g_observed_frame);
                 g_observer->vblank(h.arg0 == 2u);

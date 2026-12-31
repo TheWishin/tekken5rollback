@@ -20,7 +20,7 @@ Chaque touche indiquée pour une action fonctionne seule. Les chiffres entre par
 | L2, R2 | L2, R2 | LT, RT | Maj gauche, Maj droite |
 | L3, R3 | Appui sur le stick gauche ou droit | Appui sur le stick gauche ou droit | Aucune touche |
 
-Dans le jeu, Échap correspond à Rond. F11 ou Alt+Entrée permet de passer en plein écran et de revenir en mode fenêtre.
+Dans le jeu, Échap correspond à Rond. F11 ou Alt+Entrée permet de passer en plein écran et de revenir en mode fenêtre. F9 alterne entre l’image 4:3 et la vue 16:9 élargie, même en plein combat.
 Clique dans la fenêtre du jeu si le clavier ne répond plus.
 
 ## Changer de combattant

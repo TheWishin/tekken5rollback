@@ -42,7 +42,7 @@ class Result:
 def discover(root):
     groups = []
     titles = (N_("Last run"), N_("Previous run"), N_("Build log"), N_("Build state"), N_("Last online match"),
-              N_("Last online match, frame by frame"))
+              N_("Last online match, frame by frame"), N_("Linux start"))
     assert len(titles) == len(report.LOG_FILES)
     for name, title in zip(report.LOG_FILES, titles):
         path = report.source_path(root, name)

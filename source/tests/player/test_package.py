@@ -69,10 +69,14 @@ class LibraryChanges(unittest.TestCase):
         if not folder.is_dir():
             self.skipTest("the renderer's published source is not on this PC")
         ours = p.our_changes("irongs", folder)
-        self.assertEqual(list(ours), ["src/hw_gs_backend.cpp"])
-        text = ours["src/hw_gs_backend.cpp"]
-        self.assertIn(b"// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback", text[:2000])
-        self.assertNotIn(b"\r", text)
+        self.assertEqual(sorted(ours), [
+            "src/clut/hw_clut.hpp", "src/config/irongs_switches.def", "src/core2/core2_gpu.cpp", "src/core2/core2_gpu_dx11.cpp",
+            "src/core2/core2_gpu_dx12.cpp", "src/core2/core2_renderer.cpp", "src/core2/core2_scale.hpp",
+            "src/frontend/hw_front_end.cpp", "src/frontend/hw_front_end.hpp", "src/hw_gs_backend.cpp",
+            "src/hw_gs_options.cpp", "src/hw_options_fixture.cpp", "src/shaders/CMakeLists.txt"])
+        for name, text in ours.items():
+            self.assertIn(b" Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback", text[:6000], name)
+            self.assertNotIn(b"\r", text, name)
 
 
 if __name__ == "__main__":

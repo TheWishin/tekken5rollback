@@ -5,7 +5,7 @@
 ## Le lanceur ne s’ouvre pas ou un fichier manque
 
 Ferme les autres instances du lanceur. Extrais tout le ZIP Windows x64 dans un nouveau dossier
-où tu peux écrire, puis lance **Tekken 5 Rollback.exe** depuis ce dossier.
+où tu peux écrire, puis lance **Start Tekken 5 Rollback.cmd** depuis ce dossier.
 Si un fichier a disparu, consulte l’historique de protection de Sécurité Windows.
 Laisse la protection activée et vérifie l’origine de l’archive avant d’autoriser un fichier bloqué.
 
@@ -16,6 +16,8 @@ Sa taille exacte est de **4 483 547 136 octets**. Vérifie la région et l
 Le premier contrôle peut réussir même si la vérification complète détecte des données modifiées ou endommagées.
 [Compare l’empreinte SHA-256 indiquée dans la FAQ](FAQ.md).
 Au besoin, recrée l’image à partir de ton disque. Garde-la accessible pendant le jeu.
+
+Une copie BIN/CUE convient aussi : choisissez le fichier `.cue` ou `.bin` et le launcher crée l’ISO lui-même.
 
 ## La compilation s’arrête ou il manque de la place
 
@@ -61,6 +63,9 @@ Essaie le clavier pour savoir si le problème vient de la manette.
 - Impossible d’enregistrer votre progression. Vérifiez l’espace libre et les droits d’écriture du dossier « save ».
 - Le jeu est déjà lancé. Fermez sa fenêtre avant de le relancer.
 - Les paramètres de démarrage sont incorrects. Vérifiez-les dans le lanceur et réessayez.
+- StarBlade d’Arcade History ne fonctionne pas encore dans cette version. Vos sauvegardes sont intactes. Relancez le jeu depuis le lanceur.
+- Le fichier de votre carte mémoire était endommagé. Le jeu utilise la dernière copie ; le fichier endommagé reste dans le dossier « save ».
+- Le fichier de votre carte mémoire était endommagé et il n’y avait pas de copie. Le jeu démarre avec une carte vide ; le fichier endommagé reste dans le dossier « save ».
 
 ## Signaler un problème sans exposer tes données
 
@@ -71,3 +76,5 @@ Retire les noms, chemins privés, données réseau, mots de passe, jetons de con
 Ne joins jamais l’ISO, le dossier `game/`, tes sauvegardes ou tes fichiers de connexion.
 
 [Problèmes connus](KNOWN_ISSUES.md) · [Confidentialité](PRIVACY.md)
+
+Linux et Steam Deck : voir [LINUX.md](LINUX.md).

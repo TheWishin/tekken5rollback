@@ -8,11 +8,11 @@ Devices (ctypes only, no packages), found in the game's order (XInput, PlayStati
   XInput   Xbox pads and XInput-mode arcade sticks.
   HID      DualShock 4, DualSense and DualSense Edge, read as HID devices in every report mode over USB and
            Bluetooth -- also the Bluetooth "extended" report Steam / DS4Windows switch these pads to, of which
-           WinMM sees nothing -- exactly as the game reads them (ps3recomp patch 0042). Read only (nothing is
+           DirectInput sees nothing -- exactly as the game reads them (ps3recomp patch 0042). Read only (nothing is
            ever sent to the pad), shared with the game, and only while the launcher is in front.
-  WinMM    every other game controller (PS3/PS4-mode sticks and hitboxes, generic USB pads) through
-           joyGetPosEx. The game reads these through DirectInput; WinMM has the same button order (B1..B32)
-           and hat, needs no COM, and is plain ctypes. Devices Windows also exposes through XInput are skipped
+  DInput8  every other game controller (PS3/PS4-mode sticks and hitboxes, generic USB pads), through
+           the same DirectInput 8 state layout and button / axis / hat names as the game.
+           Devices Windows also exposes through XInput are skipped
            (their HID path has "IG_"), and so are the PlayStation pads the HID reader has.
 Which button is Cross is the game's own controls.ini (padmap.py): a remapped stick works the same in
 the launcher and in the game.
@@ -29,7 +29,7 @@ Test hooks: T5_PAD_FILE=<file> makes a virtual pad of the buttons named in the f
 sources, e.g. "A", or "dinput B2"); with it, physical pads are ignored (T5_PAD_DEVICES=1: both).
 PS3_PAD_HID_FAKE=<ds4|dualsense|edge>,<usb|bt>,<file> is the game's fake PlayStation pad (input reports
 in hex appended to the file, tools/ps_hid_reports.py); the launcher reads it the same way (and no real
-PlayStation pad then). T5_PAD_NAV=0 turns the whole feature off.
+PlayStation pad then). T5_PAD_NAV=0 disables the Online tab's pad navigation; Controls still reads controllers.
 """
 import ctypes
 import os
@@ -48,7 +48,7 @@ POLL_HZ = 60
 SCAN_S = 1.0            # look for plugged / unplugged devices this often (only while active)
 IDLE_S = 0.05           # launcher not in front: look at the foreground window this often, nothing else
 
-# kind, key (stable while plugged in), name, USB ids (WinMM; 0 for XInput), XInput slot, held sources
+# kind, key (stable while plugged in), name, USB ids (0 for XInput), XInput slot, held sources
 Device = namedtuple("Device", "kind key name vid pid slot pressed")
 PadEvent = namedtuple("PadEvent", "button t key source")
 
@@ -57,7 +57,8 @@ class PadSource:
     """One way of reading controllers. scan(): find devices (about once a second); read(): the
     devices known after the last scan, each with the set of sources held right now. configure(): the
     controls.ini the game reads (padmap.Controls), before each scan. pause(): nothing will be read for a
-    while (the window left the front): let go of what is open."""
+    while (the window left the front): let go of acquired devices. Sources with
+    retained discovery state also provide close() for final owner-thread cleanup."""
 
     def scan(self):
         pass
@@ -174,20 +175,11 @@ class XInputSource(PadSource):
         return out
 
 
-# ---------------------------------------------------------------------- WinMM joysticks
-
-JOY_RETURNALL = 0xFF
-JOY_RETURNPOVCTS = 0x200
-JOYCAPS_HASZ, JOYCAPS_HASR, JOYCAPS_HASU, JOYCAPS_HASV = 0x1, 0x2, 0x4, 0x8
-# WinMM's six axes in the names the game's DirectInput side uses (HID usage order: the 4th axis is Rz,
-# then Rx and Ry). Not checked against more than one real pad: buttons and the hat are what matters here.
-WINMM_AXES = (("X", "dwXpos", "wXmin", "wXmax", 0), ("Y", "dwYpos", "wYmin", "wYmax", 0),
-              ("Z", "dwZpos", "wZmin", "wZmax", JOYCAPS_HASZ), ("RZ", "dwRpos", "wRmin", "wRmax", JOYCAPS_HASR),
-              ("RX", "dwUpos", "wUmin", "wUmax", JOYCAPS_HASU), ("RY", "dwVpos", "wVmin", "wVmax", JOYCAPS_HASV))
+# ---------------------------------------------------------------------- DirectInput 8 joysticks
 
 
 def hat_sources(pov):
-    """WinMM dwPOV (hundredths of a degree, low word 0xFFFF = centred) -> HAT_* names, like the game."""
+    """POV (hundredths of a degree, low word 0xFFFF = centred) -> HAT_* names, like the game."""
     if (pov & 0xFFFF) == 0xFFFF:
         return set()
     pov %= 36000
@@ -223,12 +215,17 @@ def half_axis_sources(name, value, lo, hi):
     return {name + "+"} if (value - lo) * 32767 // (hi - lo) > 16384 else set()
 
 
-def winmm_sources(buttons, nbuttons, pov, axes, ps_pad=False):
-    """B1..Bn held, the hat and the axes past half deflection. axes: [(name, value, lo, hi)]. ps_pad: a
-    PlayStation pad, whose RX RY are L2 R2 travel (half axes)."""
-    held = {f"B{i + 1}" for i in range(min(max(nbuttons, 0), 32)) if buttons >> i & 1}
-    held |= hat_sources(pov)
-    for name, value, lo, hi in axes:
+def dinput_sources(state, ps_pad=False, ranges=None):
+    """The game's DIJOYSTATE2 names, retaining the launcher's strict half-deflection thresholds."""
+    held = {f"B{i + 1}" for i, value in enumerate(state.rgbButtons) if value & 0x80}
+    for i, pov in enumerate(state.rgdwPOV):
+        names = hat_sources(pov)
+        held |= names if i == 0 else {s.replace("HAT_", f"HAT{i + 1}_") for s in names}
+    axes = [(name, getattr(state, field)) for name, field in
+            (("X", "lX"), ("Y", "lY"), ("Z", "lZ"), ("RX", "lRx"), ("RY", "lRy"), ("RZ", "lRz"))]
+    axes += [(f"S{i}", value) for i, value in enumerate(state.rglSlider)]
+    for name, value in axes:
+        lo, hi = (ranges or {}).get(name, (-32768, 32767))
         if ps_pad and name in ("RX", "RY"):
             held |= half_axis_sources(name, value, lo, hi)
         else:
@@ -286,90 +283,427 @@ def xinput_hid_ids():
         return None
 
 
-class WinMMSource(PadSource):
-    def __init__(self, hid_ids=xinput_hid_ids, covered=None):
-        """covered(vid, pid): True for a device another source reads (the HID reader's PlayStation pads)."""
-        self.dll = None
-        self.devs = {}                  # joystick id -> dict(name, vid, pid, caps, nbuttons)
-        self.skipped = {}               # joystick id -> (vid, pid): an XInput device seen through WinMM
-        self.hid_ids = hid_ids
-        self.covered = covered or (lambda vid, pid: False)
-        self._load()
+class GUID(ctypes.Structure):
+    _fields_ = [("Data1", ctypes.c_uint32), ("Data2", ctypes.c_uint16), ("Data3", ctypes.c_uint16),
+                ("Data4", ctypes.c_uint8 * 8)]
 
-    def _load(self):
+
+# Explicit Windows widths make these ABI declarations testable on other hosts too.
+_DWORD, _LONG, _WORD, _WCHAR = ctypes.c_uint32, ctypes.c_int32, ctypes.c_uint16, ctypes.c_uint16
+
+
+class DIDEVICEINSTANCEW(ctypes.Structure):
+    _fields_ = [("dwSize", _DWORD), ("guidInstance", GUID), ("guidProduct", GUID), ("dwDevType", _DWORD),
+                ("tszInstanceName", _WCHAR * 260), ("tszProductName", _WCHAR * 260), ("guidFFDriver", GUID),
+                ("wUsagePage", _WORD), ("wUsage", _WORD)]
+
+
+class DIDEVICEOBJECTINSTANCEW(ctypes.Structure):
+    _fields_ = [("dwSize", _DWORD), ("guidType", GUID), ("dwOfs", _DWORD), ("dwType", _DWORD),
+                ("dwFlags", _DWORD), ("tszName", _WCHAR * 260), ("dwFFMaxForce", _DWORD),
+                ("dwFFForceResolution", _DWORD), ("wCollectionNumber", _WORD), ("wDesignatorIndex", _WORD),
+                ("wUsagePage", _WORD), ("wUsage", _WORD), ("dwDimension", _DWORD),
+                ("wExponent", _WORD), ("wReportId", _WORD)]
+
+
+class DIJOYSTATE2(ctypes.Structure):
+    _fields_ = ([(n, _LONG) for n in ("lX", "lY", "lZ", "lRx", "lRy", "lRz")] +
+                [("rglSlider", _LONG * 2), ("rgdwPOV", _DWORD * 4), ("rgbButtons", ctypes.c_uint8 * 128)] +
+                [(n, _LONG) for n in ("lVX", "lVY", "lVZ", "lVRx", "lVRy", "lVRz")] +
+                [("rglVSlider", _LONG * 2)] +
+                [(n, _LONG) for n in ("lAX", "lAY", "lAZ", "lARx", "lARy", "lARz")] +
+                [("rglASlider", _LONG * 2)] +
+                [(n, _LONG) for n in ("lFX", "lFY", "lFZ", "lFRx", "lFRy", "lFRz")] +
+                [("rglFSlider", _LONG * 2)])
+
+
+class DIOBJECTDATAFORMAT(ctypes.Structure):
+    _fields_ = [("pguid", ctypes.POINTER(GUID)), ("dwOfs", _DWORD), ("dwType", _DWORD), ("dwFlags", _DWORD)]
+
+
+class DIDATAFORMAT(ctypes.Structure):
+    _fields_ = [("dwSize", _DWORD), ("dwObjSize", _DWORD), ("dwFlags", _DWORD), ("dwDataSize", _DWORD),
+                ("dwNumObjs", _DWORD), ("rgodf", ctypes.POINTER(DIOBJECTDATAFORMAT))]
+
+
+class DIPROPHEADER(ctypes.Structure):
+    _fields_ = [(n, _DWORD) for n in ("dwSize", "dwHeaderSize", "dwObj", "dwHow")]
+
+
+class DIPROPRANGE(ctypes.Structure):
+    _fields_ = [("diph", DIPROPHEADER), ("lMin", _LONG), ("lMax", _LONG)]
+
+
+class DIPROPDWORD(ctypes.Structure):
+    _fields_ = [("diph", DIPROPHEADER), ("dwData", _DWORD)]
+
+
+class DIPROPGUIDANDPATH(ctypes.Structure):
+    _fields_ = [("diph", DIPROPHEADER), ("guidClass", GUID), ("wszPath", _WCHAR * 260)]
+
+
+class RAWINPUTDEVICELIST(ctypes.Structure):
+    _fields_ = [("hDevice", ctypes.c_void_p), ("dwType", _DWORD)]
+
+
+def _guid(value):
+    import uuid
+    return GUID.from_buffer_copy(uuid.UUID(value).bytes_le)
+
+
+def _utf16(value):
+    return bytes(value).decode("utf-16-le", errors="replace").split("\0", 1)[0]
+
+
+def _di_call(ptr, index, *argtypes):
+    """Typed IDirectInput8W / IDirectInputDevice8W entry; HRESULT is always 32 bits."""
+    prototype = getattr(ctypes, "WINFUNCTYPE", ctypes.CFUNCTYPE)(ctypes.c_int32, ctypes.c_void_p, *argtypes)
+    table = ctypes.cast(ptr, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
+    return prototype(table[index])
+
+
+def _joystick_data_format():
+    """Owned, optional-object DIJOYSTATE2 format without a dxguid library dependency."""
+    suffix = "-c9f3-11cf-bfc7-444553540000"
+    axes = [_guid(f"{n:08x}" + suffix) for n in
+            (0xA36D02E0, 0xA36D02E1, 0xA36D02E2, 0xA36D02F4, 0xA36D02F5, 0xA36D02E3,
+             0xA36D02E4, 0xA36D02E4)]
+    button, pov = _guid("a36d02f0" + suffix), _guid("a36d02f2" + suffix)
+    objects = []
+    for aspect, offset in ((0x100, 0), (0x200, 176), (0x300, 208), (0x400, 240)):
+        for i, guid in enumerate(axes):
+            objects.append(DIOBJECTDATAFORMAT(ctypes.pointer(guid), offset + 4 * i, 0x80FFFF03, aspect))
+    for i in range(4):
+        objects.append(DIOBJECTDATAFORMAT(ctypes.pointer(pov), 32 + 4 * i, 0x80FFFF10, 0))
+    for i in range(128):
+        objects.append(DIOBJECTDATAFORMAT(None, 48 + i, 0x80FFFF0C, 0))
+    array = (DIOBJECTDATAFORMAT * len(objects))(*objects)
+    fmt = DIDATAFORMAT(ctypes.sizeof(DIDATAFORMAT), ctypes.sizeof(DIOBJECTDATAFORMAT), 1,
+                       ctypes.sizeof(DIJOYSTATE2), len(array), array)
+    return fmt, array, axes, button, pov       # keep all pointed-to objects alive
+
+
+class _DirectInput8Provider:
+    """Read-only native operations, created/released on the polling thread."""
+
+    def __init__(self, log=None):
+        self.di = None
+        self.dll = self.user32 = self._format = None
+        self.log = log
+        self._logged = set()
+
+    def _log_once(self, key, message):
+        if key not in self._logged:
+            self._logged.add(key)
+            if self.log:
+                self.log(message)
+            else:
+                import logging
+                logging.getLogger(__name__).warning(message)
+
+    def start(self):
+        if self.di:
+            return
         if os.name != "nt":
-            return
+            raise OSError("DirectInput 8 requires Windows or Wine")
+        self.dll = ctypes.WinDLL("dinput8")
+        self.user32 = ctypes.WinDLL("user32")
+        kernel32 = ctypes.WinDLL("kernel32")
+        kernel32.GetModuleHandleW.argtypes = [ctypes.c_wchar_p]
+        kernel32.GetModuleHandleW.restype = ctypes.c_void_p
+        create = self.dll.DirectInput8Create
+        create.argtypes = [ctypes.c_void_p, _DWORD, ctypes.POINTER(GUID), ctypes.POINTER(ctypes.c_void_p), ctypes.c_void_p]
+        create.restype = ctypes.c_int32
+        iid = _guid("bf798031-483a-4da2-aa99-5d64ed369700")
+        ptr = ctypes.c_void_p()
+        hr = create(kernel32.GetModuleHandleW(None), 0x0800, ctypes.byref(iid), ctypes.byref(ptr), None)
+        if hr < 0 or not ptr:
+            raise OSError(f"DirectInput8Create failed (0x{hr & 0xFFFFFFFF:08X})")
+        self.di = ptr
+        self._format = _joystick_data_format()
+        self.user32.GetRawInputDeviceList.argtypes = [ctypes.c_void_p, ctypes.POINTER(_DWORD), _DWORD]
+        self.user32.GetRawInputDeviceList.restype = _DWORD
+
+
+    def raw_snapshot(self):
+        count = _DWORD()
+        size = ctypes.sizeof(RAWINPUTDEVICELIST)
+        if self.user32.GetRawInputDeviceList(None, ctypes.byref(count), size) == 0xFFFFFFFF:
+            return None
+        array = (RAWINPUTDEVICELIST * max(count.value, 1))()
+        got = self.user32.GetRawInputDeviceList(array, ctypes.byref(count), size)
+        if got == 0xFFFFFFFF:
+            return None
+        return got, tuple(sorted(int(array[i].hDevice or 0) for i in range(got)))
+
+    def xinput_ids(self):
+        return xinput_hid_ids()
+
+    def enumerate_devices(self):
+        import uuid
+        found = []
+        callback_type = ctypes.WINFUNCTYPE(ctypes.c_int32, ctypes.POINTER(DIDEVICEINSTANCEW), ctypes.c_void_p)
+
+        def collect(ptr, _context):
+            entry = ptr.contents
+            guid = GUID.from_buffer_copy(bytes(entry.guidInstance))
+            found.append(dict(key=str(uuid.UUID(bytes_le=bytes(guid))), instance=guid,
+                              name=_utf16(entry.tszProductName) or _utf16(entry.tszInstanceName) or "controller",
+                              vid=entry.guidProduct.Data1 & 0xFFFF, pid=entry.guidProduct.Data1 >> 16))
+            return 1
+
+        cb = callback_type(collect)
+        hr = _di_call(self.di, 4, _DWORD, callback_type, ctypes.c_void_p, _DWORD)(self.di, 4, cb, None, 1)
+        if hr < 0:
+            raise OSError(f"DirectInput 8 EnumDevices failed (0x{hr & 0xFFFFFFFF:08X})")
+        return found
+
+
+    def open_device(self, info):
+        ptr = ctypes.c_void_p()
+        hr = _di_call(self.di, 3, ctypes.POINTER(GUID), ctypes.POINTER(ctypes.c_void_p), ctypes.c_void_p)(
+            self.di, ctypes.byref(info["instance"]), ctypes.byref(ptr), None)
+        if hr < 0 or not ptr:
+            raise OSError(f"CreateDevice failed (0x{hr & 0xFFFFFFFF:08X})")
         try:
-            self.dll = ctypes.WinDLL("winmm")
-        except OSError:
-            return
+            path = DIPROPGUIDANDPATH()
+            path.diph = DIPROPHEADER(ctypes.sizeof(path), ctypes.sizeof(DIPROPHEADER), 0, 0)
+            if _di_call(ptr, 5, ctypes.c_void_p, ctypes.c_void_p)(ptr, 12, ctypes.byref(path)) >= 0:
+                if "IG_" in _utf16(path.wszPath).upper():
+                    self.close_device(ptr)
+                    return None
+            hr = _di_call(ptr, 11, ctypes.POINTER(DIDATAFORMAT))(ptr, ctypes.byref(self._format[0]))
+            if hr < 0:
+                raise OSError(f"SetDataFormat failed (0x{hr & 0xFFFFFFFF:08X})")
+            # Default cooperative level is background/nonexclusive, as in pad_host_win32.c.
+            # No force-feedback, device-command, output-report or feature-report calls.
+            prop = DIPROPRANGE(DIPROPHEADER(ctypes.sizeof(DIPROPRANGE), ctypes.sizeof(DIPROPHEADER), 0, 0),
+                               -32768, 32767)
+            ptr.axis_ranges = {}
+            if _di_call(ptr, 6, ctypes.c_void_p, ctypes.c_void_p)(ptr, 4, ctypes.byref(prop)) < 0:
+                callback_type = ctypes.WINFUNCTYPE(ctypes.c_int32, ctypes.POINTER(DIDEVICEOBJECTINSTANCEW),
+                                                   ctypes.c_void_p)
+                errors = []
+                fallback = []
 
-        class Caps(ctypes.Structure):
-            _fields_ = [("wMid", ctypes.c_uint16), ("wPid", ctypes.c_uint16), ("szPname", ctypes.c_wchar * 32),
-                        ("wXmin", ctypes.c_uint), ("wXmax", ctypes.c_uint), ("wYmin", ctypes.c_uint),
-                        ("wYmax", ctypes.c_uint), ("wZmin", ctypes.c_uint), ("wZmax", ctypes.c_uint),
-                        ("wNumButtons", ctypes.c_uint), ("wPeriodMin", ctypes.c_uint),
-                        ("wPeriodMax", ctypes.c_uint), ("wRmin", ctypes.c_uint), ("wRmax", ctypes.c_uint),
-                        ("wUmin", ctypes.c_uint), ("wUmax", ctypes.c_uint), ("wVmin", ctypes.c_uint),
-                        ("wVmax", ctypes.c_uint), ("wCaps", ctypes.c_uint), ("wMaxAxes", ctypes.c_uint),
-                        ("wNumAxes", ctypes.c_uint), ("wMaxButtons", ctypes.c_uint),
-                        ("szRegKey", ctypes.c_wchar * 32), ("szOEMVxD", ctypes.c_wchar * 260)]
+                def set_axis(obj, _context):
+                    try:
+                        prop.diph.dwObj, prop.diph.dwHow = obj.contents.dwType, 2
+                        prop.lMin, prop.lMax = -32768, 32767
+                        if _di_call(ptr, 6, ctypes.c_void_p, ctypes.c_void_p)(ptr, 4, ctypes.byref(prop)) < 0:
+                            offset = obj.contents.dwOfs
+                            names = ("X", "Y", "Z", "RX", "RY", "RZ", "S0", "S1")
+                            if (offset > 28 or offset % 4 or
+                                    _di_call(ptr, 5, ctypes.c_void_p, ctypes.c_void_p)(ptr, 4, ctypes.byref(prop)) < 0 or
+                                    prop.lMax <= prop.lMin):
+                                errors.append(obj.contents.dwType)
+                            else:
+                                name = names[offset // 4]
+                                ptr.axis_ranges[name] = (prop.lMin, prop.lMax)
+                                fallback.append(f"{name}={prop.lMin}..{prop.lMax}")
+                    except Exception as exc:     # exceptions must not escape a ctypes callback
+                        errors.append(str(exc))
+                    return 1
 
-        class Info(ctypes.Structure):
-            _fields_ = [(n, ctypes.c_uint32) for n in (
-                "dwSize", "dwFlags", "dwXpos", "dwYpos", "dwZpos", "dwRpos", "dwUpos", "dwVpos", "dwButtons",
-                "dwButtonNumber", "dwPOV", "dwReserved1", "dwReserved2")]
-        self._Caps, self._Info = Caps, Info
+                cb = callback_type(set_axis)
+                hr = _di_call(ptr, 4, callback_type, ctypes.c_void_p, _DWORD)(ptr, cb, None, 3)
+                key = info.get("key", repr(bytes(info["instance"])))
+                if hr < 0 or errors:
+                    self._log_once((key, "range-unsafe"), f"[pad] DirectInput 8 {key}: range cannot be set; "
+                                   "device skipped because GetProperty did not provide safe axis ranges")
+                    raise OSError("axis ranges unavailable; cannot read directions safely")
+                if fallback:
+                    self._log_once((key, "range-fallback", tuple(sorted(ptr.axis_ranges.items()))),
+                                   f"[pad] DirectInput 8 {key}: range cannot be set; "
+                                   "using GetProperty ranges " + ", ".join(fallback))
+            deadzone = DIPROPDWORD(DIPROPHEADER(ctypes.sizeof(DIPROPDWORD), ctypes.sizeof(DIPROPHEADER), 0, 0), 0)
+            _di_call(ptr, 6, ctypes.c_void_p, ctypes.c_void_p)(ptr, 5, ctypes.byref(deadzone))
+            _di_call(ptr, 7)(ptr)
+            return ptr
+        except Exception:
+            self.close_device(ptr)
+            raise
+
+
+    def read_device(self, ptr):
+        state = DIJOYSTATE2()
+        state.rgdwPOV[:] = (0xFFFFFFFF,) * 4
+        _di_call(ptr, 25)(ptr)                    # Poll; S_FALSE is normal for unpolled devices
+        read = _di_call(ptr, 9, _DWORD, ctypes.c_void_p)
+        hr = read(ptr, ctypes.sizeof(state), ctypes.byref(state))
+        if hr < 0:
+            if _di_call(ptr, 7)(ptr) < 0:
+                return None
+            _di_call(ptr, 25)(ptr)
+            hr = read(ptr, ctypes.sizeof(state), ctypes.byref(state))
+        return state if hr >= 0 else None
+
+    def close_device(self, ptr):
+        try:
+            _di_call(ptr, 8)(ptr)                 # Unacquire
+        finally:
+            _di_call(ptr, 2)(ptr)                 # Release
+
+    def close(self):
+        if self.di:
+            _di_call(self.di, 2)(self.di)
+            self.di = None
+        self._format = None
+
+
+_DI_UNAVAILABLE_LOGGED = False
+_DI_LOG_LOCK = threading.Lock()
+DI_SETTLE_S = 0.12          # Keep reading after Acquire before publishing a device's first state.
+
+
+class DirectInput8Source(PadSource):
+    """Generic controllers; creation/read/release stay on the scan thread.
+
+    Read during the initial settle interval without publishing the empty Acquire
+    state. pause() releases devices; close() also releases the provider and cache.
+    An injected provider supports _DirectInput8Provider's operations for device-free tests.
+    """
+
+    def __init__(self, provider=None, covered=None, clock=time.monotonic, scan_s=SCAN_S, hid_ids=None, log=None):
+        self.provider = provider
+        self.covered = covered or (lambda vid, pid: False)
+        self.clock, self.scan_s, self.hid_ids, self.log = clock, scan_s, hid_ids, log
+        self.devs = {}
+        self._owner = None
+        self._started = self._failed = self._scanned = False
+        self._snapshot = None
+        self._entries = []
+        self._next_scan = 0.0
+        self._logged = set()
+
+    def _log_once(self, key, message):
+        if key not in self._logged:
+            self._logged.add(key)
+            if self.log:
+                self.log(message)
+            else:
+                import logging
+                logging.getLogger(__name__).warning(message)
+
+    def _check_thread(self):
+        if self._owner is not None and self._owner != threading.get_ident():
+            raise RuntimeError("DirectInput 8 must be used and closed on its polling thread")
+
 
     def scan(self):
-        if self.dll is None:
+        global _DI_UNAVAILABLE_LOGGED
+        self._check_thread()
+        now = self.clock()
+        if now < self._next_scan or self._failed:
             return
-        xi_ids = None
-        for jid in range(min(self.dll.joyGetNumDevs(), 16)):
-            caps = self._Caps()
-            ok = self.dll.joyGetDevCapsW(jid, ctypes.byref(caps), ctypes.sizeof(caps)) == 0
-            if not ok:
-                self.devs.pop(jid, None)
-                self.skipped.pop(jid, None)
+        self._next_scan = now + self.scan_s
+        if not self._started:
+            self._owner = threading.get_ident()
+            try:
+                if self.provider is None:
+                    self.provider = _DirectInput8Provider(log=self.log)
+                self.provider.start()
+                self._started = True
+            except (OSError, AttributeError) as exc:
+                if self.provider is not None:
+                    self.provider.close()
+                self._failed = True
+                with _DI_LOG_LOCK:
+                    report = not _DI_UNAVAILABLE_LOGGED
+                    _DI_UNAVAILABLE_LOGGED = True
+                if report:
+                    message = f"[pad] DirectInput 8 unavailable; generic controllers cannot be read: {exc}"
+                    if self.log:
+                        self.log(message)
+                    else:
+                        import logging
+                        logging.getLogger(__name__).warning(message)
+                return
+        snapshot = self.provider.raw_snapshot()
+        if not self._scanned or snapshot is None or snapshot != self._snapshot:
+            try:
+                entries = self.provider.enumerate_devices()
+            except OSError as exc:
+                self._log_once(("enumeration", str(exc)), f"[pad] DirectInput 8 enumeration failed: {exc}")
+                return
+            self._entries = entries
+            self._snapshot, self._scanned = snapshot, True
+        self._next_scan = self.clock() + self.scan_s
+        # A controls.ini or HID/Steam ownership change needs no device enumeration.
+        entries = self._entries
+        present = {info["key"] for info in entries}
+        for key in list(self.devs):
+            if key not in present:
+                self._drop(key)
+        xi_ids = self.hid_ids() if self.hid_ids else self.provider.xinput_ids()
+        for info in entries:
+            key = info["key"]
+            ids = info["vid"], info["pid"]
+            if (self.covered(*ids) or (xi_ids is not None and ids in xi_ids) or
+                    (xi_ids is None and info["vid"] == padmap.VID_MICROSOFT)):
+                if key in self.devs:
+                    self._drop(key)
                 continue
-            ids = (caps.wMid, caps.wPid)
-            known = self.devs.get(jid)
-            if known is not None and (known["vid"], known["pid"], known["raw"]) == (ids[0], ids[1], caps.szPname):
-                continue
-            if jid in self.skipped and self.skipped[jid] == ids:
-                continue
-            self.devs.pop(jid, None)            # (another device took this number)
-            self.skipped.pop(jid, None)
-            if xi_ids is None:
-                xi_ids = self.hid_ids()
-            # A pad that XInput also reports is read there (its WinMM face has other button numbers).
-            if (xi_ids is not None and ids in xi_ids) or (xi_ids is None and caps.wMid == padmap.VID_MICROSOFT):
-                self.skipped[jid] = ids
-                continue
-            self.devs[jid] = dict(name=caps.szPname or f"joystick {jid + 1}", raw=caps.szPname, vid=caps.wMid,
-                                  pid=caps.wPid, nbuttons=caps.wNumButtons, caps=caps)
+            if key not in self.devs:
+                try:
+                    device = self.provider.open_device(info)
+                except OSError as exc:
+                    self._log_once((key, "open", str(exc)),
+                                   f"[pad] DirectInput 8 {key} ({info['name']}) cannot be opened: {exc}")
+                    continue
+                if device is not None:
+                    self.devs[key] = dict(info, device=device, ready_at=self.clock() + DI_SETTLE_S)
+                else:
+                    self._log_once((key, "open"),
+                                   f"[pad] DirectInput 8 {key} ({info['name']}) cannot be opened or is an XInput device")
+
+    def _drop(self, key):
+        info = self.devs.pop(key)
+        try:
+            self.provider.close_device(info["device"])
+        except OSError:                          # device vanished during release
+            pass
+
 
     def read(self):
+        self._check_thread()
         out = []
-        if self.dll is None:
-            return out
-        for jid in sorted(self.devs):
-            d = self.devs[jid]
-            if self.covered(d["vid"], d["pid"]):
-                continue                    # read through HID (every report mode): not twice
-            info = self._Info()
-            info.dwSize = ctypes.sizeof(info)
-            info.dwFlags = JOY_RETURNALL | JOY_RETURNPOVCTS
-            if self.dll.joyGetPosEx(jid, ctypes.byref(info)) != 0:
-                del self.devs[jid]          # unplugged
+        for key, info in list(self.devs.items()):
+            if self.covered(info["vid"], info["pid"]):
+                self._drop(key)
                 continue
-            caps = d["caps"]
-            axes = [(name, getattr(info, pos), getattr(caps, lo), getattr(caps, hi))
-                    for name, pos, lo, hi, flag in WINMM_AXES if not flag or caps.wCaps & flag]
-            out.append(Device(DINPUT, f"winmm:{jid}", d["name"], d["vid"], d["pid"], None,
-                              frozenset(winmm_sources(info.dwButtons, d["nbuttons"], info.dwPOV, axes,
-                                                      ps_pad=ps_model(d["vid"], d["pid"]) is not None))))
+            try:
+                state = self.provider.read_device(info["device"])
+            except OSError:
+                state = None
+            if state is None:
+                self._drop(key)
+                continue
+            if self.clock() < info["ready_at"]:
+                continue
+            out.append(Device(DINPUT, f"dinput:{key}", info["name"], info["vid"], info["pid"], None,
+                              frozenset(dinput_sources(state, ps_pad=ps_model(info["vid"], info["pid"]) is not None,
+                                                       ranges=getattr(info["device"], "axis_ranges", None)))))
         return out
+
+    def pause(self):
+        self._check_thread()
+        for key in list(self.devs):
+            self._drop(key)
+        self._next_scan = 0.0
+        self._failed = False
+
+    def close(self):
+        self._check_thread()
+        try:
+            self.pause()
+        finally:
+            if self.provider is not None and self._started:
+                self.provider.close()
+            self._owner = None
+            self._started = self._failed = self._scanned = False
+            self._snapshot = None
+            self._entries = []
 
 
 # ---------------------------------------------------------------------- PlayStation pads read directly (HID)
@@ -378,7 +712,7 @@ class WinMMSource(PadSource):
 # them since 1.1.1 (ps3recomp patch 0042, pad_host_win32.c "PlayStation pads read directly"). Over Bluetooth a
 # pad sends a short report 0x01 until a program asks it for more (Steam with "PlayStation Controller Support",
 # DS4Windows, ...); from then on, until it is switched off, it sends its extended report (DS4 0x11, DualSense
-# 0x31), which the HID descriptor calls vendor-defined: WinMM and DirectInput see the pad but never a button.
+# 0x31), which the HID descriptor calls vendor-defined: DirectInput sees the pad but never a button.
 # So these pads are opened as HID devices and their input reports parsed here, in every mode:
 #
 #   ID       pad, link       layout ([0] = report ID)
@@ -399,7 +733,7 @@ class WinMMSource(PadSource):
 # read and write sharing (never exclusive), so the game and other programs read it at the same time, and only
 # while the launcher is in front (closed again when it leaves the front). A pad Steam Input hands to programs as
 # a virtual Xbox pad (Steam started the launcher with Steam Input on and lists it) is left to that pad while one
-# is there, as the game does; a pad read here is not read through WinMM as well.
+# is there, as the game does; a pad read here is not read through DirectInput as well.
 
 PS_VID = 0x054C
 PS_MODELS = {0x05C4: "ds4", 0x09CC: "ds4", 0x0CE6: "dualsense", 0x0DF2: "edge"}
@@ -824,7 +1158,7 @@ class HidSource(PadSource):
             fake = self.env.get("PS3_PAD_HID_FAKE")
             try:
                 api = FakeHid(fake) if fake else (_Win32Hid() if os.name == "nt" else None)
-            except (OSError, AttributeError):        # no hid.dll / setupapi.dll: the pads stay with WinMM
+            except (OSError, AttributeError):        # no HID API: the pads stay with DirectInput 8
                 api = None
         self.api = api
         self.xinput_present = xinput_present or (lambda: False)
@@ -841,8 +1175,10 @@ class HidSource(PadSource):
             self.pause()
 
     def covers(self, vid, pid):
-        """True when a pad with these USB ids is read here (WinMM then leaves it alone)."""
-        return any(p["info"].vid == vid and p["info"].pid == pid for p in self.pads.values())
+        """Pads read here or left to Steam's virtual XInput pad, as in the game's di_scan."""
+        return self.on and (any(p["info"].vid == vid and p["info"].pid == pid for p in self.pads.values()) or
+                            (self.steam_input and ps_model(vid, pid) is not None and
+                             steam_lists(vid, pid, self.env) and self.xinput_present()))
 
     def scan(self):
         if self.api is None or not self.on:
@@ -992,9 +1328,9 @@ class FileSource(PadSource):
                        frozenset(held))]
 
 
-def default_sources(env=None, keyboard=False):
+def default_sources(env=None, keyboard=False, log=None):
     """The sources for this PC: physical pads, or the T5_PAD_FILE pad (physical pads only with T5_PAD_DEVICES=1).
-    In the game's order: XInput, the PlayStation pads read directly, then WinMM (without those). keyboard: the
+    In the game's order: XInput, the PlayStation pads read directly, then DirectInput 8 (without those). keyboard: the
     keyboard too (the Controls window; the Online tab never reads it)."""
     env = os.environ if env is None else env
     out = []
@@ -1004,7 +1340,7 @@ def default_sources(env=None, keyboard=False):
     if os.name == "nt" and (not f or env.get("T5_PAD_DEVICES") == "1"):
         xi = XInputSource()
         hid = HidSource(env=env, xinput_present=lambda: bool(xi.slots))
-        out += [xi, hid, WinMMSource(covered=hid.covers)]
+        out += [xi, hid, DirectInput8Source(covered=hid.covers, log=log)]
         if keyboard:
             out.append(KeyboardSource())
     return out
@@ -1119,20 +1455,30 @@ class PadNav:
         self._labels_for = None                 # the Controls the labels were made from
         self._thread = None
         self._stop = threading.Event()
+        self._lifecycle = threading.Lock()
+        self._restart = False
 
     # ------------------------------------------------------------------ the thread
     def start(self):
-        if self._thread is not None:
-            return
-        self._stop.clear()
-        self._thread = threading.Thread(target=_run, args=(self,), name="padnav", daemon=True)
-        self._thread.start()
+        with self._lifecycle:
+            if self._thread is not None and self._thread.is_alive():
+                if self._stop.is_set():
+                    self._restart = True
+                return
+            self._restart = False
+            self._stop.clear()
+            self._thread = threading.Thread(target=_run, args=(self,), name="padnav", daemon=True)
+            self._thread.start()
 
-    def stop(self, wait=1.0):
-        t, self._thread = self._thread, None
-        self._stop.set()
-        if t is not None and t is not threading.current_thread():
-            t.join(wait)
+    def stop(self, wait=0.05):
+        with self._lifecycle:
+            t = self._thread
+            self._restart = False
+            self._stop.set()
+        if t is None:
+            self._close_sources()      # manually driven navigator: this thread owns its sources
+        elif t is not threading.current_thread():
+            t.join(max(0.0, min(wait, 0.05)))
 
     # ------------------------------------------------------------------ one poll
     def step(self, now):
@@ -1151,7 +1497,10 @@ class PadNav:
             self._next_scan = 0.0
         if now >= self._next_scan:
             self._scan(now)
+            self._next_scan = self.clock() + self.scan_s
         devices = self._read()
+        # A driver stall before the sample cannot count as foreground up time.
+        now = self.clock()
         self.stats["polls"] += 1
         down, sources = self._buttons_down(devices)
         pressed_now = []
@@ -1189,6 +1538,16 @@ class PadNav:
                 s.scan()
             except Exception as e:      # noqa: BLE001
                 self.error = f"{type(s).__name__}.scan: {e}"
+
+    def _close_sources(self):
+        self._forget()
+        for source in self.sources:
+            close = getattr(source, "close", None)
+            if close is not None:
+                try:
+                    close()
+                except Exception as e:      # noqa: BLE001
+                    self.error = f"{type(source).__name__}.close: {e}"
 
     def _read(self):
         devices = []
@@ -1273,24 +1632,51 @@ class PadNav:
 
 
 def _run(nav):
+    """A pending restart keeps this worker's enumeration, after releasing devices."""
+    while True:
+        _run_session(nav)
+        with nav._lifecycle:
+            if nav._restart:
+                nav._restart = False
+                nav._stop.clear()
+                continue
+        # No restart was pending. Release COM on its owner, outside the lock:
+        # even a slow driver must not block the UI's start/stop calls.
+        nav._close_sources()
+        with nav._lifecycle:
+            if nav._restart:             # start arrived while resources were closing
+                nav._restart = False
+                nav._stop.clear()
+            else:
+                nav._thread = None
+                return
+
+
+def _run_session(nav):
     """The polling thread. Holds the navigator only: no Tk object, no reference to the UI."""
     nav.stats["started"] = time.monotonic()
     period = 1.0 / nav.hz
     due = nav.clock()
-    while not nav._stop.is_set():
-        t0 = time.perf_counter()
-        try:
-            wait = nav.step(nav.clock())
-        except Exception as e:           # noqa: BLE001 -- the thread must outlive a bad device
-            nav.error = f"step: {e}"
-            wait = 0.5
-        nav.stats["busy_s"] += time.perf_counter() - t0      # (thread CPU time is too coarse on Windows)
-        if wait is None:
-            due += period
-            now = nav.clock()
-            if due < now:                # fell behind (a stall): do not catch up with a burst
-                due = now + period
-            wait = due - now
-        else:
-            due = nav.clock() + wait
-        time.sleep(max(wait, 0.0))       # (Event.wait rounds up to the 15.6 ms timer tick; sleep does not, on 3.11+)
+    try:
+        while not nav._stop.is_set():
+            t0 = time.perf_counter()
+            try:
+                wait = nav.step(nav.clock())
+            except Exception as e:           # noqa: BLE001 -- the thread must outlive a bad device
+                nav.error = f"step: {e}"
+                wait = 0.5
+            nav.stats["busy_s"] += time.perf_counter() - t0      # (thread CPU time is too coarse on Windows)
+            if wait is None:
+                due += period
+                now = nav.clock()
+                if due < now:                # fell behind (a stall): do not catch up with a burst
+                    due = now + period
+                wait = due - now
+            else:
+                due = nav.clock() + wait
+            if wait >= IDLE_S:
+                nav._stop.wait(wait)       # wake immediately when an idle reader is stopped
+            else:
+                time.sleep(max(wait, 0.0)) # high-resolution sleep preserves 60 Hz on Windows
+    finally:
+        nav._forget()                   # release acquired devices before a pending restart

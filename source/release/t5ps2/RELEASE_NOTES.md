@@ -1,10 +1,16 @@
-# Tekken 5 Rollback 0.1.0-beta.2
+# Tekken 5 Rollback 0.1.0-beta.3
 
-**New in this version:** on AMD graphics cards the game could close in the first fight because of a fault in AMD's driver for Windows. The launcher now avoids it. The game itself has not changed: players with 0.1.0-beta.1 and 0.1.0-beta.2 can still meet online.
+**New in this version:** you can now choose a **BIN/CUE** copy of your disc, and there is a first version for **Linux and the Steam Deck**. 16:9 now shows more of the stage at both sides of a fight, **F9** switches in the game, and slow PCs get two lower picture settings. Tekken 3 in the Arcade History runs at full speed, and the fault with AMD graphics cards is repaired in the game itself. You now start the launcher with **Start Tekken 5 Rollback.cmd**, a short text file that anybody can read; Microsoft's virus scanner took small start programs like ours for a threat. The launcher no longer closes by itself on some PCs when a controller is connected.
+
+**Both players need 0.1.0-beta.3.** It can't meet older versions online. After the update, build the game once again: **Build → BUILD GAME**. Your saves and settings stay.
+
+**If you chose 16:9 in 0.1.0-beta.1:** back then the picture was only stretched. You now get the wider view. The stretched picture is still there as **16:9 (stretched)** under **Settings**. 4:3 stays the default.
+
+**If you have 0.1.0-beta.1:** its update button can't install this version. It says that the update is “damaged or not genuine”, only because the old launcher expects a start program that is gone. Your copy stays as it is. Download the ZIP once and extract it to a new folder. To keep your saves and settings, copy the folder `save` and the file `launcher\settings.json` from the old folder into it. Then build the game again. The update button of 0.1.0-beta.2 works.
 
 This public beta is an open-source Windows x64 project by TheWishin. The launcher builds the PS2 game on your PC from your own disc. We'd like two players on separate PCs to try a casual online match and compare what they see.
 
-**Each player needs an ISO of their own original Tekken 5 disc (USA, SLUS-21059 v1.00).** This beta is for the original PS2 game. Dark Resurrection is a separate title. The ZIP contains no game data or translated game code. Keep the ISO in place after building.
+**Each player needs a copy of their own original Tekken 5 disc (USA, SLUS-21059 v1.00):** an ISO, or a BIN/CUE from which the launcher makes the ISO itself. This beta is for the original PS2 game. Dark Resurrection is a separate title. The ZIP contains no game data or translated game code. Keep the ISO in place after building.
 
 ## What is in this beta
 
@@ -12,14 +18,20 @@ This public beta is an open-source Windows x64 project by TheWishin. The launche
 - **Rollback online.** The game shows your button at once and corrects the picture when the opponent did something else. You can switch to **Input delay** under **Settings → Online netcode**. When one of the two players chose input delay, both play with input delay. The match page shows what the game really uses.
 - **Sharper picture.** **Internal resolution** draws the 3D picture at 1080p, 1440p or 4K. **Auto** matches your screen and stays at 1080p on integrated graphics. **Native** looks like the console. **Anti-aliasing** smooths edges and can be switched off.
 - **All fighters from the start** when you play offline. Your save stays as it is, and the switch is in the settings.
-- **4:3 as on the console**, or stretched to 16:9.
+- **4:3 as on the console**, or 16:9 with more of the stage at both sides (**F9** in the game).
 - **A launcher in seven languages**: English, German, French, Spanish, Brazilian Portuguese, Japanese and Korean.
 
 ## Get ready on both PCs
 
 1. Use the Windows player ZIP for this release on both PCs. Extract the whole ZIP into a new folder you can write to. No other launcher or tools needed: Python and the compiler are included.
-2. Run `Tekken 5 Rollback.exe` from that folder. On **Build**, click **Browse…**, choose your ISO and press **BUILD GAME**. Wait for “Build finished. You can play now.”
+2. Run `Start Tekken 5 Rollback.cmd` from that folder. On **Build**, click **Browse…**, choose your ISO or CUE and press **BUILD GAME**. Wait for “Build finished. You can play now.”
 3. Open **Play offline** and click **PLAY OFFLINE**. Check movement, attacks and sound. Close the game window and leave the launcher open.
+
+## Linux and the Steam Deck (new)
+
+Take the file that ends in `Linux-x64.tar.gz`, extract it to a folder in your home folder and start `play-on-linux.sh` (right-click, "Run as a program", or `bash play-on-linux.sh` in a terminal). It finds Proton by itself, which Steam installs for free, and opens the same launcher as on Windows. You can meet Windows players online: it is the same game.
+
+We tested it on Ubuntu 24.04 with GE-Proton and proton-cachyos in a virtual machine: the launcher, building the game, fights and an online match against a Windows PC. **Real graphics cards, sound, controllers and the Steam Deck are not tested yet.** Please tell us how it goes, also when it works. More in [Linux and Steam Deck](docs/t5ps2/LINUX.md) inside the download.
 
 ## Try one match together
 

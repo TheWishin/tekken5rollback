@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Local, read-only checks for a failed build or play session ("Check my problem")."""
+import os
 from pathlib import Path
 import re
 
@@ -87,7 +88,7 @@ def check(out_dir, facts=None, fw=None):
         results.append(Finding("crash", N_("The game stopped unexpectedly."),
                                N_("Start it again. If it happens again, send us a report with the log.")))
     if core.wine_version():
-        results.append(Finding("wine", N_("Running under Wine or Proton"),
-                               N_("If the picture is wrong, choose the Vulkan renderer under Settings > Picture."),
-                               kind="hint"))
+        results.append(Finding("wine", N_("Running under {tool}"),
+                               N_("If something does not work, try another Proton: play-on-linux.sh --list shows what is there, --use NAME takes it."),
+                               values={"tool": os.environ.get("PLAY_ON_LINUX_TOOL") or core.wine_version()}, kind="hint"))
     return results

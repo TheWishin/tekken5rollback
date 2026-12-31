@@ -1,5 +1,21 @@
 # Tekken 5 Rollback · Änderungen
 
+## 0.1.0-beta.3
+
+Kämpfe zeigen mehr, langsame PCs bekommen mehr Hilfe, und mehrere Fehler sind weg.
+
+- Eine BIN/CUE-Kopie geht auch: Wähle die `.cue`- oder `.bin`-Datei, der Launcher macht daraus selbst die ISO.
+- **Linux und Steam Deck (neu):** Das Paket startet jetzt auch unter Linux: mit `play-on-linux.sh`. Online triffst du auch Spieler mit Windows. Getestet haben wir es auf einem Ubuntu ohne echte Grafikkarte. Sag uns bitte, wie es bei dir läuft: [Linux und Steam Deck](LINUX.md).
+- **Für ein Online-Match braucht ihr beide 0.1.0-beta.3.** Erstelle das Spiel nach dem Update einmal neu: **Bauen → SPIEL ERSTELLEN**. Spielstände und Einstellungen bleiben.
+- **16:9 (mehr Bild)** zeigt im Kampf jetzt links und rechts mehr von der Arena. In 0.1.0-beta.1 wurde das Bild bei 16:9 nur gestreckt; das gibt es weiterhin als **16:9 (gestreckt)**. Mit **F9** wechselst du im Spiel zwischen 4:3 und 16:9. Voreingestellt bleibt 4:3.
+- Für langsame PCs gibt es unter **Einstellungen → Interne Auflösung** zwei neue Stufen: **Niedrig** und **Niedrigste**. Die FAQ nennt einen Mindest-PC und einen empfohlenen PC.
+- **Arcade History:** Tekken 3 läuft mit voller Geschwindigkeit. Vorher waren es nur wenige Bilder pro Sekunde.
+- Den Launcher startest du jetzt mit **Start Tekken 5 Rollback.cmd**. Das ist eine kurze Textdatei, die jeder lesen kann. Das Startprogramm `Tekken 5 Rollback.exe` gibt es nicht mehr. Der Virenscanner von Microsoft hat es zu Unrecht als Bedrohung gemeldet und konnte es blockieren.
+- **AMD-Grafikkarten:** Der Fehler im ersten Kampf ist jetzt im Spiel selbst behoben.
+- Das Spiel sagt dir jetzt, wenn es schon geöffnet ist und wenn eine beschädigte Memory-Card-Datei beiseitegelegt wurde.
+- **Wenn du 0.1.0-beta.1 hast:** Deren Update-Knopf kann diese Version nicht installieren und nennt sie „beschädigt oder nicht echt“, nur weil er das entfernte Startprogramm erwartet. Lade die ZIP-Datei einmal selbst herunter und entpacke sie in einen neuen Ordner. Um Spielstände und Einstellungen zu behalten, kopiere den Ordner `save` und die Datei `launcher\settings.json` aus dem alten Ordner hinein. Erstelle das Spiel dann neu. Updates in OpenRecomp-FGC und RecompLauncher klappen wie gewohnt.
+- **Launcher:** Auf manchen PCs schloss er sich von selbst, wenn ein Controller angeschlossen war und du die Online-Seite geöffnet hast. Dort stürzte ein alter Teil von Windows ab. Der Launcher benutzt ihn nicht mehr.
+
 ## 0.1.0-beta.2
 
 Ein kleines Update. Am Spiel selbst hat sich nichts geändert.

@@ -53,7 +53,7 @@ class LanguageTests(unittest.TestCase):
         docs = LAUNCHER.parent / "docs/tag1"
         for lang in LANGUAGES:
             text = (docs / ("" if lang == "en" else lang) / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
-            for word in ("Direct3D 11", "Vulkan", "Direct3D 12", "42", "72"):
+            for word in ("Direct3D 11", "Vulkan", "Direct3D 12", "NVIDIA", "60", "47"):
                 self.assertIn(word, text, lang)
 
     def test_ps2_catalog(self):

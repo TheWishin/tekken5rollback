@@ -17,6 +17,8 @@ La comprobación rápida del disco puede pasar aunque haya datos dañados. Si fa
 [compara el SHA-256](FAQ.md) y, si hace falta, vuelve a crear la imagen desde el disco original.
 Mantén la ISO disponible en la misma ruta después de compilar.
 
+También sirve una copia BIN/CUE: elige el archivo `.cue` o `.bin` y el launcher crea la ISO.
+
 ## Se interrumpió la compilación o falta espacio
 
 Deja al menos 1 GiB libre en la unidad de instalación y algo más para registros y partidas guardadas.
@@ -30,7 +32,7 @@ Un combate puede tardar hasta un minuto en cargar. La ventana indica que está c
 como abandono. Solo es un fallo si sigue en negro después de un minuto.
 
 En ese caso, cierra el juego. En **Ajustes**, desactiva **Pantalla completa** y elige **Automático** en **Motor de renderizado**.
-Si sigue fallando, prueba **Direct3D 11**. Es demasiado lento para combatir, pero así ves si el juego arranca. Baja la resolución a la nativa y prueba sin conexión.
+Si sigue fallando, prueba **Direct3D 11**. Puede ir más lento, pero así ves si el juego arranca. Baja la resolución a la nativa y prueba sin conexión.
 Si se cierra el juego, revisa `logs/launcher/last_run.log` antes de volver a abrirlo.
 
 ## El control no responde
@@ -63,6 +65,8 @@ En línea, cada jugador usa P1 en su PC. Prueba el teclado para descartar un pro
 - No se pudo guardar tu progreso. Comprueba el espacio libre y los permisos de escritura de la carpeta «save».
 - El juego ya está en marcha. Cierra su ventana antes de volver a iniciarlo.
 - Los ajustes de inicio no son válidos. Revísalos en el lanzador e inténtalo de nuevo.
+- El archivo de tu tarjeta de memoria estaba dañado. El juego usa la última copia; el archivo dañado sigue en la carpeta «save».
+- El archivo de tu tarjeta de memoria estaba dañado y no había copia. El juego empieza con una tarjeta vacía; el archivo dañado sigue en la carpeta «save».
 
 ## Cómo reportar un problema sin exponer tus datos
 
@@ -73,3 +77,5 @@ Quita nombres, rutas personales, datos de red, contraseñas, claves de sesión y
 Nunca adjuntes la ISO, la carpeta `game/`, partidas guardadas ni archivos de inicio de sesión.
 
 Más información sobre [problemas conocidos](KNOWN_ISSUES.md) y [privacidad](PRIVACY.md).
+
+Linux y Steam Deck: consulta [LINUX.md](LINUX.md).

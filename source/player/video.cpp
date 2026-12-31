@@ -6,6 +6,7 @@
 #include "irongs_observer.hpp"
 #include "coregs/caps.h"
 #include "ps2/system.hpp"
+#include "gs/wide.hpp"
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -38,6 +39,9 @@ bool integrated_graphics(const std::string &renderer) {
     return false;
 }
 
+constexpr double kNarrow = 4.0 / 3.0, kWide = 16.0 / 9.0;
+constexpr int kOldPictures = 2;  // drawn before a change and shown after it
+
 // Some of the picture is brighter than nearly black (every 16th pixel is looked at).
 bool not_black(const std::vector<std::uint32_t> &pixels) {
     std::size_t bright = 0;
@@ -59,7 +63,9 @@ bool Video::start(const Settings &s, const char *title) {
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) return error("SDL video");
     SDL_Rect work{};
     if (!SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &work)) work = {0, 0, 1280, 720};
-    const double aspect = s.aspect == "16:9" ? 16.0 / 9.0 : 4.0 / 3.0;
+    wide_ = shown_wide_ = s.aspect != "4:3";
+    ps2::gs::wide::want(s.aspect == "16:9");
+    const double aspect = wide_ ? kWide : kNarrow;
     const int h = s.height ? s.height : std::min({1344, work.h * 9 / 10, int(work.w * 0.9 / aspect)});
     const int w = s.width ? s.width : int(h * aspect);
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
@@ -91,7 +97,6 @@ bool Video::start(const Settings &s, const char *title) {
     if (s.renderer == "software") {
         software_ = true;
         smooth_ = s.filter == "smooth";
-        aspect_ = aspect;
         std::puts("[video] software GS, native resolution");
         return true;
     }
@@ -108,9 +113,25 @@ bool Video::start(const Settings &s, const char *title) {
 bool Video::start_renderer(const Settings &s, const coregs::GameProfile *profile) {
     if (software_) return true;
     const bool integrated = s.resolution == "auto" && integrated_graphics(s.renderer);
-    const int scale = scale_of(s.resolution, screen_height_, integrated);
+    const std::string scale = scale_text(s.resolution, screen_height_, integrated);
     if (integrated) std::puts("[video] integrated graphics: Auto stops at the 1080p step");
-    _putenv_s("COREGS_HW_SCALE", std::to_string(scale).c_str());
+    _putenv_s("COREGS_HW_SCALE", scale.c_str());
+    if (open_renderer(scale, s, profile)) return true;
+    if (s.renderer != "auto") return false;
+    // The automatic choice can name an interface that has a device but cannot show a picture in this window (Direct3D 11
+    // under Wine without shared textures, a broken driver). The others get their turn before the game gives up.
+    const std::string failed = renderer_ ? renderer_->device_report().api : std::string();
+    for (const char *api : {"vulkan", "d3d12", "d3d11"}) {
+        if (failed == api) continue;
+        renderer_.reset();
+        std::printf("[video] %s could not show a picture: trying %s\n", failed.empty() ? "the automatic choice" : failed.c_str(), api);
+        _putenv_s("COREGS_HW_API", api);
+        if (open_renderer(scale, s, profile)) return true;
+    }
+    return false;
+}
+
+bool Video::open_renderer(const std::string &scale, const Settings &s, const coregs::GameProfile *profile) {
     coregs::Options options;
     try {
         options = coregs::parse_options([](const char *name) { return std::getenv(name); });
@@ -125,10 +146,10 @@ bool Video::start_renderer(const Settings &s, const coregs::GameProfile *profile
     const auto size = pending_size_.exchange(0);
     const int w = size ? int(size >> 32) : 640, h = size ? int(std::uint32_t(size)) : 480;
     if (!renderer_->attach_window(hwnd_, w, h, why)) return error("IronGS surface", why.c_str());
-    renderer_->set_display_aspect(true, s.aspect == "16:9" ? 1777778u : 1333333u);
+    renderer_->set_display_aspect(true, shown_wide_ ? 1777778u : 1333333u);
     const auto &device = renderer_->device_report();
-    std::printf("[video] %s, %s, scale %dx, aspect %s, anti-aliasing %s, requested %s\n", device.device_name.c_str(),
-                device.api.c_str(), scale, s.aspect.c_str(), s.fxaa ? "fxaa" : "off", s.vsync ? "mailbox" : "immediate");
+    std::printf("[video] %s, %s, scale %sx, aspect %s, anti-aliasing %s, requested %s\n", device.device_name.c_str(),
+                device.api.c_str(), scale.c_str(), s.aspect.c_str(), s.fxaa ? "fxaa" : "off", s.vsync ? "mailbox" : "immediate");
     return true;
 }
 
@@ -189,6 +210,18 @@ void Video::toggle_fullscreen() {
     std::printf("[video] %s%s\n", background_ ? "offscreen " : "", fullscreen_ ? "borderless" : "windowed");
 }
 
+void Video::toggle_wide() {
+    const bool wide = !wide_;
+    // A window that fits the picture goes on fitting it.
+    int w = 0, h = 0;
+    if (!fullscreen_ && !(SDL_GetWindowFlags(window_) & SDL_WINDOW_MAXIMIZED) && SDL_GetWindowSize(window_, &w, &h) &&
+        std::abs(w - h * (wide ? kNarrow : kWide)) <= 8)
+        SDL_SetWindowSize(window_, int(h * (wide ? kWide : kNarrow)), h);
+    ps2::gs::wide::want(wide);
+    wide_ = wide;
+    std::printf("[video] picture %s\n", wide ? "16:9" : "4:3");
+}
+
 void Video::minimize() {
     if (background_) ShowWindow(static_cast<HWND>(hwnd_), SW_SHOWMINNOACTIVE);
     else SDL_MinimizeWindow(window_);
@@ -204,6 +237,7 @@ bool Video::event(const SDL_Event &event) {
     if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat &&
         (event.key.key == SDLK_F11 || (event.key.key == SDLK_RETURN && (event.key.mod & SDL_KMOD_ALT))))
         toggle_fullscreen();
+    if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat && event.key.key == SDLK_F9) toggle_wide();
     if (event.type < SDL_EVENT_WINDOW_FIRST || event.type > SDL_EVENT_WINDOW_LAST ||
         event.window.windowID != SDL_GetWindowID(window_)) return true;
     switch (event.type) {
@@ -239,7 +273,18 @@ bool Video::uncover(std::uint64_t frame, const std::function<bool()> &visible) {
     return frame % 6 == 0 && visible();
 }
 
+void Video::follow_shape() {
+    if (shown_wide_ == wide_) {
+        until_shape_ = kOldPictures;
+        return;
+    }
+    if (--until_shape_ > 0) return;
+    shown_wide_ = !shown_wide_;
+    if (renderer_) renderer_->set_display_aspect(true, shown_wide_ ? 1777778u : 1333333u);
+}
+
 void Video::present(std::uint64_t frame, coregs::PresentPhase phase) {
+    follow_shape();
     if (minimized_) return;
     if (!uncover(frame, [&] {
             coregs::ScanoutRequest picture;
@@ -275,6 +320,7 @@ bool Video::capture(std::uint64_t frame, const std::string &path, coregs::Presen
 // Single-threaded engine path. GDI consumes a top-down bitmap directly without
 // requiring another graphics API or sharing the SDL event thread's surfaces.
 void Video::software_frame(std::uint64_t frame, const std::string &shot) {
+    follow_shape();
     if (minimized_ && shot.empty()) return;
     std::uint32_t w = 0, h = 0;
     const bool valid = ps2::copy_frame(pixels_, w, h);
@@ -285,8 +331,9 @@ void Video::software_frame(std::uint64_t frame, const std::string &shot) {
     if (!GetClientRect(hwnd, &rect) || !rect.right || !rect.bottom) return;
     HDC dc = GetDC(hwnd);
     if (!dc) return;
-    const int width = std::min(int(rect.right), int(rect.bottom * aspect_));
-    const int height = std::min(int(rect.bottom), int(rect.right / aspect_));
+    const double aspect = shown_wide_ ? kWide : kNarrow;
+    const int width = std::min(int(rect.right), int(rect.bottom * aspect));
+    const int height = std::min(int(rect.bottom), int(rect.right / aspect));
     const int x = (rect.right - width) / 2, y = (rect.bottom - height) / 2;
     if (valid) {
         for (auto &pixel : pixels_)

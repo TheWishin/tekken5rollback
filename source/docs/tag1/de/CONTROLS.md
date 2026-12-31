@@ -19,7 +19,7 @@ Jede angegebene Taste funktioniert für sich. Die Zahlen in Klammern entsprechen
 | L2, R2 | L2, R2 | LT, RT | Linke und rechte Umschalttaste |
 | L3, R3 | Stick drücken | Stick drücken | Unbelegt |
 
-Im Spielfenster entspricht **Esc** der Kreistaste. **F11** oder **Alt+Eingabetaste** wechselt zwischen Fenster und Vollbild. Klicke ins Spielfenster, falls die Tastatur nicht reagiert.
+Im Spielfenster entspricht **Esc** der Kreistaste. **F11** oder **Alt+Eingabetaste** wechselt zwischen Fenster und Vollbild. **F9** wechselt zwischen dem 4:3-Bild und der breiteren 16:9-Ansicht, auch mitten im Kampf. Klicke ins Spielfenster, falls die Tastatur nicht reagiert.
 
 ## Partner wechseln
 

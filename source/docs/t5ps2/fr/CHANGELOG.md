@@ -1,5 +1,21 @@
 # Tekken 5 Rollback · Historique des versions
 
+## 0.1.0-beta.3
+
+Les combats montrent davantage, les PC lents sont mieux aidés et plusieurs défauts ont disparu.
+
+- Une copie BIN/CUE convient aussi : choisissez le fichier `.cue` ou `.bin` et le launcher crée l’ISO lui-même.
+- **Linux et Steam Deck (nouveau) :** le paquet démarre maintenant aussi sous Linux avec `play-on-linux.sh`. En ligne, tu peux jouer contre des joueurs Windows. Nous l’avons testé sur un Ubuntu sans vraie carte graphique ; dis-nous comment ça se passe chez toi : [Linux et Steam Deck](LINUX.md).
+- **Il faut 0.1.0-beta.3 aux deux joueurs** pour un match en ligne. Après la mise à jour, compile le jeu encore une fois : **COMPILER LE JEU**. Les sauvegardes et les réglages restent.
+- **16:9 (vue élargie)** montre maintenant davantage l’arène des deux côtés pendant le combat. Dans 0.1.0-beta.1, le 16:9 étirait seulement l’image ; ce choix existe toujours sous le nom **16:9 (étiré)**. **F9** passe de 4:3 à 16:9 dans le jeu. Le 4:3 reste le réglage de départ.
+- Pour les PC lents, la résolution interne propose deux nouveaux choix dans **Paramètres** : **Basse** et **Minimale**. La FAQ indique un PC minimal et un PC recommandé.
+- **Arcade History :** Tekken 3 tourne à pleine vitesse. Avant, il n’atteignait que quelques images par seconde.
+- Le lanceur s’ouvre maintenant avec **Start Tekken 5 Rollback.cmd**, un court fichier texte que tout le monde peut lire. Le programme de démarrage `Tekken 5 Rollback.exe` n’existe plus. L’antivirus de Microsoft le signalait à tort comme une menace et pouvait le bloquer.
+- **Cartes graphiques AMD :** le défaut du premier combat est maintenant corrigé dans le jeu lui-même.
+- Le jeu te prévient maintenant quand il est déjà ouvert et quand un fichier de carte mémoire endommagé a été mis de côté.
+- **Si tu as 0.1.0-beta.1 :** son bouton de mise à jour ne peut pas installer cette version et la dit endommagée ou non authentique, simplement parce qu’il attend le programme de démarrage supprimé. Télécharge le ZIP une fois et extrais-le dans un nouveau dossier. Pour garder tes sauvegardes et réglages, copies-y le dossier `save` et le fichier `launcher\settings.json` de l’ancien dossier. Compile ensuite le jeu à nouveau. Dans OpenRecomp-FGC et RecompLauncher, la mise à jour fonctionne comme d’habitude.
+- **Launcher :** sur certains PC, il se fermait tout seul quand une manette était branchée et que tu ouvrais la page en ligne. Une ancienne partie de Windows plantait ; le launcher ne l’utilise plus.
+
 ## 0.1.0-beta.2
 
 Une petite mise à jour. Le jeu lui-même n’a pas changé.

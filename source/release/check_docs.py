@@ -54,7 +54,7 @@ def check(args):
     dialogues = (player / "messages.hpp").read_text(encoding="utf-8").split("text[][ko + 1] = {")[1]
     languages = ("en", "de", "es", "fr", "pt-BR", "ja", "ko")
     prompts = re.findall(r'(?m)^\s*"([^"\n]+)"', dialogues)
-    require(len(prompts) == 7 * len(languages), "Review changed runtime dialogs")
+    require(len(prompts) == 10 * len(languages), "Review changed runtime dialogs")
     ui_text = source_text(ui, True) + source_text(lobby)
     code = (ui_text + source_text(player, True) + source_text(net)
             + source_text(builder / "tools/player") + source_text(lobby / "server"))
@@ -101,7 +101,7 @@ def check(args):
             faq = read(folder / "FAQ.md")
             help_text = read(folder / "TROUBLESHOOTING.md")
             for prompt in prompts[languages.index(lang)::len(languages)]:
-                require(prompt in help_text, f"{folder} missing dialog {prompt}")
+                require(prompt in help_text or game == "tag1" and "StarBlade" in prompt, f"{folder} missing dialog {prompt}")
             all_text = "\n".join(read(folder / (topic + ".md")) for topic in stage.PAGES)
             for value in (name, exe, asset, disc["serial"], disc["version"], version):
                 require(value in quick, f"{folder} lacks {value}")

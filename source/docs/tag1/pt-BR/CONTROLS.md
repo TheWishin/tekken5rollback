@@ -20,7 +20,7 @@ Os números entre parênteses são os das listas de golpes. Cada tecla alternati
 | L2, R2 | L2, R2 | LT, RT | Shift esquerdo, Shift direito |
 | L3, R3 | Aperte o analógico esquerdo ou direito | Aperte o analógico esquerdo ou direito | Sem tecla |
 
-Na janela do jogo, **Esc equivale a Círculo**. Alterne entre janela e tela cheia com **F11** ou **Alt+Enter**. Se o teclado não responder, clique na janela do jogo.
+Na janela do jogo, **Esc equivale a Círculo**. Alterne entre janela e tela cheia com **F11** ou **Alt+Enter**. **F9** alterna entre a imagem 4:3 e a visão 16:9 mais ampla, também durante a luta. Se o teclado não responder, clique na janela do jogo.
 
 ## Trocar de lutador
 

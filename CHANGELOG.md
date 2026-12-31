@@ -1,5 +1,21 @@
 # Tekken 5 Rollback · Changelog
 
+## 0.1.0-beta.3
+
+Fights show more, slow PCs get more help, and several faults are gone.
+
+- A BIN/CUE copy works, too: choose the `.cue` or `.bin` file and the launcher makes the ISO itself.
+- **Linux and Steam Deck (new):** the package now starts on Linux, too: run `play-on-linux.sh`. You can meet Windows players online. We have tested it on one Ubuntu system without a real graphics card, so please tell us how it runs for you: [Linux and Steam Deck](LINUX.md).
+- **Both players need 0.1.0-beta.3** for an online match. After the update, build the game once again: **Build → BUILD GAME**. Saves and settings stay.
+- **16:9 (wider view)** now shows more of the stage at both sides of a fight. In 0.1.0-beta.1, 16:9 only stretched the picture; that one is still there as **16:9 (stretched)**. **F9** switches between 4:3 and 16:9 in the game. 4:3 stays the default.
+- For slow PCs, **Settings → Internal resolution** has two new choices, **Low** and **Lowest**. The FAQ names a minimum and a recommended PC.
+- **Arcade History:** Tekken 3 runs at full speed. Before, it managed only a few pictures per second.
+- You now start the launcher with **Start Tekken 5 Rollback.cmd**, a short text file that anybody can read. The start program `Tekken 5 Rollback.exe` is gone. Microsoft's virus scanner wrongly reported it as a threat and could block it.
+- **AMD graphics cards:** the fault in the first fight is now repaired in the game itself.
+- The game now says so when it is already open, and when a damaged memory card file was put aside.
+- **If you have 0.1.0-beta.1:** its update button can't install this version and calls it “damaged or not genuine”, only because it expects the removed start program. Download the zip once and extract it to a new folder. To keep your saves and settings, copy the folder `save` and the file `launcher\settings.json` from the old folder into it. Then build the game again. Updates in OpenRecomp-FGC and RecompLauncher work as usual.
+- **Launcher:** on some PCs it closed by itself when a controller was connected and you opened the online page. An old part of Windows crashed there; the launcher no longer uses it.
+
 ## 0.1.0-beta.2
 
 A small update. The game itself has not changed.

@@ -33,7 +33,10 @@ constexpr Mode kModes[] = {
     {0x0016F61Cu, 0x9CBDE7140DA58D12ull, "T3.BIN"},
     {0x0010069Cu, 0xD053AA8D490FEF5Aull, "DW.BIN"},
 };
-constexpr Mode kStarBlade = {0x0010001Cu, 0xFB8C0DAC0E0B28D9ull, "StarBlade"};  // on the disc, not in this build
+constexpr Mode kStarBlade[] = {  // on the disc, not in this build
+    {0x0010001Cu, 0xFB8C0DAC0E0B28D9ull, "StarBlade"},
+    {0x0010001Cu, 0x1BA1757DB90EA2CFull, "StarBlade"},  // SLUS_210.59 v1.00 (USA)
+};
 bool g_starblade = false;
 constexpr std::uint32_t kWords = 4096;
 
@@ -58,7 +61,8 @@ void install_modes() {
         const std::uint64_t code = code_at(entry);
         for (const Mode &m : kModes)
             if (m.entry == entry && m.code == code) return m.name;
-        if (kStarBlade.entry == entry && kStarBlade.code == code) {
+        for (const Mode &m : kStarBlade) {
+            if (m.entry != entry || m.code != code) continue;
             g_starblade = true;
             std::fprintf(stderr, "[modes] StarBlade was chosen: it is not in this version\n");
             return "";

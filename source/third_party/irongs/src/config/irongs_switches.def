@@ -10,6 +10,7 @@
 // Bulk categories come from bench/config/migrate_switches.py (name rules, FEATURES.md, options.h) and are
 // reviewed by hand; a switch moves to "flag" only when every read of it has that exact form.
 // No #pragma once: this file is included several times with different IRONGS_SWITCH definitions.
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: the switches COREGS_FRONTEND_LAYERS and COREGS_HW_D3D11_OVERLAP.
 IRONGS_SWITCH(COREGS_CLUT_DECODE_MEMO, experiment, raw, 0)
 IRONGS_SWITCH(COREGS_CORE2_ANISO, experiment, raw, 0)
 IRONGS_SWITCH(COREGS_CORE2_BARRIER_TRACE, diagnostic, raw, 0)
@@ -142,6 +143,7 @@ IRONGS_SWITCH(COREGS_CORE2_UPLOAD_MEMO_EDGES, experiment, flag, 0)
 IRONGS_SWITCH(COREGS_CORE2_WHOLE_BLOCK_WRITES, experiment, raw, 0)
 IRONGS_SWITCH(COREGS_CORE2_WIDTH_GRACE_LONG, experiment, raw, 0)
 IRONGS_SWITCH(COREGS_FRONTEND_E4_CENSUS, production, raw, 0)
+IRONGS_SWITCH(COREGS_FRONTEND_LAYERS, production, raw, 0)
 IRONGS_SWITCH(COREGS_HW_ACCURATE_ATEST, production, typed_options, 0)
 IRONGS_SWITCH(COREGS_HW_ADAPTER, experiment, raw, 0)
 IRONGS_SWITCH(COREGS_HW_ANTIBLUR, production, typed_options, 0)
@@ -157,6 +159,7 @@ IRONGS_SWITCH(COREGS_HW_CORE, experiment, raw, 0)
 IRONGS_SWITCH(COREGS_HW_CROP, production, typed_options, 0)
 IRONGS_SWITCH(COREGS_HW_D3D11_DEBUG, diagnostic, raw, 0)
 IRONGS_SWITCH(COREGS_HW_D3D11_LEVEL, diagnostic, raw, 0)
+IRONGS_SWITCH(COREGS_HW_D3D11_OVERLAP, experiment, flag, 1)
 IRONGS_SWITCH(COREGS_HW_D3D12_DEBUG, diagnostic, raw, 0)
 IRONGS_SWITCH(COREGS_HW_D3D12_SDK, diagnostic, raw, 0)
 IRONGS_SWITCH(COREGS_HW_DECODE_REUSE, production, typed_options, 0)

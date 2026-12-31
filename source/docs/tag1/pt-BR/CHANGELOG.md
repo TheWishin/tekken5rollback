@@ -1,5 +1,20 @@
 # Tekken Tag Rollback · Histórico de versões
 
+## 0.1.0-beta.3
+
+As lutas mostram mais, PCs lentos recebem mais ajuda e várias falhas foram corrigidas.
+
+- Uma cópia BIN/CUE também serve: escolha o arquivo `.cue` ou `.bin` e o launcher cria a ISO.
+- **Linux e Steam Deck (novo):** o pacote agora também abre no Linux com `play-on-linux.sh`. Online você encontra jogadores do Windows. Testamos em um Ubuntu sem placa de vídeo real; conte para nós como roda aí: [Linux e Steam Deck](LINUX.md).
+- **Os dois jogadores precisam da 0.1.0-beta.3** para uma partida online. Depois de atualizar, compile o jogo mais uma vez: **COMPILAR JOGO**. Saves e configurações continuam lá.
+- **16:9 (visão mais ampla)** agora mostra mais do cenário dos dois lados durante a luta. Na 0.1.0-beta.1, o 16:9 só esticava a imagem; essa opção continua disponível como **16:9 (esticado)**. **F9** alterna entre 4:3 e 16:9 no jogo. O padrão continua sendo 4:3.
+- Para PCs lentos, **Configurações → Resolução interna** tem duas opções novas: **Baixa** e **Mínima**. O FAQ indica um PC mínimo e um recomendado.
+- As lutas exigem menos da placa de vídeo. Com Direct3D 11 o jogo está bem mais rápido, mas Vulkan ou Direct3D 12 continuam sendo a melhor opção.
+- **Practice:** a lista de comandos aberta não deixa mais o jogo lento.
+- **Placas de vídeo AMD:** a falha na primeira luta agora está corrigida no próprio jogo.
+- O jogo agora avisa quando já está aberto e quando um arquivo danificado do cartão de memória foi separado.
+- **Launcher:** em alguns PCs ele fechava sozinho quando havia um controle conectado e você abria a página on-line. Uma parte antiga do Windows travava ali; o launcher não a usa mais.
+
 ## 0.1.0-beta.2
 
 Uma atualização pequena. O jogo em si não mudou.

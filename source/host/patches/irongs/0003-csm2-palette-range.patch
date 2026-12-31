@@ -1,0 +1,118 @@
+diff --git a/src/clut/hw_clut.hpp b/src/clut/hw_clut.hpp
+index e6a6cfe..4b712f8 100644
+--- a/src/clut/hw_clut.hpp
++++ b/src/clut/hw_clut.hpp
+@@ -7,6 +7,8 @@
+ // The pixel location functions here cover the three CLUT source formats only
+ // (CT32, CT16, CT16S). The memory model (M2) owns the general swizzle library;
+ // when the two are merged both must agree (their tests cover the same tables).
++//
++// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: a CSM2 palette load names only the pages it reads.
+ #pragma once
+ 
+ #include <array>
+@@ -66,6 +68,23 @@ struct Tex0Write {
+     uint32_t texclutCov = 0;     // TEXCLUT.COV
+ };
+ 
++// The blocks of GS memory a CLUT load reads. CSM1: one page from CBP (a second one covers an unaligned CBP). CSM2: the
++// pages of the TEXCLUT row (row COV, columns COU * 16 onwards) in a CBW-wide 16-bit buffer at CBP.
++struct LoadSpan {
++    uint32_t begin = 0;
++    uint32_t count = 64;
++};
++inline LoadSpan SpanOfLoad(const Tex0Write& write) {
++    if (write.csm == 0u) return {write.cbp & ~31u, 64u};
++    const uint32_t entries = (write.psm & 7u) == 3u ? 256u : 16u;
++    const uint32_t firstX = write.texclutCou * 16u;
++    const uint32_t firstPage = firstX / 64u;
++    const uint32_t lastPage = (firstX + entries - 1u) / 64u;
++    const uint32_t row = write.texclutCov / 64u * write.texclutCbw;
++    const uint32_t begin = ((write.cbp & ~31u) + (row + firstPage) * 32u) & 16383u;
++    return {begin, (lastPage - firstPage + ((write.cbp & 31u) != 0u ? 2u : 1u)) * 32u};
++}
++
+ struct ClutDecision {
+     bool load = false;
+     bool setCbp0 = false;
+diff --git a/src/core2/core2_renderer.cpp b/src/core2/core2_renderer.cpp
+index abf46be..f5fe2e8 100644
+--- a/src/core2/core2_renderer.cpp
++++ b/src/core2/core2_renderer.cpp
+@@ -908,22 +908,25 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+                           static_cast<std::uint32_t>(tex0::Csa(tex0))) != 0) {
+             return false;
+         }
+-        const BlockSpan span{write.cbp & ~31u, 64u};  // the range SetBeforeLocalRead reports for a CSM1 load
++        const clut::LoadSpan source = clut::SpanOfLoad(write);  // the range SetBeforeLocalRead reports for this load
++        const BlockSpan span{source.begin, source.count};
+         for (const Target &t : targets_) {
+             if (t.alive && !t.drawn.Empty() && SpansOverlap(TargetSpan(t, t.drawn), span)) return false;
+         }
+         clutSpanClear_ = true;
+         clutSpanClearBegin_ = span.begin;
++        clutSpanClearCount_ = span.count;
+         return true;
+     }
+ 
+-    // TASK-168b: the CSM1 span (64 blocks from clutSpanClearBegin_) of the CLUT load PaletteSegmentAllowed just let start a
++    // TASK-168b: the span (clutSpanClearCount_ blocks from clutSpanClearBegin_) of the CLUT load PaletteSegmentAllowed just let start a
+     // palette segment: no drawn target meets it. The front end calls SetBeforeLocalRead for that load right after the hook
+     // (nothing changes the targets in between), and with no drawn target there that callback has nothing to read back or
+     // load on the GPU, so it skips its own walk of the targets (about 0.3 us each, once per kept load). It clears the mark,
+     // and so does OnClutLoaded.
+     mutable bool clutSpanClear_ = false;
+     mutable std::uint32_t clutSpanClearBegin_ = 0;
++    mutable std::uint32_t clutSpanClearCount_ = 0;
+ 
+     // TASK-168: the consumers that take one palette per batch get a batch's segments one by one, as the CLUT-load flushes
+     // gave them: texture replacement (chapter 11 keys a texture by its palette) and the game's tone sequence (7.2: ToneHook
+@@ -1024,7 +1027,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+             ScopedUs clutTimer(clock_, &PhaseTimes::clut);
+             times_.clutLoads += 1;
+             // TASK-168b: the palette segment hook found no drawn target over this load's span a moment ago.
+-            const bool clear = clutSpanClear_ && range.begin == clutSpanClearBegin_ && range.count == 64u;
++            const bool clear = clutSpanClear_ && range.begin == clutSpanClearBegin_ && range.count == clutSpanClearCount_;
+             clutSpanClear_ = false;
+             if (clear) return;
+             const BlockSpan span{range.begin, range.count};
+@@ -1223,7 +1226,8 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
+         std::string error;
+         if (fromTarget) {
+             // An upload committed before the copy may have replaced the target: look again.
+-            const BlockSpan span{write.cbp & ~31u, 64u};
++            const clut::LoadSpan source = clut::SpanOfLoad(write);
++            const BlockSpan span{source.begin, source.count};
+             if (Target *target = ClutSourceTarget(span)) {
+                 if (!gpuClutMirror_) {
+                     // The GPU CLUT starts as the CPU unit's buffer (every halfword correct but the ones this load writes).
+diff --git a/src/frontend/hw_front_end.cpp b/src/frontend/hw_front_end.cpp
+index 3d6d2dc..7e965df 100644
+--- a/src/frontend/hw_front_end.cpp
++++ b/src/frontend/hw_front_end.cpp
+@@ -406,7 +406,9 @@ void FrontEnd::OnTex0Write(uint32_t contextIndex) {
+             if (Tme(batch_.state.effectivePrim) && IsIndexedPsm(tex0::Psm(snapCtx.tex0))) {
+                 flush = true;
+             }
+-            if (!aside_.Empty() || BatchTouches(write.cbp, 4, false)) {
++            const clut::LoadSpan source = clut::SpanOfLoad(write);
++            if (!aside_.Empty() ||
++                (write.csm == 0 ? BatchTouches(write.cbp, 4, false) : BatchTouches(source.begin, source.count, false))) {
+                 flush = true;
+             }
+         }
+@@ -428,10 +430,10 @@ void FrontEnd::OnTex0Write(uint32_t contextIndex) {
+             FlushBatch(FlushReason::ClutLoad);
+         }
+         if (beforeLocalRead_) {
+-            // CSM1 palettes sit in one page from CBP (a second page covers an unaligned CBP); CSM2 reads a
+-            // TEXCLUT row anywhere in a CBW-wide buffer, so the whole memory is reported (rare in the game).
+-            const BlockRange range = write.csm == 0 ? BlockRange{write.cbp & ~31u, 64u} : BlockRange{0u, kBlocksTotal};
+-            beforeLocalRead_(range);
++            // CSM1 palettes sit in one page from CBP (a second page covers an unaligned CBP); CSM2 reads the pages of
++            // its TEXCLUT row. Reporting the whole memory for CSM2 made every such load read all drawn targets back.
++            const clut::LoadSpan source = clut::SpanOfLoad(write);
++            beforeLocalRead_(BlockRange{source.begin, source.count});
+         }
+         if (!inTransferHook_) {
+             transfers_.CommitPending(TransferReason::ClutLoad);

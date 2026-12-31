@@ -14,7 +14,7 @@
 
 namespace ps2g {
 
-enum class Problem { graphics, boot, match, stuck, save, playing, settings };
+enum class Problem { graphics, boot, match, stuck, save, playing, settings, starblade, card_backup, card_empty };
 
 inline const char *message(Problem problem, const std::string &language) {
     // Match the primary language of both launcher tags (pt-BR) and Windows locales.
@@ -93,6 +93,33 @@ inline const char *message(Problem problem, const std::string &language) {
             "As configurações de inicialização são inválidas. Confira os ajustes no inicializador e tente novamente.",
             "起動設定が正しくありません。ランチャーで設定を確認し、もう一度お試しください。",
             "시작 설정이 올바르지 않습니다. 런처에서 설정을 확인하고 다시 시도하세요."
+        },
+        { // starblade
+            "StarBlade from Arcade History does not work in this version yet. Your saves are safe. Start the game again from the launcher.",
+            "StarBlade aus Arcade History läuft in dieser Version noch nicht. Deine Spielstände sind sicher. Starte das Spiel über den Launcher neu.",
+            "StarBlade de Arcade History aún no funciona en esta versión. Tus partidas guardadas están a salvo. Vuelve a iniciar el juego desde el lanzador.",
+            "StarBlade d’Arcade History ne fonctionne pas encore dans cette version. Vos sauvegardes sont intactes. Relancez le jeu depuis le lanceur.",
+            "O StarBlade do Arcade History ainda não funciona nesta versão. Seus jogos salvos estão seguros. Inicie o jogo novamente pelo inicializador.",
+            "Arcade HistoryのStarBladeは、このバージョンではまだ動作しません。セーブデータは無事です。ランチャーからゲームをもう一度起動してください。",
+            "Arcade History의 StarBlade는 이 버전에서 아직 작동하지 않습니다. 저장 데이터는 안전합니다. 런처에서 게임을 다시 시작하세요."
+        },
+        { // card_backup: a damaged card was put aside, the backup took its place
+            "Your memory card file was damaged. The game uses the last backup; the damaged file is still in the “save” folder.",
+            "Deine Memory-Card-Datei war beschädigt. Das Spiel nimmt die letzte Sicherung; die beschädigte Datei liegt weiter im Ordner „save“.",
+            "El archivo de tu tarjeta de memoria estaba dañado. El juego usa la última copia; el archivo dañado sigue en la carpeta «save».",
+            "Le fichier de votre carte mémoire était endommagé. Le jeu utilise la dernière copie ; le fichier endommagé reste dans le dossier « save ».",
+            "O arquivo do seu cartão de memória estava danificado. O jogo usa o último backup; o arquivo danificado continua na pasta “save”.",
+            "メモリーカードのファイルが壊れていました。ゲームは最後のバックアップを使います。壊れたファイルは「save」フォルダーに残っています。",
+            "메모리 카드 파일이 손상되어 있었습니다. 게임은 마지막 백업을 사용하며, 손상된 파일은 ‘save’ 폴더에 남아 있습니다."
+        },
+        { // card_empty: the same without a backup
+            "Your memory card file was damaged and there was no backup. The game starts with an empty card; the damaged file is still in the “save” folder.",
+            "Deine Memory-Card-Datei war beschädigt und es gab keine Sicherung. Das Spiel startet mit einer leeren Karte; die beschädigte Datei liegt weiter im Ordner „save“.",
+            "El archivo de tu tarjeta de memoria estaba dañado y no había copia. El juego empieza con una tarjeta vacía; el archivo dañado sigue en la carpeta «save».",
+            "Le fichier de votre carte mémoire était endommagé et il n’y avait pas de copie. Le jeu démarre avec une carte vide ; le fichier endommagé reste dans le dossier « save ».",
+            "O arquivo do seu cartão de memória estava danificado e não havia backup. O jogo começa com um cartão vazio; o arquivo danificado continua na pasta “save”.",
+            "メモリーカードのファイルが壊れていて、バックアップもありませんでした。ゲームは空のカードで始まります。壊れたファイルは「save」フォルダーに残っています。",
+            "메모리 카드 파일이 손상되어 있었고 백업도 없었습니다. 게임은 빈 카드로 시작하며, 손상된 파일은 ‘save’ 폴더에 남아 있습니다."
         }
     };
     return text[static_cast<int>(problem)][lang];

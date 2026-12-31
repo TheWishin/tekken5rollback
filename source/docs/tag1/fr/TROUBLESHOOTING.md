@@ -17,6 +17,8 @@ Le premier contrôle peut réussir même si la vérification complète détecte 
 [Compare l’empreinte SHA-256 indiquée dans la FAQ](FAQ.md).
 Au besoin, recrée l’image à partir de ton disque. Garde-la accessible pendant le jeu.
 
+Une copie BIN/CUE convient aussi : choisissez le fichier `.cue` ou `.bin` et le launcher crée l’ISO lui-même.
+
 ## La compilation s’arrête ou il manque de la place
 
 Libère au moins 1 Gio sur le lecteur d’installation et garde une marge. Ferme le jeu, attends la fin
@@ -30,7 +32,7 @@ Un match peut mettre jusqu’à une minute à charger. La fenêtre l’indique :
 le match compte comme abandonné. Ce n’est une panne que si elle reste noire après une minute.
 
 Dans ce cas, ferme le jeu. Dans **Paramètres**, désactive **Plein écran** et règle **Moteur de rendu** sur **Auto**.
-Si nécessaire, essaie **Direct3D 11** si cette option est disponible. C’est trop lent pour un combat, mais tu verras si le jeu démarre. Reviens à la résolution native
+Si nécessaire, essaie **Direct3D 11** si cette option est disponible. C’est parfois plus lent, mais tu verras si le jeu démarre. Reviens à la résolution native
 et teste le jeu hors ligne. Si le jeu s’arrête encore, consulte `logs/launcher/last_run.log` avant de le relancer.
 
 ## La manette ne répond pas
@@ -61,6 +63,8 @@ Essaie le clavier pour savoir si le problème vient de la manette.
 - Impossible d’enregistrer votre progression. Vérifiez l’espace libre et les droits d’écriture du dossier « save ».
 - Le jeu est déjà lancé. Fermez sa fenêtre avant de le relancer.
 - Les paramètres de démarrage sont incorrects. Vérifiez-les dans le lanceur et réessayez.
+- Le fichier de votre carte mémoire était endommagé. Le jeu utilise la dernière copie ; le fichier endommagé reste dans le dossier « save ».
+- Le fichier de votre carte mémoire était endommagé et il n’y avait pas de copie. Le jeu démarre avec une carte vide ; le fichier endommagé reste dans le dossier « save ».
 
 ## Signaler un problème sans exposer tes données
 
@@ -71,3 +75,5 @@ Retire les noms, chemins privés, données réseau, mots de passe, jetons de con
 Ne joins jamais l’ISO, le dossier `game/`, tes sauvegardes ou tes fichiers de connexion.
 
 [Problèmes connus](KNOWN_ISSUES.md) · [Confidentialité](PRIVACY.md)
+
+Linux et Steam Deck : voir [LINUX.md](LINUX.md).

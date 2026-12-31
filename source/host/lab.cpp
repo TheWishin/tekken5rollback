@@ -106,6 +106,7 @@ std::uint16_t button(char c) {
 void cut_life(int slot) {
     const std::uint32_t at = kFighters + slot * kFighterSize + kLife;
     if (static_cast<std::int32_t>(peek(at, 4)) > 0x1000) poke(at, 4, 0x1000);
+    if (static_cast<std::int32_t>(peek(at + 4, 4)) > 0x1000) poke(at + 4, 4, 0x1000);  // the part that can come back: Unknown only falls when it is empty too
 }
 
 void bot_vblank() {
@@ -268,6 +269,88 @@ void bot_from_env() {
     }
 }
 
+// T5_PLAY=<key>=<value>[,...]: the same for Tekken 5 (USA), only while its main program runs (Devil Within and the old games have their own memory).
+//   fight  mash | idle   what the human side does in a round (default mash)
+//   ko / lose            after that many VBlanks of a round the other / the own side's life is cut to 1 point (0: never)
+//   turns                1: ko and lose take turns, one round each
+//   skip                 1: between the fights START and cross in turns; 0: nothing
+//   from                 the first VBlank at which the player does anything (the press file goes through the menus before)
+struct Play5 {
+    bool on = false, mash = true, skip = true, turns = false;
+    unsigned ko = 0, lose = 0, rounds = 0;
+    std::uint64_t from = 1200, live = 0;
+    std::uint32_t state = 0, scene = ~0u;
+    std::uint16_t last[2] = {0, 0};
+} g_play5;
+
+constexpr std::uint32_t k5Scene = 0x3A885C, k5State = 0x15512C, k5Humans = 0x3A88A8, k5Stage = 0x3A8880, k5Mode = 0x3A83C0, k5Fighter = 0x3A8AD0, k5FighterSize = 0x8D0, k5Life = 0x69C;
+
+bool own_memory(const std::string &program) { return program == "T1.BIN" || program == "T2.BIN" || program == "T3.BIN" || program == "DW.BIN"; }
+
+void play5_vblank() {
+    Play5 &p = g_play5;
+    const std::uint64_t f = ps2::frame_count();
+    if (!p.on || f < p.from || own_memory(ps2::active_program())) return;
+    const std::uint32_t scene = peek(k5Scene, 4), state = scene == 4 ? peek(k5State, 4) : 0, humans = peek(k5Humans, 4);
+    auto life = [](int side) { return k5Fighter + side * k5FighterSize + k5Life; };
+    if (scene != p.scene) std::fprintf(stderr, "[play] frame %llu scene %u mode %u\n", static_cast<unsigned long long>(f), scene, peek(k5Mode, 4)), p.scene = scene;
+    if (state != p.state) {
+        if (state == 5)
+            p.live = 0, ++p.rounds,
+            std::fprintf(stderr, "[play] frame %llu round: mode %u humans %u stage %u models %u/%u\n", static_cast<unsigned long long>(f), peek(k5Mode, 4), humans, peek(k5Stage, 4),
+                         peek(k5Fighter + 0x42, 2), peek(k5Fighter + k5FighterSize + 0x42, 2));
+        else if (p.state == 5)
+            std::fprintf(stderr, "[play] frame %llu round over after %llu: life %X %X\n", static_cast<unsigned long long>(f), static_cast<unsigned long long>(p.live), peek(life(0), 4), peek(life(1), 4));
+        p.state = state;
+    }
+    std::uint16_t mask[2] = {0, 0};
+    const int own = humans == 2 ? 1 : 0;
+    if (state == 5) {
+        const std::uint64_t r = p.live++;
+        if (p.mash) {
+            if (r % 23 < 6) mask[own] |= button('s');
+            if ((r + 11) % 37 < 6) mask[own] |= button('t');
+            if ((r + 20) % 61 < 20) mask[own] |= button(own ? 'l' : 'r');
+            if ((r + 30) % 53 < 6) mask[own] |= button('o');
+        }
+        auto cut = [&](int side) {
+            if (static_cast<std::int32_t>(peek(life(side), 4)) > 0x10000) poke(life(side), 4, 0x10000);
+        };
+        const bool lose = p.turns ? p.rounds % 2 == 0 : p.lose != 0;
+        if (p.ko && r >= p.ko && !(p.turns && lose)) cut(1 - own);
+        if (p.lose && r >= p.lose && lose) cut(own);
+    } else if (p.skip) {
+        if (f % 40 < 5) mask[own] = button('S');
+        else if (f % 40 >= 20 && f % 40 < 25) mask[own] = button('x');
+    }
+    for (int pad = 0; pad < 2; ++pad) {
+        if (mask[pad] || p.last[pad]) ps2::set_pad_buttons(mask[pad], pad);
+        p.last[pad] = mask[pad];
+    }
+}
+
+void play5_from_env() {
+    const char *s = std::getenv("T5_PLAY");
+    if (!s) return;
+    g_play5.on = true;
+    std::string spec = s;
+    for (std::size_t at = 0; at < spec.size();) {
+        const std::size_t end = std::min(spec.find(',', at), spec.size()), eq = spec.find('=', at);
+        if (eq < end) {
+            const std::string key = spec.substr(at, eq - at), value = spec.substr(eq + 1, end - eq - 1);
+            const unsigned n = static_cast<unsigned>(std::strtoul(value.c_str(), nullptr, 10));
+            if (key == "fight") g_play5.mash = value == "mash";
+            else if (key == "ko") g_play5.ko = n;
+            else if (key == "lose") g_play5.lose = n;
+            else if (key == "turns") g_play5.turns = n != 0;
+            else if (key == "skip") g_play5.skip = n != 0;
+            else if (key == "from") g_play5.from = n;
+            else std::fprintf(stderr, "[play] T5_PLAY: %s is not known\n", key.c_str());
+        }
+        at = end + 1;
+    }
+}
+
 void trace_vblank() {
     const unsigned long long f = ps2::frame_count();
     for (Trace &t : g_traces) {
@@ -330,6 +413,7 @@ void install_from_env(bool fights) {
             if (*s == ',') ++s;
         }
     bot_from_env();
+    play5_from_env();
 #ifdef TAG_MATCH
     if (fights) vs_from_env();  // a netplay session drives the fight itself (net/direct.cpp)
 #else
@@ -352,6 +436,7 @@ void match_state(ps2::state::Stream &stream) {
 void vblank() {
     press2_vblank();
     bot_vblank();
+    play5_vblank();
 #ifdef TAG_MATCH
     vs_vblank();
 #endif

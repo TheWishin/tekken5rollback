@@ -9,7 +9,7 @@ import runpy
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-PAGES = "README QUICKSTART TROUBLESHOOTING KNOWN_ISSUES CONTROLS ONLINE FAQ PRIVACY CHANGELOG".split()
+PAGES = "README QUICKSTART TROUBLESHOOTING KNOWN_ISSUES CONTROLS ONLINE FAQ PRIVACY CHANGELOG LINUX".split()
 LANGUAGES = ("en", "de", "fr", "es", "pt-BR", "ja", "ko")
 GAMES = ("t5ps2", "tag1")
 LINK = re.compile(r"\]\(([^)]+)\)")

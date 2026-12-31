@@ -8,7 +8,7 @@ This inventory follows `player/CMakeLists.txt`, `host/CMakeLists.txt`, the publi
 
 | Component | Licence and attribution in the staged `licenses/` folder |
 |---|---|
-| IronGS Core 0.1.0-rc.2, revision `8e8dccbc`, from the Tekken 4 Native Recomp 0.3.0 source archive, with one file changed by us (`host/patches/irongs/`) | Apache-2.0. Keep `IronGS-Apache-2.0.txt` and the complete `IronGS-NOTICE.txt`. The latter carries all three stacked notices, including the earlier MIT grant for the CoreGS and GT4Recomp lineage. |
+| IronGS Core 0.1.0-rc.2, revision `8e8dccbc`, from the Tekken 4 Native Recomp 0.3.0 source archive, with changes by us (`host/patches/irongs/`) | Apache-2.0. Keep `IronGS-Apache-2.0.txt` and the complete `IronGS-NOTICE.txt`. The latter carries all three stacked notices, including the earlier MIT grant for the CoreGS and GT4Recomp lineage. |
 | IronGS texture replacement code | stb_image under MIT, also offered as public domain. xxHash under BSD-2-Clause. Both notices are in `IronGS-NOTICE.txt`. Preserve both vendor headers. |
 | IronGS presentation shader based on AMD FidelityFX Super Resolution 1.0 | MIT. Keep the full grant and disclaimer in `Engine-THIRD-PARTY.txt` alongside the renderer notice. |
 | Vulkan-Headers, header revision 363 in the local renderer build | Use Apache-2.0 for the included Vulkan headers where dual licensed. Keep the headers, `Vulkan-Headers.txt` and the Apache text. SDL's own Vulkan headers are revision 282. |

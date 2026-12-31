@@ -34,10 +34,12 @@
     {
       "id": "resolution",
       "label": "Internal resolution",
-      "help": "Choose Native for better speed. Higher settings round up to whole multiples of the original resolution.",
+      "help": "Choose Native for better speed, Low or Lowest for old graphics cards: the fighters and the stage get coarser, bars and text stay sharp. Higher settings round up to whole multiples of the original resolution.",
       "defaults": {"resolution": "auto"},
       "choices": [
         {"label": "Auto", "set": {"resolution": "auto"}},
+        {"label": "Lowest", "set": {"resolution": "lowest"}},
+        {"label": "Low", "set": {"resolution": "lower"}},
         {"label": "Native", "set": {"resolution": "native"}},
         {"label": "1080p", "set": {"resolution": "1080p"}},
         {"label": "1440p", "set": {"resolution": "1440p"}},
@@ -62,7 +64,8 @@
       "defaults": {"aspect": "4:3"},
       "choices": [
         {"label": "4:3", "set": {"aspect": "4:3"}},
-        {"label": "16:9 (stretched)", "set": {"aspect": "16:9"}}
+        {"label": "16:9 (wider view)", "set": {"aspect": "16:9"}},
+        {"label": "16:9 (stretched)", "set": {"aspect": "stretched"}}
       ]
     },
     {

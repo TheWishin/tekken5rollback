@@ -1,4 +1,4 @@
-# Tekken Tag Rollback · Problemas conhecidos do beta 0.1.0-beta.2
+# Tekken Tag Rollback · Problemas conhecidos do beta 0.1.0-beta.3
 
 Teste uma luta offline antes de [jogar online](ONLINE.md). Mantenha a ISO no lugar e, antes de trocar de versão, feche o jogo e faça uma cópia da pasta `save/`.
 
@@ -13,10 +13,10 @@ Teste uma luta offline antes de [jogar online](ONLINE.md). Mantenha a ISO no lug
 
 - Cada jogador controla uma dupla. Quatro pessoas não podem entrar na mesma luta.
 - Unknown não pode ser escolhido online. Panda, Alex, Tetsujin, Tiger Jackson e Angel têm um quadro próprio, mas no jogo dividem a vaga com Kuma, Roger, Mokujin, Eddy e Devil. Esses dois não podem formar uma dupla. Teste a ordem da dupla, os trajes, o cenário e a troca de lutador. Se algo estiver errado, anote os quatro personagens na ordem escolhida e o que apareceu.
-- Ainda faltam testes de campanhas offline completas, conteúdo desbloqueável e vídeos.
-- **Só com Direct3D 11 fica lento demais.** Você precisa de uma placa de vídeo com Vulkan ou Direct3D 12. Com Direct3D 11, cada imagem levou de 42 a 72 milissegundos no nosso teste, lento demais para uma luta. Deixe **Configurações → Renderizador** em **Automático**: ele só usa Direct3D 11 quando nada mais funciona.
-- Ainda não há uma configuração mínima de PC confirmada. Se o jogo ficar lento offline, tente **Configurações → Resolução interna → Nativa**.
-- **16:9** estica a imagem 4:3. Esta beta ainda não tem uma visão widescreen de verdade.
+- Offline, jogamos todos os modos do menu, e o Arcade até o vídeo final e os créditos. Salvamento, desbloqueios, Theater e Tekken Bowl funcionam. Não vimos o final de cada personagem nem a Gallery com imagens suas.
+- **O Direct3D 11 pode ser mais lento.** É melhor ter uma placa de vídeo com Vulkan ou Direct3D 12. Com uma placa NVIDIA, as lutas agora rodam a 60 quadros por segundo no nosso teste. Com o pequeno vídeo AMD integrado a um processador, ficaram em cerca de 47. Deixe **Configurações → Renderizador** em **Automático**: ele só usa Direct3D 11 quando nada mais funciona.
+- Os requisitos mínimos do [FAQ](FAQ.md) foram medidos em configurações simuladas, não em PCs antigos de verdade. Se o jogo ficar lento offline, tente **Configurações → Resolução interna → Nativa** e depois **Baixa** ou **Mínima**. Essas duas só deixam a imagem 3D menos detalhada; barras de vida, textos e menus continuam nítidos. Elas ajudam pouco quando o processador é que está lento.
+- **16:9 (visão mais ampla)** mostra mais do cenário dos dois lados durante as lutas. Menus, vídeos e telas de carregamento continuam em 4:3 com barras pretas. Em alguns cenários faltam pedaços do chão ou do céu nas bordas, porque o jogo não desenha o que não cabe em uma imagem 4:3. **16:9 (esticado)** estica a imagem 4:3.
 
 ## Se a partida der errado
 

@@ -1,4 +1,4 @@
-# Tekken Tag Rollback · Bekannte Probleme in 0.1.0-beta.2
+# Tekken Tag Rollback · Bekannte Probleme in 0.1.0-beta.3
 
 Teste vor dem ersten [Online-Match](ONLINE.md) kurz offline. Lass die ISO an ihrem Platz. Schließe das Spiel und sichere den Ordner `save/`, bevor du auf eine neue Beta wechselst.
 
@@ -13,10 +13,10 @@ Teste vor dem ersten [Online-Match](ONLINE.md) kurz offline. Lass die ISO an ihr
 
 - Zwei Personen spielen gegeneinander. Jede steuert beide Kämpfer ihres Teams. Vier Personen können nicht am selben Match teilnehmen.
 - Unknown lässt sich online nicht auswählen. Panda, Alex, Tetsujin, Tiger Jackson und Angel haben ein eigenes Feld, teilen sich im Spiel aber den Platz mit Kuma, Roger, Mokujin, Eddy und Devil. Diese beiden können kein Team bilden. Reihenfolge, Kostüme und Schauplätze sind noch nicht in allen Kombinationen getestet. Prüft den ersten Kämpfer und wechselt zum Partner. Bei Fehlern notiert alle vier gewählten Kämpfer in der richtigen Reihenfolge und die tatsächlich angezeigten Figuren.
-- Vollständige Offline-Durchläufe, Freischaltungen und Filme sind noch nicht bestätigt.
-- **Nur Direct3D 11 ist zu langsam.** Du brauchst eine Grafikkarte mit Vulkan oder Direct3D 12. Mit Direct3D 11 dauerte ein Bild in unserem Test 42 bis 72 Millisekunden, viel zu langsam für einen Kampf. Lass **Einstellungen → Renderer** auf **Automatisch**: Direct3D 11 wird nur genommen, wenn nichts anderes geht.
-- Es gibt noch keine bestätigten Mindestanforderungen für flüssige Kämpfe. Falls das Spiel schon offline langsam läuft, probiere **Einstellungen → Interne Auflösung → Nativ**.
-- **16:9** streckt das 4:3-Bild. Echtes Breitbild hat diese Beta noch nicht.
+- Offline haben wir jeden Modus im Menü gespielt, Arcade bis zum Abschlussfilm und zum Abspann. Speichern, Freischalten, Theater und Tekken Bowl funktionieren. Nicht gesehen haben wir die Endsequenz jeder Figur und die Gallery mit eigenen Bildern.
+- **Direct3D 11 kann langsamer sein.** Besser ist eine Grafikkarte mit Vulkan oder Direct3D 12. Mit einer NVIDIA-Karte laufen Kämpfe in unserem Test jetzt mit 60 Bildern pro Sekunde. Mit der kleinen AMD-Grafikeinheit in einem Prozessor waren es etwa 47. Lass **Einstellungen → Renderer** auf **Automatisch**: Direct3D 11 wird nur genommen, wenn nichts anderes geht.
+- Die Mindestanforderungen in der [FAQ](FAQ.md) sind an Stellvertretern gemessen, nicht an echten alten PCs. Falls das Spiel schon offline langsam läuft, probiere **Einstellungen → Interne Auflösung → Nativ**, danach **Niedrig** oder **Niedrigste**. Diese beiden machen nur das 3D-Bild gröber; Lebensbalken, Text und Menüs bleiben scharf. Sie helfen wenig, wenn der Prozessor zu langsam ist.
+- **16:9 (mehr Bild)** zeigt in Kämpfen links und rechts mehr von der Arena. Menüs, Videos und Ladebilder bleiben bei 4:3 mit schwarzen Balken. In manchen Arenen fehlen am Rand Stücke vom Boden oder Himmel, weil das Spiel nicht zeichnet, was im 4:3-Bild nicht zu sehen wäre. **16:9 (gestreckt)** streckt das 4:3-Bild.
 
 ## Fehler melden
 

@@ -8,6 +8,7 @@
 #define NOMINMAX
 #include <windows.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -76,7 +77,7 @@ coregs::GameProfile with_states(const std::string &game) {
     constexpr std::size_t row = coregs::GameProfile::kShaderVariantWords;
     states.resize(states.size() / row * row);
     const char *set = std::getenv("COREGS_HW_SCALE");  // by Video::start_renderer
-    const auto scale = std::uint32_t(set ? std::atoi(set) : 0);
+    const auto scale = std::uint32_t(set ? std::max(std::atoi(set), 1) : 0);  // "0.5": points and lines at 1x
     for (std::size_t i = 30; scale && i < states.size(); i += row)
         if (states[i] & 0x1000000) states[i] = (states[i] & ~0xffu) | scale;
     coregs::GameProfile profile;

@@ -3,6 +3,7 @@
 
 #include "gs.hpp"
 #include "queue.hpp"
+#include "wide.hpp"
 
 #include "ps2/system.hpp"
 #include "ps2/gs_observer.hpp"
@@ -246,14 +247,27 @@ void reset() {
 }
 
 void render_reset() {
+    gs::wide::reset_paths();
     for (Path &p : g_paths) p = Path{};
 }
 
-void render(int path, const std::uint8_t *data, std::uint32_t qwc) {
+namespace {
+void to_renderer(int path, const std::uint8_t *data, std::uint32_t qwc) {
     if (gs::Observer *o = gs::observer()) o->gif(path, data, static_cast<std::size_t>(qwc) * 16);
     if (!gs::render_walk_needed()) return;  // the observer draws and nothing reads this GS's state (gs.cpp)
     GsSink sink{path};
     walk(g_paths[path], data, qwc, sink);
+}
+}
+
+void render(int path, const std::uint8_t *data, std::uint32_t qwc) {
+    data = gs::wide::filter(path, data, qwc);
+    to_renderer(path, data, qwc);
+}
+
+void render_vblank() {
+    const std::uint8_t *packet = nullptr;
+    if (const std::uint32_t qwc = gs::wide::vblank(packet)) to_renderer(3, packet, qwc);
 }
 
 void transfer(int path, const std::uint8_t *data, std::uint32_t qwc) {

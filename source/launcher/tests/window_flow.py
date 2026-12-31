@@ -96,7 +96,8 @@ def exercise():
     os.environ["DRILL_MODE"] = "ok"
     app.btn_build.invoke()
     until(lambda: not app.build_busy)
-    assert app.settings["last_build"]["ok"] and app.nb.select() == str(app.tab_play)
+    assert app.settings["last_build"]["ok"]
+    until(lambda: app.nb.select() == str(app.tab_play))         # the graphics step after the build ends first
     with patch.object(c.GameRun, "command",
                       lambda run: [sys.executable, "-I", "-B", str(Path(__file__).resolve()), *original(run)[1:]]):
         app.btn_play.invoke()

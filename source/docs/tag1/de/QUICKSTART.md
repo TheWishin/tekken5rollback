@@ -1,12 +1,14 @@
 # Tekken Tag Rollback · Dein erstes Online-Match
 
-**0.1.0-beta.2 · Windows x64** · [Hilfe bei Problemen](TROUBLESHOOTING.md)
+**0.1.0-beta.3 · Windows x64** · [Hilfe bei Problemen](TROUBLESHOOTING.md)
 
 Führt die folgenden Schritte jeweils auf eurem eigenen PC aus. Du brauchst eine unkomprimierte `.iso`-Datei deiner eigenen Originaldisc von **Tekken Tag Tournament USA (SLUS-20001 v2.00)**. Die ISO muss pro Sektor 2.048 Byte enthalten. Eine Rohkopie der CD einfach umzubenennen reicht nicht.
 
+Eine BIN/CUE-Kopie geht auch: Wähle die `.cue`- oder `.bin`-Datei, der Launcher macht daraus selbst die ISO.
+
 ## 1. Entpacken und starten
 
-1. Klicke im Windows-Explorer mit der rechten Maustaste auf `TekkenTag-Rollback-v0.1.0-beta.2-Windows-x64.zip`. Wähle **Alle extrahieren** und einen neuen, leeren Ordner, in dem du Dateien speichern kannst.
+1. Klicke im Windows-Explorer mit der rechten Maustaste auf `TekkenTag-Rollback-v0.1.0-beta.3-Windows-x64.zip`. Wähle **Alle extrahieren** und einen neuen, leeren Ordner, in dem du Dateien speichern kannst.
 2. Öffne den entpackten Ordner und starte **Start Tekken Tag Rollback.cmd** per Doppelklick. Windows fragt eventuell nach, weil die Datei aus dem Internet stammt: Wähle **Ausführen** oder **Weitere Informationen → Trotzdem ausführen**. Lass alle Dateien zusammen. Python und der Compiler sind schon dabei.
 3. Falls der Launcher auf Englisch startet, wähle unter **Settings → Language** die Sprache **Deutsch** und starte den Launcher neu.
 

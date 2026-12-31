@@ -5,10 +5,10 @@
     {
       "id": "portable-python-llvm",
       "rule": "P",
-      "what": "The Python 3 and LLVM (clang-cl, lld-link, Clang resource headers) files inside the Tekken 4 Online 0.1.7 Windows zip: only its python/ and toolchain/llvm/ folders are read.",
+      "what": "The Python 3 and LLVM (clang-cl, lld-link, Clang resource headers) files inside the Tekken 4 Online Windows zip (the same files in 0.1.7 and 0.1.8): only its python/ and toolchain/llvm/ folders are read.",
       "why": "Unchanged files of the python.org and LLVM distributions, published by third parties for every program. They were made without any PlayStation game. The release ships the same files.",
       "paths": [
-        "D:/gh-1226/t4int/build/int017/downloads/Tekken4-Online-v0.1.7-Windows-x64.zip"
+        "C:/T5DROnline/build/int115/work/next3/in/t4parts.zip"
       ],
       "tree_sha256": "bd3e81b7a240023b3fede22d62ac7d1992f37a0df06a3aa7e402a40867dd7b80"
     },

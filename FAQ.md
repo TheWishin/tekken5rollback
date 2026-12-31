@@ -4,13 +4,19 @@
 
 Use Windows x64, a writable folder, and an ISO made from your own original PlayStation 2
 **Tekken 5 USA (SLUS-21059 v1.00)** disc. Extract the player zip, including its tools. The source archive is for developers.
-The beta has no measured minimum CPU or graphics card. Try [offline play](QUICKSTART.md) first.
+**Minimum:** a processor with 2 cores and 4 threads, and graphics with Vulkan 1.2 or Direct3D 12 (feature level 12_0). A card that only has Direct3D 11 (feature level 11_0) also starts the game. Use the native internal resolution.
+
+**Recommended:** 4 cores and 8 threads, and a separate graphics card for 1080p or more.
+
+These values were measured on stand-ins: parts of a Ryzen 9 7950X, not real old PCs. With 4 threads, offline fights at native resolution ran at 60 frames per second; with 2 threads at 60. The small graphics unit inside that processor also managed 60 at native resolution with 8 threads, but only 20 at 1080p. Older processors are slower per core, so try [offline play](QUICKSTART.md) first.
 
 ### Does my disc image match?
 
 This is the USA PS2 release of Tekken 5. Other editions and Dark Resurrection are different games.
 The file must contain exactly **4,483,547,136 bytes**. To check it without changing it,
 open PowerShell in the folder with the image. Substitute its actual file name in this command.
+
+A BIN/CUE copy works, too: choose the `.cue` or `.bin` file and the launcher makes the ISO itself.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath '.\disc.iso'

@@ -10,7 +10,7 @@ namespace ps2g {
 struct Settings {
     std::string resolution = "native";  // PS2G_INTERNAL_RES lowest|lower|native|1080p|1440p|4k|auto
     bool fullscreen = false;            // PS2G_FULLSCREEN
-    std::string aspect = "4:3";         // PS2G_ASPECT 4:3|16:9
+    std::string aspect = "4:3";         // PS2G_ASPECT 4:3|16:9|stretched (F9 changes it in the game)
     bool vsync = true;                  // PS2G_VSYNC
     std::string filter = "smooth";      // PS2G_FILTER sharp|smooth
     bool fxaa = true;                   // PS2G_AA fxaa|off: edges smoothed on the finished picture
@@ -40,5 +40,7 @@ Settings read_settings(std::string &notes);
 // The internal resolution as the renderer's scale (whole steps, 1 = the PS2's own) for a screen `screen_height` high.
 // `integrated`: the graphics card shares the processor's memory; "auto" then stops at the 1080p step.
 int scale_of(const std::string &resolution, int screen_height, bool integrated);
+// The renderer's COREGS_HW_SCALE for that setting: "1".."8", or "0.5" and "0.75" (only the 3D part is smaller).
+std::string scale_text(const std::string &resolution, int screen_height, bool integrated);
 
 }

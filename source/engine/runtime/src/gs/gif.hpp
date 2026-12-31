@@ -15,6 +15,8 @@ void stats();
 void transfer(int path, const std::uint8_t *data, std::uint32_t qwc);
 void render(int path, const std::uint8_t *data, std::uint32_t qwc);
 void render_reset();
+// The end of a drawn frame, before the renderer is told of it (render thread).
+void render_vblank();
 void scan_signals(int path, const std::uint8_t *data, std::uint32_t qwc);
 bool busy(int path);
 std::uint32_t read(std::uint32_t a);

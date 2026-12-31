@@ -26,13 +26,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "player"))
 
 import profile_guide  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "linux"))
+import play_on_linux  # noqa: E402
 
-T4 = Path("D:/gh-1226/t4int/build/int017/downloads/Tekken4-Online-v0.1.7-Windows-x64.zip")
+T4 = Path("C:/T5DROnline/build/int115/work/next3/in/t4parts.zip")
 WORK = Path("D:/tekken-ps2/work")
 REFERENCES = Path("D:/tekken-ps2")          # read/t4nr_030_source and work/ext: the notices' original texts
 VERSION = "0.1.0-beta.1"
 # What the player's folder owns. The launcher's updater refuses a zip that has these names at its top.
-PLAYERS_OWN = ("game", "save", "logs", "settings.json", ".ps2-update", "recompdata")
+PLAYERS_OWN = ("game", "save", "logs", "settings.json", ".ps2-update", "recompdata", "linux-tool.txt")
 # DLLs of Windows itself. Every other import of a shipped program must lie beside it.
 WINDOWS_DLLS = {"advapi32", "bcrypt", "dinput8", "gdi32", "hid", "imm32", "kernel32", "ole32", "oleaut32",
                 "setupapi", "shell32", "user32", "version", "winmm", "ws2_32", "shlwapi", "comdlg32", "dbghelp",
@@ -191,6 +193,8 @@ def archive_tree(stage, out, top=""):
                 z.writestr(entry, b"")
             else:
                 entry.compress_type = zipfile.ZIP_DEFLATED
+                if rel == top + play_on_linux.NAME:
+                    play_on_linux.zip_entry(entry)
                 entry.file_size = path.stat().st_size
                 with path.open("rb") as inp, z.open(entry, "w") as dst:
                     shutil.copyfileobj(inp, dst)
@@ -229,16 +233,19 @@ def start_program(game, dest):
     sys.path.insert(0, str(ROOT / "launcher"))
     import build_launcher_stub
     import start_script
+    linux = dest / play_on_linux.NAME            # the same package on Linux and the Steam Deck
+    linux.write_bytes(play_on_linux.text(game))
+    known = {"linux_start_sha256": sha256(linux)}
     profile = build_launcher_stub.load(game, ROOT)
     if not start_script.wanted(profile):
         stub, pin = checked_stub(game)
         copy(stub, dest / stub.name)
-        return {"stub_sha256": pin["sha256"], "stub_built": pin["built"]}
+        return {"stub_sha256": pin["sha256"], "stub_built": pin["built"], **known}
     script = dest / profile.launcher_exe
     script.write_bytes(start_script.text(profile))
     (dest / "launcher").mkdir(exist_ok=True)
     (dest / "launcher/launcher.ico").write_bytes(build_launcher_stub.icon(profile))
-    return {"start_sha256": sha256(script)}
+    return {"start_sha256": sha256(script), **known}
 
 
 # Used by the lobby server and its relay nodes only, although it lies beside the client's modules: never in a package.
@@ -354,13 +361,14 @@ def check_release(args, dest, profile):
                      "toolchain/llvm/bin/lld-link.exe", "bin/runtime/ps2play.exe", "lobby/servers.json",
                      "lobby/ps2lobby/LICENSE", "launcher/NOTICE.txt", "licenses/GPL-3.0.md",
                      "licenses/Launcher-MIT.txt", "licenses/Lobby-MIT.txt", "release/THIRD_PARTY_NOTICES.md",
-                     f"docs/{args.game}/QUICKSTART.md", "tools/player/build_game.py", profile["exe"]["launcher"]):
+                     f"docs/{args.game}/QUICKSTART.md", play_on_linux.NAME,
+                     f"docs/{args.game}/LINUX.md", "tools/player/build_game.py", profile["exe"]["launcher"]):
         if not (dest / required).is_file():
             raise ValueError(f"Missing from the release: {required}")
 
 
 # ------------------------------------------------------------------ the source archive
-SOURCE_TOP = (".gitignore", "LICENSE", "LICENSE-Apache-2.0.txt", "NOTICE", "README.md", "UPSTREAM.md", "texts", "data", "devtools", "docs", "engine", "games", "host",
+SOURCE_TOP = (".gitignore", "LICENSE", "LICENSE-Apache-2.0.txt", "NOTICE", "README.md", "UPSTREAM.md", "texts", "data", "devtools", "docs", "engine", "games", "host", "linux",
               "launcher", "match", "net", "player", "release", "src", "tests", "tools")
 SOURCE_BLOCKED = {"server", "deploy", "admin", "private", "gen", "secrets", "keys", "__pycache__", ".git"}
 SOURCE_SUFFIXES = {".bin", ".iso", ".elf", ".zip", ".7z", ".lib", ".obj", ".dll", ".key", ".pem", ".pfx",

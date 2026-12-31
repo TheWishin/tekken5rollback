@@ -21,6 +21,8 @@ Mesmo que o teste rápido aceite o disco, a verificação completa pode detectar
 [Compare o SHA-256](FAQ.md) e, se necessário, crie outra imagem do mesmo disco original.
 Mantenha a ISO acessível depois de compilar o jogo.
 
+Uma cópia BIN/CUE também serve: escolha o arquivo `.cue` ou `.bin` e o launcher cria a ISO.
+
 ## A compilação parou, foi cancelada ou ficou sem espaço
 
 Libere pelo menos 1 GiB na unidade de instalação e deixe uma folga. Feche o jogo e espere qualquer outra compilação terminar.
@@ -33,7 +35,7 @@ Uma partida pode levar até um minuto para carregar. A janela avisa que está ca
 conta como abandonada. Só é um defeito se ela continuar preta depois de um minuto.
 
 Nesse caso, feche o jogo. Em **Configurações**, desmarque **Tela cheia** e escolha **Automático** em **Renderizador**.
-Se não funcionar, tente **Direct3D 11** se estiver disponível. É lento demais para lutar, mas mostra se o jogo abre. Reduza a resolução para **Nativa** e teste offline.
+Se não funcionar, tente **Direct3D 11** se estiver disponível. Pode ser mais lento, mas mostra se o jogo abre. Reduza a resolução para **Nativa** e teste offline.
 Se o jogo continuar travando, leia `logs/launcher/last_run.log` antes de abri-lo de novo.
 
 ## O controle não responde
@@ -62,6 +64,8 @@ Teste o teclado para saber se o problema está no controle. [Veja os comandos pa
 - Não foi possível salvar seu progresso. Confira o espaço livre e a permissão de gravação na pasta “save”.
 - O jogo já está em execução. Feche a janela do jogo antes de iniciá-lo novamente.
 - As configurações de inicialização são inválidas. Confira os ajustes no inicializador e tente novamente.
+- O arquivo do seu cartão de memória estava danificado. O jogo usa o último backup; o arquivo danificado continua na pasta “save”.
+- O arquivo do seu cartão de memória estava danificado e não havia backup. O jogo começa com um cartão vazio; o arquivo danificado continua na pasta “save”.
 
 ## Como relatar um problema com segurança
 
@@ -71,3 +75,5 @@ e se aconteceu online ou offline. Remova nomes, caminhos pessoais, dados da rede
 Nunca anexe a ISO, a pasta `game/`, jogos salvos ou arquivos de login.
 
 [Início rápido](QUICKSTART.md) · [Problemas conhecidos](KNOWN_ISSUES.md) · [Privacidade](PRIVACY.md)
+
+Linux e Steam Deck: veja [LINUX.md](LINUX.md).

@@ -5,7 +5,7 @@
 ## El lanzador no se abre o falta un archivo
 
 Cierra las demás copias. Extrae todo el ZIP de Windows x64 en otra carpeta vacía donde puedas guardar archivos.
-Ejecuta **Tekken 5 Rollback.exe** desde esa carpeta. Si desapareció un archivo, revisa el historial de protección
+Ejecuta **Start Tekken 5 Rollback.cmd** desde esa carpeta. Si desapareció un archivo, revisa el historial de protección
 de Seguridad de Windows. Mantén la protección activa y verifica el paquete antes de confiar en un archivo bloqueado.
 
 ## El juego rechaza la ISO o ya no la encuentra
@@ -16,6 +16,8 @@ Las imágenes modificadas o de otras regiones o revisiones no pasan la verificac
 La comprobación rápida del disco puede pasar aunque haya datos dañados. Si falla la verificación completa,
 [compara el SHA-256](FAQ.md) y, si hace falta, vuelve a crear la imagen desde el disco original.
 Mantén la ISO disponible en la misma ruta después de compilar.
+
+También sirve una copia BIN/CUE: elige el archivo `.cue` o `.bin` y el launcher crea la ISO.
 
 ## Se interrumpió la compilación o falta espacio
 
@@ -63,6 +65,9 @@ En línea, cada jugador usa P1 en su PC. Prueba el teclado para descartar un pro
 - No se pudo guardar tu progreso. Comprueba el espacio libre y los permisos de escritura de la carpeta «save».
 - El juego ya está en marcha. Cierra su ventana antes de volver a iniciarlo.
 - Los ajustes de inicio no son válidos. Revísalos en el lanzador e inténtalo de nuevo.
+- StarBlade de Arcade History aún no funciona en esta versión. Tus partidas guardadas están a salvo. Vuelve a iniciar el juego desde el lanzador.
+- El archivo de tu tarjeta de memoria estaba dañado. El juego usa la última copia; el archivo dañado sigue en la carpeta «save».
+- El archivo de tu tarjeta de memoria estaba dañado y no había copia. El juego empieza con una tarjeta vacía; el archivo dañado sigue en la carpeta «save».
 
 ## Cómo reportar un problema sin exponer tus datos
 
@@ -73,3 +78,5 @@ Quita nombres, rutas personales, datos de red, contraseñas, claves de sesión y
 Nunca adjuntes la ISO, la carpeta `game/`, partidas guardadas ni archivos de inicio de sesión.
 
 Más información sobre [problemas conocidos](KNOWN_ISSUES.md) y [privacidad](PRIVACY.md).
+
+Linux y Steam Deck: consulta [LINUX.md](LINUX.md).

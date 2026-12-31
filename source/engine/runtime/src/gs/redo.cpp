@@ -2,6 +2,7 @@
 #include "redo.hpp"
 
 #include "gif.hpp"
+#include "wide.hpp"
 #include "../vif.hpp"
 #include "../vu_micro.hpp"
 
@@ -268,6 +269,11 @@ void image(const std::uint8_t *data, std::size_t bytes) {
     if (g_upload.data.size() >= g_upload.want) finish_upload();
 }
 
+// Packets of this side go the way of the stream itself (wide.hpp).
+void give(int path, const std::vector<std::uint8_t> &packet) {
+    if (!packet.empty()) gif::render(path, packet.data(), static_cast<std::uint32_t>(packet.size() / 16));
+}
+
 void put(std::vector<std::uint8_t> &out, std::uint64_t lo, std::uint64_t hi) {
     const std::uint64_t q[2] = {lo, hi};
     const auto *b = reinterpret_cast<const std::uint8_t *>(q);
@@ -294,7 +300,7 @@ void write(std::uint32_t r, std::uint64_t v) {
             put(packet, 4u | 0x8000u | 1ull << 60, 0xE);
             for (std::uint32_t reg = 0x50; reg < 0x53; ++reg) put(packet, g_now.value[reg], reg);
             put(packet, v, 0x53);
-            observer()->gif(3, packet.data(), packet.size());
+            give(3, packet);
         }
         return;
     }
@@ -467,6 +473,7 @@ void sync() {
     if (!o) return;
     const double t0 = now_us();
     o->reset_paths();
+    wide::reset_paths();
     static std::vector<std::uint8_t> packet;
     packet.clear();
     send_blocks(packet);
@@ -498,7 +505,7 @@ void sync() {
             packet.insert(packet.end(), g_upload.data.begin() + static_cast<std::ptrdiff_t>(at), g_upload.data.begin() + static_cast<std::ptrdiff_t>(at + run));
         }
     }
-    if (!packet.empty()) o->gif(3, packet.data(), packet.size());
+    give(3, packet);
     for (int path = 1; path < 4; ++path) {
         const Path &p = g_now.paths[path];
         if (!p.active) continue;
@@ -506,7 +513,7 @@ void sync() {
         if (p.reg) continue;  // in the middle of a loop: the rest of this packet is lost
         std::vector<std::uint8_t> tag;
         put(tag, (p.nloop - p.loop) | (p.eop ? 0x8000u : 0u) | static_cast<std::uint64_t>(p.flg) << 58 | static_cast<std::uint64_t>(p.nreg & 15u) << 60, p.regs);
-        o->gif(path, tag.data(), tag.size());
+        give(path, tag);
     }
     for (std::uint32_t i = 0; i < 16; ++i)
         if (g_now.privileged_set[i] && g_sent_privileged[i] != g_now.privileged[i]) o->privileged(0x12000000u + i * 16, g_sent_privileged[i] = g_now.privileged[i]);

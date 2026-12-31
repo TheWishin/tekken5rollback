@@ -1,15 +1,17 @@
 # Tekken Tag Rollback · Primeira partida
 
-**0.1.0-beta.2 · Windows x64** · [Solução de problemas](TROUBLESHOOTING.md)
+**0.1.0-beta.3 · Windows x64** · [Solução de problemas](TROUBLESHOOTING.md)
 
 Cada jogador segue estes passos no próprio PC. A primeira compilação pode demorar.
 Você precisa de uma imagem do seu disco original de **Tekken Tag Tournament USA (SLUS-20001 v2.00)**
 em um arquivo `.iso` sem compactação.
 Use uma imagem de dados com 2.048 bytes por setor. Mudar a extensão de uma faixa bruta de CD não a converte em ISO.
 
+Uma cópia BIN/CUE também serve: escolha o arquivo `.cue` ou `.bin` e o launcher cria a ISO.
+
 ## 1. Abra o launcher
 
-1. No Explorador de Arquivos, clique com o botão direito em `TekkenTag-Rollback-v0.1.0-beta.2-Windows-x64.zip`
+1. No Explorador de Arquivos, clique com o botão direito em `TekkenTag-Rollback-v0.1.0-beta.3-Windows-x64.zip`
    e escolha **Extrair Tudo**. Use uma pasta nova e vazia onde você possa salvar arquivos. Mantenha os arquivos juntos.
 2. Abra a pasta extraída e clique duas vezes em **Start Tekken Tag Rollback.cmd**. O Windows pode perguntar antes, porque o arquivo veio da internet: escolha **Executar** ou **Mais informações → Executar assim mesmo**.
    O pacote já inclui o Python e o compilador. Não é preciso instalar ferramentas de desenvolvimento.

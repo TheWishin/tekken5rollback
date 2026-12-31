@@ -11,6 +11,7 @@
 //    are split into groups that share no pixel, with a barrier between groups;
 //  - one fence with a rising value; a submission's number is its value;
 //  - DXIL has no specialization constants: variants are compiled from the HLSL with DXC and kept on disk.
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture.
 #include "core2_gpu_dx12.hpp"
 #include "core2_draw_rules.hpp"
 #include "core2_ring.hpp"
@@ -45,10 +46,14 @@ IRONGS_BLOB(hw_pixel_uber_core2_interlock_hlsl)
 IRONGS_BLOB(hw_pixel_uber_core2_rop_hlsl)
 IRONGS_BLOB(hw_pixel_uber_core2_rop_blend_hlsl)
 IRONGS_BLOB(hw_pixel_uber_core2_q0_dxil)
+IRONGS_BLOB(hw_pixel_uber_core2_q2_dxil)
+IRONGS_BLOB(hw_pixel_uber_core2_q3_dxil)
 IRONGS_BLOB(hw_pixel_uber_core2_q5_dxil)
 IRONGS_BLOB(hw_pixel_uber_core2_q6_dxil)
 IRONGS_BLOB(hw_pixel_uber_core2_q7_dxil)
 IRONGS_BLOB(hw_pixel_uber_core2_interlock_q0_dxil)
+IRONGS_BLOB(hw_pixel_uber_core2_interlock_q2_dxil)
+IRONGS_BLOB(hw_pixel_uber_core2_interlock_q3_dxil)
 IRONGS_BLOB(hw_pixel_uber_core2_interlock_q5_dxil)
 IRONGS_BLOB(hw_pixel_uber_core2_interlock_q6_dxil)
 IRONGS_BLOB(hw_pixel_uber_core2_interlock_q7_dxil)
@@ -1314,12 +1319,14 @@ struct GpuDx12::Impl {
   // The uber shader at this session's scale: built in for every public scale with the default early tests.
   bool uber_dxil(bool withOrder, std::vector<std::uint8_t> &storage, Blob &out, std::string &error) {
     const std::uint32_t q = scale.IsWhole() ? 0u : scale.Q();
-    if (earlyOut && (q == 0 || (q >= 5 && q <= 7))) {
+    if (earlyOut && q != 1 && q != 4 && q <= 7) {
       if (withOrder) {
-        out = q == 0 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q0) : q == 5 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q5)
+        out = q == 0 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q0) : q == 2 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q2) : q == 3 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q3)
+              : q == 5 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q5)
               : q == 6 ? IRONGS_DXIL(hw_pixel_uber_core2_interlock_q6) : IRONGS_DXIL(hw_pixel_uber_core2_interlock_q7);
       } else {
-        out = q == 0 ? IRONGS_DXIL(hw_pixel_uber_core2_q0) : q == 5 ? IRONGS_DXIL(hw_pixel_uber_core2_q5)
+        out = q == 0 ? IRONGS_DXIL(hw_pixel_uber_core2_q0) : q == 2 ? IRONGS_DXIL(hw_pixel_uber_core2_q2) : q == 3 ? IRONGS_DXIL(hw_pixel_uber_core2_q3)
+              : q == 5 ? IRONGS_DXIL(hw_pixel_uber_core2_q5)
               : q == 6 ? IRONGS_DXIL(hw_pixel_uber_core2_q6) : IRONGS_DXIL(hw_pixel_uber_core2_q7);
       }
       return true;
@@ -1629,7 +1636,7 @@ bool GpuDx12::Init(const coregs::dx12::Handles &handles, RasterScale scale, floa
   s.full_barrier();
 
   if (!s.make_image(s.atlas, kAtlasSide, kAtlasSide, RasterScale(), error) ||
-      !s.make_image(s.display, s.scale.Size(640u), s.scale.Size(448u), RasterScale(), error)) return false;
+      !s.make_image(s.display, s.scale.AtLeast1x().Size(640u), s.scale.AtLeast1x().Size(448u), RasterScale(), error)) return false;
   s.variants.queue_known();
   s.ready = true;
   std::fprintf(stderr,
@@ -1829,8 +1836,8 @@ bool GpuDx12::Draw(const DrawBatch &batch, std::string &error) {
   }
   const RasterScale sc = frame->scale;
   const float shift = frame->scale == s.scale ? s.shift : 1.0f;
-  const std::int32_t limitX = static_cast<std::int32_t>(std::min(frame->width, s.scale.Size(2048u)));
-  const std::int32_t limitY = static_cast<std::int32_t>(std::min(frame->height, s.scale.Size(2048u)));
+  const std::int32_t limitX = static_cast<std::int32_t>(std::min(frame->width, s.scale.AtLeast1x().Size(2048u)));
+  const std::int32_t limitY = static_cast<std::int32_t>(std::min(frame->height, s.scale.AtLeast1x().Size(2048u)));
 
   // IN-442 and IN-494: a constant fill of rectangles as dispatches, or as clears when it is the whole target.
   if (batch.constantFill && s.computeFills && (!(ropPipeline && s.ropFills) || s.clearWhole)) {

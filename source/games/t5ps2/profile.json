@@ -25,8 +25,11 @@
   },
   "players_per_side": 1,
   "exe": {
-    "launcher": "Tekken 5 Rollback.exe",
-    "player": "ps2play.exe"
+    "launcher": "Start Tekken 5 Rollback.cmd",
+    "player": "ps2play.exe",
+    "removed": {
+      "Tekken 5 Rollback.exe": "19d8dde98b75322c1056e13ee3389fec9e498bbfed948cdb697cd5afe909178a"
+    }
   },
   "window_title": "TEKKEN 5",
   "colours": {

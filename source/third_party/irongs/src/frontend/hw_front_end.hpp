@@ -4,6 +4,7 @@
 // snapshots and the flush rules, auto-flush, transfers, VBlank and CLUT loads
 // (chapter 02, with chapter 07.3 for loads).
 // Written from the TASK-026 specification (docs/hw-renderer-spec) (clean room).
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: two sprite layers drawn in turn become two batches.
 #pragma once
 
 #include <functional>
@@ -226,6 +227,14 @@ private:
     std::vector<uint8_t> zeroMemory_;
 
     Batch batch_;
+    // Two sprite layers drawn in turn: Tekken Tag makes its displayed picture from 560 sprites of 64x8, each once without and
+    // once with blending, which would be 560 batches. The sprites of one layer that share no pixel with the pending ones of the
+    // other may trade places with them: both layers stay pending, `aside_` holds the one not in use, and the flush emits the
+    // layer that came first, then the other. Outside Kick `aside_` is only filled while `batch_` is.
+    Batch aside_;
+    bool asideFirst_ = false;
+    bool SwitchLayer();
+    bool LayerAllows(const Candidate& candidate) const;
     // IN-366: the vertex queue holds at most 3 vertices (strips keep 2, fans keep the centre and the last, lists and
     // sprites clear), so a fixed array replaces the vector. IN-455 (CPU survey R7): a ring over that array, so the
     // strip advance moves an index instead of copying the remaining vertices.

@@ -5,8 +5,8 @@ the stand-alone releases. The two titles need separate installations.
 
 | Release file in this tree | Packager input | Expected player archive |
 | --- | --- | --- |
-| [Tekken 5 Rollback](t5ps2/recomplauncher.json) | `games/t5ps2/recomplauncher.json` | `Tekken5-Rollback-v0.1.0-beta.2-Windows-x64.zip` |
-| [Tekken Tag Rollback](tag1/recomplauncher.json) | `games/tag1/recomplauncher.json` | `TekkenTag-Rollback-v0.1.0-beta.2-Windows-x64.zip` |
+| [Tekken 5 Rollback](t5ps2/recomplauncher.json) | `games/t5ps2/recomplauncher.json` | `Tekken5-Rollback-v0.1.0-beta.3-Windows-x64.zip` |
+| [Tekken Tag Rollback](tag1/recomplauncher.json) | `games/tag1/recomplauncher.json` | `TekkenTag-Rollback-v0.1.0-beta.3-Windows-x64.zip` |
 
 Before packaging, sync each release file to its packager input in the integrated
 tree. Compare with the launcher branch first so later interface changes are

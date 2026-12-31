@@ -52,7 +52,7 @@ Settings read_settings(std::string &notes) {
         s.resolution = v;
     }
     flag("PS2G_FULLSCREEN", s.fullscreen, notes);
-    choice("PS2G_ASPECT", s.aspect, {"4:3", "16:9"}, notes);
+    choice("PS2G_ASPECT", s.aspect, {"4:3", "16:9", "stretched"}, notes);
     flag("PS2G_VSYNC", s.vsync, notes);
     choice("PS2G_FILTER", s.filter, {"smooth", "sharp"}, notes);
     {
@@ -85,8 +85,8 @@ Settings read_settings(std::string &notes) {
     return s;
 }
 
-// The PS2 draws 448 lines. The renderer has whole steps and nothing below the PS2's own size, so "lowest" and
-// "lower" are the PS2's size; the named sizes are the first step that has at least that many lines.
+// The PS2 draws 448 lines; the named sizes are the first whole step that has at least that many lines. "lowest" and
+// "lower" draw the 3D part of the picture at a half and at three quarters of the PS2's size; the rest stays at 1x.
 int scale_of(const std::string &resolution, int screen_height, bool integrated) {
     const auto at_least = [](int lines) { return std::clamp((lines + 447) / 448, 1, 8); };
     if (resolution == "1080p") return at_least(1080);
@@ -94,6 +94,12 @@ int scale_of(const std::string &resolution, int screen_height, bool integrated) 
     if (resolution == "4k") return at_least(2160);
     if (resolution == "auto") return std::min(at_least(screen_height > 0 ? screen_height : 1080), integrated ? at_least(1080) : 5);
     return 1;
+}
+
+std::string scale_text(const std::string &resolution, int screen_height, bool integrated) {
+    if (resolution == "lowest") return "0.5";
+    if (resolution == "lower") return "0.75";
+    return std::to_string(scale_of(resolution, screen_height, integrated));
 }
 
 }

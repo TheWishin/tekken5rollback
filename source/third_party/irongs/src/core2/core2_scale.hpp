@@ -14,6 +14,7 @@
 // tiles the grid with no gap and no overlap. It is also what the rasteriser covers for an edge at N * q / 4, so uploads,
 // scissors, clears, copies and drawn rectangles agree on every pixel. With a whole scale s, First(N) = N * s exactly: the
 // rule every whole scale already followed.
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture.
 #pragma once
 
 #include <cstdint>
@@ -26,9 +27,12 @@ public:
 
     constexpr RasterScale() = default;
     static constexpr RasterScale Whole(std::uint32_t scale) { return RasterScale(4u * (scale == 0 ? 1u : scale)); }
-    static constexpr RasterScale Quarters(std::uint32_t quarters) { return RasterScale(quarters < 4u ? 4u : quarters); }
+    static constexpr RasterScale Quarters(std::uint32_t quarters) { return RasterScale(quarters < 2u ? 2u : quarters); }
 
     constexpr std::uint32_t Q() const { return q_; }
+    constexpr bool Below1x() const { return q_ < 4u; }  // a reduced 3D picture, see Renderer::SetScale
+    // The larger of this scale and the PS2's own: with a reduced 3D picture the display and most targets stay at 1x.
+    constexpr RasterScale AtLeast1x() const { return RasterScale(q_ < 4u ? 4u : q_); }
     constexpr bool Above1x() const { return q_ > 4u; }
     constexpr bool IsWhole() const { return (q_ & 3u) == 0u; }
     constexpr std::uint32_t Ceil() const { return (q_ + 3u) / 4u; }

@@ -21,6 +21,7 @@ import threading
 import time
 import zlib
 
+import disc_image
 import disc_probe
 from gameprofile import P
 
@@ -59,9 +60,11 @@ BELOW_NORMAL = 0x00004000 if os.name == "nt" else 0
 
 # ------------------------------------------------------------------ settings
 # key = PS2G_INTERNAL_RES value (notes/INTERFACES.md), English label
-# (the renderer draws nothing smaller than the PS2's own size, so no step below Native is offered)
+# lowest = half, lower = three quarters of the PS2's size, for the 3D part of the picture only
 RESOLUTIONS = [
     ("auto", "Auto"),
+    ("lowest", "Lowest"),
+    ("lower", "Low"),
     ("native", "Native"),
     ("1080p", "1080p"),
     ("1440p", "1440p"),
@@ -71,7 +74,7 @@ RES_LABEL = dict(RESOLUTIONS)
 RENDERERS = [("auto", "Auto"), ("vulkan", "Vulkan"), ("d3d12", "Direct3D 12"), ("d3d11", "Direct3D 11"),
              ("software", "Software (slow)")]
 RENDERER_LABEL = dict(RENDERERS)
-ASPECTS = ("4:3", "16:9")
+ASPECTS = ("4:3", "16:9", "stretched")
 FILTERS = ("sharp", "smooth")
 NETCODES = ("rollback", "delay")
 DELAYS = ("auto", "0", "1", "2", "3", "4")
@@ -143,7 +146,7 @@ def load_settings(path=None):
             pass
         s["_warning"] = "settings.json was damaged (%s); defaults are used, the old file is settings.json.bad" % e
     if RECOMPLAUNCHER and os.environ.get("PS2G_ISO"):
-        s["iso"] = os.environ["PS2G_ISO"]       # RecompLauncher's Play hands over the image it holds
+        s["iso"] = made_iso(os.environ["PS2G_ISO"])       # RecompLauncher's Play hands over the image it holds
     return clean_settings(s)
 
 
@@ -270,10 +273,10 @@ def find_isos():
     home = os.path.expanduser("~")
     ends = tuple("." + e for e in P.extensions)
     out = []
-    for d in (ROOT, os.path.join(home, "Downloads"), os.path.join(home, "Desktop"), os.path.join(home, "Documents")):
+    for d in (ROOT, os.path.join(ROOT, "disc"), os.path.join(home, "Downloads"), os.path.join(home, "Desktop"), os.path.join(home, "Documents")):
         try:
             for n in sorted(os.listdir(d)):
-                if n.lower().endswith(ends) and os.path.isfile(os.path.join(d, n)):
+                if n.lower().endswith(ends + (".bin",)) and os.path.isfile(os.path.join(d, n)):
                     out.append(os.path.join(d, n))
         except OSError:
             pass
@@ -300,12 +303,19 @@ def cloud_only(path):
 def scan_isos():
     """(right_images, other_images) of find_isos(): only an image proven to boot the profile's disc counts.
     A cloud-only file is not opened and not listed."""
-    right, others = [], []
+    right, others, copies = [], [], []
     for path in find_isos():
         if cloud_only(path):
             continue
+        if path.lower().endswith(".bin"):       # offered only when it is this disc; made into an ISO at the click
+            try:
+                if disc_image.probe(path) == (P.boot, P.iso_size):
+                    copies.append(path)
+            except disc_image.DiscImageError:
+                pass
+            continue
         (right if iso_disc_id(path) == P.boot else others).append(path)
-    return right, others
+    return right + copies, others
 
 
 def other_disc_text(found):
@@ -313,6 +323,22 @@ def other_disc_text(found):
     name = P.other_discs.get(found)
     what = "%s (%s)" % (name, disc_probe.serial(found)) if name else "another disc (%s)" % disc_probe.serial(found)
     return "This image is %s. Only %s is supported." % (what, P.disc)
+
+
+def usable_iso(path, progress=None, cancelled=None):
+    """The ISO of the file the player chose: a .cue or .bin becomes one in this folder's "disc" (an update keeps it).
+    disc_image.DiscImageError when that is not possible."""
+    if not disc_image.convertible(path):
+        return path
+    return disc_image.to_iso(path, os.path.join(ROOT, "disc"), P.iso_size, progress, cancelled)
+
+
+def made_iso(path):
+    """The ISO already made from this .cue or .bin, else the path itself. Never converts."""
+    try:
+        return usable_iso(path, cancelled=lambda: True)
+    except disc_image.DiscImageError:
+        return path
 
 
 def accept_iso(path):
@@ -378,6 +404,47 @@ def wine_version(nt=None):
     if nt is None:
         _WINE.append(found)
     return found
+
+
+def wine_fonts():
+    """Under Proton "Segoe UI" is drawn as Times New Roman. Arial is as wide; the game's loading page and the message
+    boxes use it from the next program start on (the launcher's own pages: theme.py)."""
+    import winreg
+    names = ("Segoe UI", "Segoe UI Semibold", "Segoe UI Light", "Segoe UI Semilight")
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, r"Software\Wine\Fonts\Replacements", 0, winreg.KEY_ALL_ACCESS) as key:
+        for name in names:
+            try:
+                now = winreg.QueryValueEx(key, name)[0]
+            except OSError:
+                now = ""
+            if now in ("", "Times New Roman"):
+                winreg.SetValueEx(key, name, 0, winreg.REG_SZ, "Arial")
+
+
+def linux_start(root=ROOT, run=subprocess.Popen):
+    """Under Wine / Proton: tell play-on-linux.sh that the launcher came up (a file in its log folder), and give the
+    script its execute bit again, which a file written by an update lacks. Under Windows: nothing. Nothing in here may
+    keep the launcher from opening."""
+    if not wine_version():
+        return False
+    logs = os.path.join(root, "logs", "launcher")
+    try:
+        wine_fonts()
+    except OSError:
+        pass                                    # only the look of a few texts
+    try:
+        os.makedirs(logs, exist_ok=True)
+        with open(os.path.join(logs, "linux-opened"), "w"):
+            pass
+    except OSError:
+        pass                                    # a read-only folder: the launcher says so itself
+    if os.path.isfile(os.path.join(root, "play-on-linux.sh")):
+        try:                                    # a relative name: no path to convert, no letters to quote
+            run(["start.exe", "/unix", "/bin/chmod", "755", "play-on-linux.sh"], cwd=root,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
+    return True
 
 
 # ------------------------------------------------------------------ the folder's parts (Build page)
@@ -714,41 +781,6 @@ def release_run_lock():
         pass
 
 
-# ------------------------------------------------------------------ the graphics card
-def present_cards():
-    """Vendor and device of every graphics card that Windows has running, such as [("1002", "744C")]. Empty when it
-    can't tell."""
-    display, present = "{4d36e968-e325-11ce-bfc1-08002be10318}", 0x300      # this device class, only what is there now
-    size = ctypes.c_ulong()
-    try:
-        cfg = ctypes.WinDLL("cfgmgr32")
-        if cfg.CM_Get_Device_ID_List_SizeW(ctypes.byref(size), display, present) or not 0 < size.value < 1 << 16:
-            return []
-        text = ctypes.create_unicode_buffer(size.value)
-        if cfg.CM_Get_Device_ID_ListW(display, text, size, present):
-            return []
-    except (AttributeError, OSError):
-        return []
-    return re.findall(r"VEN_([0-9A-F]{4})&DEV_([0-9A-F]{4})", text[:].upper())
-
-
-def amd_draws():
-    """True when the game will draw on an AMD card. With Vulkan, AMD's driver for Windows ended both games there: in the
-    first fight, and earlier while the launcher prepared the graphics. It fails on the small shaders which the renderer
-    builds for single effects beside its general ones. A PC with an NVIDIA card too draws on that one, unless the log of
-    the last game says otherwise."""
-    vendors = {vendor for vendor, _device in present_cards()}
-    if "1002" not in vendors:
-        return False
-    if "10DE" not in vendors:
-        return True
-    try:
-        with open(LAST_RUN_LOG, "rb") as f:
-            return b"vendor AMD (0x1002)" in f.read(1 << 16)
-    except OSError:
-        return False
-
-
 # ------------------------------------------------------------------ the game
 def game_env(s, base=None):
     """Environment for the player program with the player's options (notes/INTERFACES.md, prefix PS2G_)."""
@@ -765,8 +797,6 @@ def game_env(s, base=None):
     env["PS2G_FILTER"] = s["filter"]
     env["PS2G_AA"] = "fxaa" if s["aa"] else "off"
     env["PS2G_RENDERER"] = s["renderer"]
-    if s["renderer"] in ("auto", "vulkan") and amd_draws():
-        env.setdefault("COREGS_CORE2_SPECIALIZE", "0")      # only the general shaders: the same picture
     env["PS2G_VOLUME"] = str(s["volume"])
     env["PS2G_AUDIO_MUTE"] = "0" if s["sound"] else "1"
     env["PS2G_FPS"] = "1" if s["show_fps"] else "0"

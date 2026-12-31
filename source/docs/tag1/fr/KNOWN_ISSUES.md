@@ -1,4 +1,4 @@
-# Tekken Tag Rollback · Problèmes connus de la version 0.1.0-beta.2
+# Tekken Tag Rollback · Problèmes connus de la version 0.1.0-beta.3
 
 Teste un combat hors ligne avant de [jouer en ligne](ONLINE.md). Garde l’ISO en place.
 Ferme le jeu et copie le dossier `save/` en lieu sûr avant de remplacer la bêta.
@@ -25,17 +25,23 @@ Unknown ne peut pas être choisi en ligne. Panda, Alex, Tetsujin, Tiger Jackson 
 mais partagent dans le jeu la place de Kuma, Roger, Mokujin, Eddy et Devil : ces deux-là ne peuvent pas former
 une équipe.
 Vérifie le premier combattant et fais entrer son partenaire. En cas d’erreur, note les quatre choix dans l’ordre,
-les costumes, le terrain et ce qui est apparu à l’écran. Les parties complètes hors ligne, le déblocage
-de contenu et les vidéos restent à vérifier.
+les costumes, le terrain et ce qui est apparu à l’écran.
 
-**Direct3D 11 seul est trop lent.** Il te faut une carte graphique avec Vulkan ou Direct3D 12.
-Avec Direct3D 11, une image a pris de 42 à 72 millisecondes dans notre test, beaucoup trop pour un combat.
+Hors ligne, nous avons joué à tous les modes du menu, et à Arcade jusqu’à la vidéo de fin et au générique.
+La sauvegarde, le déblocage de contenu, Theater et Tekken Bowl fonctionnent. Nous n’avons pas vu la fin de chaque
+personnage, ni la Gallery avec tes propres images.
+
+**Direct3D 11 peut être plus lent.** Mieux vaut une carte graphique avec Vulkan ou Direct3D 12.
+Avec une carte NVIDIA, les combats tournent maintenant à 60 images par
+seconde dans notre test. Avec la petite puce graphique AMD d’un processeur, c’était environ 47.
 Laisse **Paramètres → Moteur de rendu** sur **Auto** : Direct3D 11 ne sert que si rien d’autre ne marche.
 
-Aucune configuration minimale n’a été confirmée pour des combats fluides. Si le jeu ralentit hors ligne,
-essaie la résolution native dans **Paramètres**.
+La configuration minimale de la [FAQ](FAQ.md) a été mesurée sur des configurations simulées, pas sur de vrais
+vieux PC. Si le jeu ralentit hors ligne, essaie la résolution interne native dans **Paramètres**, puis **Basse**
+ou **Minimale**. Ces deux choix ne réduisent que l’image 3D ; les barres de vie, les textes et les menus restent
+nets. Ils aident peu si c’est le processeur qui est trop lent.
 
-**16:9** étire l’image 4:3. Cette bêta n’a pas encore de vrai format large.
+**16:9 (vue élargie)** montre davantage l’arène des deux côtés pendant les combats. Les menus, les vidéos et les écrans de chargement restent en 4:3 avec des bandes noires. Dans certaines arènes, des morceaux de sol ou de ciel manquent sur les bords, car le jeu ne dessine pas ce qu’une image 4:3 ne montre pas. **16:9 (étiré)** étire l’image 4:3.
 
 ## En cas de problème
 

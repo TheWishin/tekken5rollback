@@ -21,7 +21,8 @@ class Signing(unittest.TestCase):
         self.base = Path(tmp.name)
         self.tree = self.base / "checkout"
         for name in ("launcher/updater.py", "launcher/release_sig.py", "release/sign_release.py",
-                     "games/t5ps2/profile.json", "games/tag1/profile.json"):
+                     "games/t5ps2/profile.json", "games/tag1/profile.json", "linux/linux_archive.py",
+                     "linux/play_on_linux.py", "linux/play-on-linux.sh"):
             (self.tree / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, self.tree / name)
         sys.path.insert(0, str(ROOT / "launcher"))
@@ -63,6 +64,24 @@ class Signing(unittest.TestCase):
         self.assertIn(reason, text)
         self.assertFalse((self.release / "SHA256SUMS").exists())
         self.assertFalse((self.release / "SHA256SUMS.sig").exists())
+
+    def test_the_linux_download_is_signed_too(self):
+        sys.path.insert(0, str(ROOT / "linux"))
+        import linux_archive
+        package = self.release / self.names[0]
+        with zipfile.ZipFile(package, "a") as zf:
+            zf.writestr(self.names[0].replace("-Windows-x64.zip", "") + "/play-on-linux.sh", "#!/usr/bin/env bash\n")
+        linux = self.release / linux_archive.name_for(package.name)
+        linux_archive.make(package, linux)
+        code, text = self.sign()
+        self.assertEqual(code, 0, text)
+        sums = (self.release / "SHA256SUMS").read_text("ascii")
+        self.assertEqual([line[66:] for line in sums.splitlines()], sorted(self.names + [linux.name]))
+        for name in ("SHA256SUMS", "SHA256SUMS.sig"):
+            (self.release / name).unlink()
+        with zipfile.ZipFile(package, "a") as zf:
+            zf.writestr(self.names[0].replace("-Windows-x64.zip", "") + "/new.txt", "changed after the archive")
+        self.refused("is not the Windows package")
 
     def test_signed(self):
         code, text = self.sign()

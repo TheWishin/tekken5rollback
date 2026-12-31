@@ -1,4 +1,4 @@
-# Tekken Tag Rollback · Known issues in 0.1.0-beta.2
+# Tekken Tag Rollback · Known issues in 0.1.0-beta.3
 
 Try a short offline fight before your first [online match](ONLINE.md). Keep the ISO in place after building. Close the game and back up the `save` folder before replacing the beta.
 
@@ -13,10 +13,10 @@ Try a short offline fight before your first [online match](ONLINE.md). Keep the 
 
 - Two people play online. Each controls both fighters on one team. Four separate players cannot join a single fight.
 - Unknown cannot be picked online. Panda, Alex, Tetsujin, Tiger Jackson and Angel have their own tile, but share a place in the game with Kuma, Roger, Mokujin, Eddy and Devil. Those two cannot form a team. Team order, costumes and stages still need testing in different combinations. Check the opening fighter and tag in your partner. If either looks wrong, record all four picks in order and what appeared.
-- A working VS match says little about the rest of the disc. Complete offline playthroughs, unlocks and movies remain unverified.
-- **Direct3D 11 alone is too slow.** You need a graphics card with Vulkan or Direct3D 12. With Direct3D 11 one picture took 42 to 72 milliseconds in our test, far too slow for a fight. Leave **Settings** → **Renderer** on **Auto**: it takes Direct3D 11 only when nothing else works.
-- There is no verified minimum PC for smooth fights. If the game runs slowly offline, try **Settings** → **Internal resolution** → **Native**.
-- **16:9** stretches the 4:3 picture. This beta has no real widescreen view yet.
+- Offline we played every mode of the menu, Arcade up to the ending movie and the credits. Saving, unlocking, the Theater and Tekken Bowl work. We have not seen every fighter's ending, nor the Gallery with pictures of your own.
+- **Direct3D 11 can be slower.** A graphics card with Vulkan or Direct3D 12 is the better choice. With an NVIDIA card, fights now run at 60 frames per second in our test. With the small AMD graphics unit inside a processor they ran at about 47. Leave **Settings** → **Renderer** on **Auto**: it takes Direct3D 11 only when nothing else works.
+- The minimum PC in the [FAQ](FAQ.md) was measured on stand-ins, not on real old PCs. If the game runs slowly offline, try **Settings** → **Internal resolution** → **Native**, then **Low** or **Lowest**. These two make only the 3D picture coarser; life bars, text and menus stay sharp. They help little when the processor is the slow part.
+- **16:9 (wider view)** shows more of the stage at both sides during fights. Menus, videos and loading screens stay 4:3 with black bars. On some stages, pieces of the floor or the sky are missing at the edges, because the game does not draw what a 4:3 picture cannot show. **16:9 (stretched)** stretches the 4:3 picture.
 
 ## If a match goes wrong
 

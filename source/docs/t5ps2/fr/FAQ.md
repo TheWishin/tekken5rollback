@@ -4,14 +4,27 @@
 
 Il te faut Windows x64, un dossier où tu peux écrire et une ISO de ton disque original
 **Tekken 5 USA (SLUS-21059 v1.00)**. Utilise le ZIP pour les joueurs, qui contient les outils.
-L’archive des sources sert au développement. La configuration minimale pour jouer sans ralentissement
-reste à déterminer. [Fais un essai hors ligne](QUICKSTART.md).
+L’archive des sources sert au développement.
+
+**Minimum :** un processeur à 2 cœurs et 4 threads, et une carte graphique avec Vulkan 1.2 ou Direct3D 12
+(niveau de fonctionnalité 12_0). Le jeu démarre aussi avec une carte limitée à Direct3D 11 (niveau 11_0).
+Choisis la résolution interne native.
+
+**Recommandé :** 4 cœurs et 8 threads, et une carte graphique dédiée pour le 1080p ou plus.
+
+Ces valeurs ont été mesurées sur des configurations simulées : des parties d’un Ryzen 9 7950X, pas de vrais
+vieux PC. Avec 4 threads, les combats hors ligne en résolution native tournaient à 60 images par seconde ; avec
+2 threads, à 60. La petite puce graphique de ce processeur tenait aussi 60 en natif avec 8 threads,
+mais seulement 20 en 1080p. Les anciens processeurs sont plus lents par cœur :
+[fais d’abord un essai hors ligne](QUICKSTART.md).
 
 ## Comment vérifier mon ISO ?
 
 Vérifie qu’il s’agit de la version USA sur PS2. Dark Resurrection est un autre jeu.
 La taille exacte est de **4 483 547 136 octets**. Ouvre PowerShell dans le dossier de l’image
 et remplace `disc.iso` par le nom de ton fichier dans cette commande de lecture.
+
+Une copie BIN/CUE convient aussi : choisissez le fichier `.cue` ou `.bin` et le launcher crée l’ISO lui-même.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath '.\disc.iso'
@@ -44,7 +57,7 @@ Un ID de compilation identique ne garantit pas la synchronisation sur tous les p
 
 Clique sur **Rechercher des mises à jour** en haut du lanceur. La recherche ne part que si tu cliques.
 La mise à jour est téléchargée, vérifiée et installée, puis le lanceur se rouvre. Les sauvegardes, les commandes,
-les réglages, la connexion et l’ISO sont conservés. Il faut parfois cliquer encore une fois sur **BUILD GAME**.
+les réglages, la connexion et l’ISO sont conservés. Il faut parfois cliquer encore une fois sur **COMPILER LE JEU**.
 Si une mise à jour échoue, ta version continue de fonctionner : réessaie plus tard. Si le lanceur ne revient pas,
 ouvre de nouveau le programme. Il termine la mise à jour ou remet la version précédente.
 

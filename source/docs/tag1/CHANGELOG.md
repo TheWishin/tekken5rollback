@@ -1,5 +1,20 @@
 # Tekken Tag Rollback · Changelog
 
+## 0.1.0-beta.3
+
+Fights show more, slow PCs get more help, and several faults are gone.
+
+- A BIN/CUE copy works, too: choose the `.cue` or `.bin` file and the launcher makes the ISO itself.
+- **Linux and Steam Deck (new):** the package now starts on Linux, too: run `play-on-linux.sh`. You can meet Windows players online. We have tested it on one Ubuntu system without a real graphics card, so please tell us how it runs for you: [Linux and Steam Deck](LINUX.md).
+- **Both players need 0.1.0-beta.3** for an online match. After the update, build the game once again: **Build → BUILD GAME**. Saves and settings stay.
+- **16:9 (wider view)** now shows more of the stage at both sides of a fight. In 0.1.0-beta.1, 16:9 only stretched the picture; that one is still there as **16:9 (stretched)**. **F9** switches between 4:3 and 16:9 in the game. 4:3 stays the default.
+- For slow PCs, **Settings → Internal resolution** has two new choices, **Low** and **Lowest**. The FAQ names a minimum and a recommended PC.
+- Fights need less work from the graphics card. With Direct3D 11 the game is much faster now, but Vulkan or Direct3D 12 remain the better choice.
+- **Practice:** the open command list no longer slows the game down.
+- **AMD graphics cards:** the fault in the first fight is now repaired in the game itself.
+- The game now says so when it is already open, and when a damaged memory card file was put aside.
+- **Launcher:** on some PCs it closed by itself when a controller was connected and you opened the online page. An old part of Windows crashed there; the launcher no longer uses it.
+
 ## 0.1.0-beta.2
 
 A small update. The game itself has not changed.

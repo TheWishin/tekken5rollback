@@ -19,7 +19,7 @@ Cada tecla de una misma fila funciona por separado. Los números entre paréntes
 | L2, R2 | L2, R2 | LT, RT | Mayús izquierda y derecha |
 | L3, R3 | Pulsar la palanca correspondiente | Pulsar la palanca correspondiente | Sin asignar |
 
-En la ventana del juego, Esc equivale a Círculo. F11 o Alt+Enter alternan entre ventana y pantalla completa. Haz clic en la ventana si el teclado deja de responder.
+En la ventana del juego, Esc equivale a Círculo. F11 o Alt+Enter alternan entre ventana y pantalla completa. F9 alterna entre la imagen 4:3 y la vista 16:9 más amplia, también durante un combate. Haz clic en la ventana si el teclado deja de responder.
 
 ## Cambiar de luchador
 

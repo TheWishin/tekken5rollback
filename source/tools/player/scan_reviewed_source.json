@@ -726,6 +726,16 @@
    "kind": "words",
    "hex": "706f73736962696c652073616c7661726520",
    "what": "Common words of our own or the base project's text (host/play/menu_text.hpp); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "61757665676172646520737572206c6120",
+   "what": "Common words of our own text (docs/t5ps2/fr/KNOWN_ISSUES.md); the disc's program has the same words in a message."
+  },
+  {
+   "kind": "words",
+   "hex": "7420697320616c7265616479206f7065",
+   "what": "Common words of our own text (docs/t5ps2/CHANGELOG.md); the disc's program has the same words in a message."
   }
  ]
 }

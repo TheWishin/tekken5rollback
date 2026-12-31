@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 GT4Recomp contributors.
 // Written from the TASK-026 specification (docs/hw-renderer-spec) (clean room).
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: two sprite layers drawn in turn become two batches.
 #include "hw_front_end.hpp"
 #include "config/irongs_config.hpp"
 
@@ -143,6 +144,12 @@ TransferHooks FrontEnd::MakeTransferHooks() {
         if (batch_.Empty()) {
             return;
         }
+        if (!aside_.Empty()) {  // BatchTouches knows one batch
+            inTransferHook_ = true;
+            FlushBatch(FlushReason::Transfer);
+            inTransferHook_ = false;
+            return;
+        }
         if (BatchTouches(commit.dbp, FootprintBlocks(commit.dbw, commit.dsay + commit.rrh), true)) {
             counters_.Add(Counter::TransferOverlapFlushes);
             inTransferHook_ = true;
@@ -157,6 +164,12 @@ TransferHooks FrontEnd::MakeTransferHooks() {
         if (batch_.Empty()) {
             return;
         }
+        if (!aside_.Empty()) {
+            inTransferHook_ = true;
+            FlushBatch(FlushReason::Transfer);
+            inTransferHook_ = false;
+            return;
+        }
         const bool touches =
             BatchTouches(move.sbp, FootprintBlocks(move.sbw, move.ssay + move.rrh), false) ||
             BatchTouches(move.dbp, FootprintBlocks(move.dbw, move.dsay + move.rrh), true);
@@ -169,6 +182,12 @@ TransferHooks FrontEnd::MakeTransferHooks() {
     };
     hooks.beforeRead = [this](const LocalToHostSetup& setup) {
         if (batch_.Empty()) {
+            return;
+        }
+        if (!aside_.Empty()) {  // BatchTouches knows one batch
+            inTransferHook_ = true;
+            FlushBatch(FlushReason::Transfer);
+            inTransferHook_ = false;
             return;
         }
         if (BatchTouches(setup.sbp, FootprintBlocks(setup.sbw, setup.ssay + setup.rrh), false)) {
@@ -387,7 +406,9 @@ void FrontEnd::OnTex0Write(uint32_t contextIndex) {
             if (Tme(batch_.state.effectivePrim) && IsIndexedPsm(tex0::Psm(snapCtx.tex0))) {
                 flush = true;
             }
-            if (BatchTouches(write.cbp, 4, false)) {
+            const clut::LoadSpan source = clut::SpanOfLoad(write);
+            if (!aside_.Empty() ||
+                (write.csm == 0 ? BatchTouches(write.cbp, 4, false) : BatchTouches(source.begin, source.count, false))) {
                 flush = true;
             }
         }
@@ -409,10 +430,10 @@ void FrontEnd::OnTex0Write(uint32_t contextIndex) {
             FlushBatch(FlushReason::ClutLoad);
         }
         if (beforeLocalRead_) {
-            // CSM1 palettes sit in one page from CBP (a second page covers an unaligned CBP); CSM2 reads a
-            // TEXCLUT row anywhere in a CBW-wide buffer, so the whole memory is reported (rare in the game).
-            const BlockRange range = write.csm == 0 ? BlockRange{write.cbp & ~31u, 64u} : BlockRange{0u, kBlocksTotal};
-            beforeLocalRead_(range);
+            // CSM1 palettes sit in one page from CBP (a second page covers an unaligned CBP); CSM2 reads the pages of
+            // its TEXCLUT row. Reporting the whole memory for CSM2 made every such load read all drawn targets back.
+            const clut::LoadSpan source = clut::SpanOfLoad(write);
+            beforeLocalRead_(BlockRange{source.begin, source.count});
         }
         if (!inTransferHook_) {
             transfers_.CommitPending(TransferReason::ClutLoad);
@@ -564,7 +585,9 @@ void FrontEnd::Kick(const GifKick& kick) {
             // answered "no flush", it would answer the same.
             if (!options_.fastPaths || flushDecisionStale_) {
                 if (const std::optional<FlushReason> reason = DecideFlush()) {
-                    FlushBatch(*reason);
+                    if (*reason != FlushReason::PrimChanged || !kick.drawing || !SwitchLayer()) {
+                        FlushBatch(*reason);
+                    }
                 } else {
                     flushDecisionStale_ = false;
                 }
@@ -588,11 +611,17 @@ void FrontEnd::Kick(const GifKick& kick) {
 
     Candidate candidate;
     if (!BuildCandidate(type, candidate)) {
+        if (batch_.Empty() && !aside_.Empty()) {  // the new layer has no sprite yet: the next vertex asks again
+            std::swap(batch_, aside_);
+        }
         return;  // not enough vertices yet
     }
 
     PixelRect rect;
     const bool drawable = kick.drawing && ShouldDraw(candidate, type, contextIndex, rect);
+    if (!aside_.Empty() && (!drawable || !LayerAllows(candidate))) {
+        FlushBatch(FlushReason::PrimChanged);
+    }
     if (drawable) {
         if (!batch_.Empty() && AutoflushWanted(candidate, type)) {
             counters_.Add(Counter::AutoflushSplits);
@@ -1201,12 +1230,104 @@ void FrontEnd::E4CensusAt(FlushReason reason) {
     e4GroupArea_ += (1ull << tex0::Tw(live.tex0)) << tex0::Th(live.tex0);
 }
 
+namespace {
+
+// Do two sprites share a pixel, at any resolution? Their edges as the 12.4 coordinates give them, half open.
+bool SpritesMeet(const Vertex& a0, const Vertex& a1, const Vertex& b0, const Vertex& b1) {
+    return std::min(a0.x4, a1.x4) < std::max(b0.x4, b1.x4) && std::min(b0.x4, b1.x4) < std::max(a0.x4, a1.x4) &&
+           std::min(a0.y4, a1.y4) < std::max(b0.y4, b1.y4) && std::min(b0.y4, b1.y4) < std::max(a0.y4, a1.y4);
+}
+
+constexpr size_t kLayerSprites = 1024;  // of the other layer: every new sprite is compared with each of them
+
+}  // namespace
+
+// The pending batch no longer fits the registers. True when they only ask for the other layer of a pair: the pending batch is
+// put aside and `batch_` is that layer (empty when it is new).
+bool FrontEnd::SwitchLayer() {
+    static const bool wanted = [] {
+        const char* v = ::irongs::config::Raw(::irongs::config::Switch::COREGS_FRONTEND_LAYERS);
+        return v == nullptr || std::string(v) != "0";
+    }();
+    if (!wanted || !options_.fastPaths || batch_.cls != PrimClass::Sprite || !batch_.paletteSegments.empty()) {
+        return false;
+    }
+    const uint64_t prim = registers_.EffectivePrim();
+    constexpr uint64_t kBlend = uint64_t{1} << primbit::kAbe;
+    if (((prim ^ batch_.state.effectivePrim) & 0x7FFu) != kBlend || !Tme(prim) || !Fst(prim)) {
+        return false;
+    }
+    if (!aside_.Empty()) {
+        std::swap(batch_, aside_);
+        if (DecideFlush()) {  // other registers changed as well
+            std::swap(batch_, aside_);
+            return false;
+        }
+        asideFirst_ = !asideFirst_;
+        return true;
+    }
+    // Colour alone, from a true colour texture somewhere else: nothing depends on the order but the pixels both layers share.
+    const ContextRegs& ctx = batch_.state.ctx;
+    const uint32_t texture = tex0::Psm(ctx.tex0), target = frame::Psm(ctx.frame);
+    if (texture > 1u || target > 1u || test::Ate(ctx.test) != 0u || test::Date(ctx.test) != 0u ||
+        zbuf::Zmsk(ctx.zbuf) == 0u || (test::Zte(ctx.test) != 0u && test::Ztst(ctx.test) != kZtstAlways) ||
+        tex0::Tbp0(ctx.tex0) == frame::Fbp(ctx.frame) * kBlocksPerPage || tex1::Mxl(ctx.tex1) != 0u ||
+        (batch_.state.env.scanmsk & 2u) != 0u) {
+        return false;
+    }
+    batch_.state.effectivePrim ^= kBlend;
+    const bool same = !DecideFlush();
+    batch_.state.effectivePrim ^= kBlend;
+    if (!same) {
+        return false;
+    }
+    std::swap(batch_, aside_);
+    batch_.Clear();
+    asideFirst_ = true;
+    return true;
+}
+
+// May the sprite join `batch_` although the batch emitted after it was drawn before it?
+bool FrontEnd::LayerAllows(const Candidate& candidate) const {
+    if (candidate.count != 2u || aside_.vertices.size() > 2u * kLayerSprites) {
+        return false;
+    }
+    // Neither layer may draw into what the other one reads. The rows the sprite reads, as the GS samples them.
+    const ContextRegs& ctx = aside_.state.ctx;
+    const Vertex &a = candidate.vertices[0], &b = candidate.vertices[1];
+    if (b.y4 <= a.y4 || b.v < a.v || clampreg::Wmt(ctx.clamp) > 1u) {
+        return false;
+    }
+    const int64_t lastRow = ((static_cast<int64_t>(b.y4) + 15) >> 4) - 1;
+    const int64_t lastV = a.v + (lastRow * 16 - a.y4) * static_cast<int64_t>(b.v - a.v) / (b.y4 - a.y4);
+    const uint32_t rows = static_cast<uint32_t>(std::max<int64_t>((lastV + 8) >> 4, 0)) + 1u;  // the lower one of a bilinear pair
+    const uint32_t texture = tex0::Tbp0(ctx.tex0), target = frame::Fbp(ctx.frame) * kBlocksPerPage;
+    if (rows > (1u << tex0::Th(ctx.tex0)) ||
+        (texture < target ? texture + FootprintBlocks(tex0::Tbw(ctx.tex0), rows) > target
+                          : target + FootprintBlocks(frame::Fbw(ctx.frame), static_cast<uint32_t>(BitRange(ctx.scissor, 48, 58)) + 1u) > texture)) {
+        return false;
+    }
+    if (asideFirst_) {
+        return true;
+    }
+    for (size_t i = 0; i + 1u < aside_.vertices.size(); i += 2u) {
+        if (SpritesMeet(candidate.vertices[0], candidate.vertices[1], aside_.vertices[i], aside_.vertices[i + 1u])) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void FrontEnd::FlushBatch(FlushReason reason) {
     if (flushing_) {
         return;
     }
     E4CensusAt(reason);
     flushing_ = true;
+    if (!aside_.Empty() && asideFirst_) {
+        EmitBatch(aside_, reason);
+        aside_.Clear();
+    }
     if (!batch_.Empty()) {
         const bool textured = Tme(batch_.state.effectivePrim);
         EmitBatch(batch_, reason);
@@ -1215,6 +1336,10 @@ void FrontEnd::FlushBatch(FlushReason reason) {
         }
     }
     batch_.Clear();
+    if (!aside_.Empty()) {
+        EmitBatch(aside_, reason);
+        aside_.Clear();
+    }
     if (!inTransferHook_) {
         transfers_.CommitPending(TransferReason::BatchFlush);
     }
@@ -1370,6 +1495,7 @@ void FrontEnd::VBlank(const BlockRange* displays, size_t count) {
 void FrontEnd::ResetGs() {
     batch_.Clear();
     batch_ = Batch{};
+    aside_ = Batch{};
     queue_.clear();
     registers_.Reset();
     flushDecisionStale_ = true;

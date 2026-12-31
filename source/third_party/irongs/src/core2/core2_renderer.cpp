@@ -2,6 +2,7 @@
 // Copyright (c) 2026 João Alano and GT4Recomp contributors.
 // Written from docs/hw-renderer-spec/CORE2-SPEC.md and CORE2-DESIGN.md (TASK-027 core rewrite), clean room
 // (decision 0070). Section numbers in comments refer to CORE2-SPEC.
+// Changed on 2026-12-30 for Tekken 5 Rollback and Tekken Tag Rollback: internal resolutions of 0.5 and 0.75 for the 3D picture.
 
 #include "core2_renderer.hpp"
 #include "config/irongs_config.hpp"
@@ -277,6 +278,11 @@ struct Target {
     BufferView view{0, 0, Psm::Ct32};  // base, width and the format of its last draw
     ImageId image = kNoImage;
     std::uint32_t width = 0, height = 0;  // native size of its image
+    // Reduced 3D picture: `image` is the one in use, `spare` the same target at the other scale (kNoImage: never needed).
+    ImageId spare = kNoImage;
+    bool reduced = false;                 // `image` is the small one
+    bool sharp = false;                   // the 2D part of the picture began: 1x until the next clear
+    std::uint64_t sameDraw = ~std::uint64_t{0}, sameChanges = 0;  // a clear went into both images at this draw
     PixelRect valid;                      // content that is defined
     PixelRect drawn;                      // drawn since the last readback
     std::vector<Dirty> dirty;             // newer in GS memory than in the image
@@ -473,6 +479,14 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
 #endif
     GsDevice *gpu_ = &vk_;  // the one Init was called for: everything else goes through it
     RasterScale scale_;
+    // A scale below 1x: scale_ stays 1x (display, menus, films, 2D) and only the 3D part of a wide picture is drawn into
+    // small images of this scale (ChooseSize).
+    bool low_ = false;
+    RasterScale deviceScale_;
+    float deviceShift_ = 1.0f;
+    std::vector<gpu::GpuVertex> resizeVertices_;
+    std::vector<gpu::GpuDraw> resizeDraws_;
+    std::uint64_t sizeCopies_ = 0, reducedBatches_ = 0, fullBatches_ = 0;
     float shift_ = 1.0f;
     bool failed_ = false;
     std::string failure_;
@@ -894,22 +908,25 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
                           static_cast<std::uint32_t>(tex0::Csa(tex0))) != 0) {
             return false;
         }
-        const BlockSpan span{write.cbp & ~31u, 64u};  // the range SetBeforeLocalRead reports for a CSM1 load
+        const clut::LoadSpan source = clut::SpanOfLoad(write);  // the range SetBeforeLocalRead reports for this load
+        const BlockSpan span{source.begin, source.count};
         for (const Target &t : targets_) {
             if (t.alive && !t.drawn.Empty() && SpansOverlap(TargetSpan(t, t.drawn), span)) return false;
         }
         clutSpanClear_ = true;
         clutSpanClearBegin_ = span.begin;
+        clutSpanClearCount_ = span.count;
         return true;
     }
 
-    // TASK-168b: the CSM1 span (64 blocks from clutSpanClearBegin_) of the CLUT load PaletteSegmentAllowed just let start a
+    // TASK-168b: the span (clutSpanClearCount_ blocks from clutSpanClearBegin_) of the CLUT load PaletteSegmentAllowed just let start a
     // palette segment: no drawn target meets it. The front end calls SetBeforeLocalRead for that load right after the hook
     // (nothing changes the targets in between), and with no drawn target there that callback has nothing to read back or
     // load on the GPU, so it skips its own walk of the targets (about 0.3 us each, once per kept load). It clears the mark,
     // and so does OnClutLoaded.
     mutable bool clutSpanClear_ = false;
     mutable std::uint32_t clutSpanClearBegin_ = 0;
+    mutable std::uint32_t clutSpanClearCount_ = 0;
 
     // TASK-168: the consumers that take one palette per batch get a batch's segments one by one, as the CLUT-load flushes
     // gave them: texture replacement (chapter 11 keys a texture by its palette) and the game's tone sequence (7.2: ToneHook
@@ -1010,7 +1027,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
             ScopedUs clutTimer(clock_, &PhaseTimes::clut);
             times_.clutLoads += 1;
             // TASK-168b: the palette segment hook found no drawn target over this load's span a moment ago.
-            const bool clear = clutSpanClear_ && range.begin == clutSpanClearBegin_ && range.count == 64u;
+            const bool clear = clutSpanClear_ && range.begin == clutSpanClearBegin_ && range.count == clutSpanClearCount_;
             clutSpanClear_ = false;
             if (clear) return;
             const BlockSpan span{range.begin, range.count};
@@ -1209,7 +1226,8 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
         std::string error;
         if (fromTarget) {
             // An upload committed before the copy may have replaced the target: look again.
-            const BlockSpan span{write.cbp & ~31u, 64u};
+            const clut::LoadSpan source = clut::SpanOfLoad(write);
+            const BlockSpan span{source.begin, source.count};
             if (Target *target = ClutSourceTarget(span)) {
                 if (!gpuClutMirror_) {
                     // The GPU CLUT starts as the CPU unit's buffer (every halfword correct but the ones this load writes).
@@ -2236,6 +2254,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
                 lost = std::max(lost, t.lastDraw);
             }
         }
+        if (t.spare != kNoImage) gpu_->DestroyImage(t.spare);
         gpu_->DestroyImage(t.image);
         t = Target{};
     }
@@ -2284,13 +2303,181 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
         const std::uint32_t newHeight =
             std::min(maxSide, std::max(t.height, (height + pageRows - 1u) / pageRows * pageRows));
         std::string error;
-        if (!gpu_->GrowImage(t.image, newWidth, newHeight, error)) {
+        if (!gpu_->GrowImage(t.image, newWidth, newHeight, error) ||
+            (t.spare != kNoImage && !gpu_->GrowImage(t.spare, newWidth, newHeight, error))) {
             Fail(error);
             return false;
         }
         t.width = newWidth;
         t.height = newHeight;
         stats.targetsGrown++;
+        return true;
+    }
+
+    // ---- The reduced 3D picture (COREGS_HW_SCALE=0.5 or 0.75) ----
+    // A wide target has a 1x image and, once 3D is drawn into it, a small one. The 3D batches of a picture go into the small
+    // pair of colour and depth; the first 2D batch after them (a life bar, text) enlarges the colour to the 1x image and the
+    // picture stays there until its next clear. A clear goes into both, so the usual picture costs one enlargement. Every
+    // image knows its own scale, so readbacks, texture reads and palettes work with whichever is in use.
+    bool NeedSpare(Target &t) {
+        if (t.spare != kNoImage) return true;
+        std::string error;
+        t.spare = gpu_->CreateImage(t.width, t.height, !t.reduced, error);
+        if (t.spare == kNoImage) Fail(error);
+        return t.spare != kNoImage;
+    }
+
+    void SwapSize(Target &t) {
+        std::swap(t.image, t.spare);
+        t.reduced = !t.reduced;
+    }
+
+    static bool SameInBoth(const Target &t) { return t.sameDraw == t.lastDraw && t.sameChanges == t.imageChanges; }
+
+    // Makes the image of the other scale the one in use, with the same content.
+    bool Resize(Target &t) {
+        if (!NeedSpare(t)) return false;
+        const PixelRect area = Intersect(t.valid, PixelRect{0, 0, static_cast<std::int32_t>(t.width) - 1,
+                                                            static_cast<std::int32_t>(t.height) - 1});
+        if (!area.Empty() && !SameInBoth(t)) {
+            ++sizeCopies_;
+            if (!(IsDepthClass(t.cls) ? ResizeDepth(t, area) : ResizeColour(t, area))) return false;
+        }
+        SwapSize(t);
+        return true;
+    }
+    bool FullSize(Target &t) { return !t.reduced || Resize(t); }
+
+    // Colour: one bilinear sprite. The pixel at X takes the texel centre at X + 1/2, at either scale.
+    bool ResizeColour(Target &t, const PixelRect &area) {
+        namespace gf = gpu::gpufield;
+        DrawBatch draw;
+        draw.frame = t.spare;
+        draw.texture = t.image;
+        auto &f = draw.state.fields;
+        const bool half = t.cls == FormatClass::Colour16;
+        f[gf::Format] = half ? 2u : 0u;
+        f[gf::TexelKind] = half ? 1u : 0u;
+        f[gf::Ta1] = 128u;
+        f[gf::Atst] = 1u;
+        f[gf::Ztst] = 1u;
+        f[gf::Zmsk] = 1u;
+        f[gf::Colclamp] = 1u;
+        f[gf::TexOn] = 1u;
+        f[gf::Tfx] = 1u;  // the texel as it is
+        f[gf::Tcc] = 1u;
+        f[gf::TexFst] = 1u;
+        f[gf::TexLinear] = 1u;
+        f[gf::WrapS] = f[gf::WrapT] = 2u;  // never past the defined pixels
+        f[gf::WrapMinS] = static_cast<std::uint32_t>(area.x0);
+        f[gf::WrapMaxS] = static_cast<std::uint32_t>(area.x1);
+        f[gf::WrapMinT] = static_cast<std::uint32_t>(area.y0);
+        f[gf::WrapMaxT] = static_cast<std::uint32_t>(area.y1);
+        f[gf::TexLog2W] = f[gf::TexLog2H] = 10u;
+        const auto corner = [](std::int32_t x, std::int32_t y) {
+            gpu::GpuVertex v{};
+            v.rgba[0] = v.rgba[1] = v.rgba[2] = v.rgba[3] = 128;
+            v.q = 1.0f;
+            v.x = static_cast<std::uint16_t>(x * 16);
+            v.y = static_cast<std::uint16_t>(y * 16);
+            v.u = static_cast<std::uint16_t>(x * 16 + 8);
+            v.v = static_cast<std::uint16_t>(y * 16 + 8);
+            return v;
+        };
+        const std::int32_t x1 = area.x1 + 1, y1 = area.y1 + 1;
+        resizeVertices_ = {corner(area.x0, area.y0), corner(x1, area.y0), corner(area.x0, y1),
+                           corner(x1, area.y0), corner(area.x0, y1), corner(x1, y1)};
+        gpu::GpuDraw d;
+        d.count = 6;
+        d.x0 = area.x0, d.y0 = area.y0, d.x1 = area.x1, d.y1 = area.y1;
+        resizeDraws_.assign(1, d);
+        draw.vertices = &resizeVertices_;
+        draw.draws = &resizeDraws_;
+        std::string error;
+        if (gpu_->Draw(draw, error)) return true;
+        Fail(error);
+        return false;
+    }
+
+    // Depth: through its own words in the GLM (they are this target's to write), the nearest pixel.
+    bool ResizeDepth(Target &t, const PixelRect &area) {
+        const Psm layout = MaterializeLayout(t);
+        const BufferView view{t.view.basePointer, t.view.bufferWidth, layout};
+        const BlockSpan span = SpanOfRect(view, area);
+        if (!MakeGlmCurrent(span, true)) return false;
+        std::string error;
+        if (!gpu_->MaterializeTarget(t.image, static_cast<std::uint32_t>(layout), t.view.basePointer, t.view.bufferWidth, area.x0,
+                                     area.y0, area.x1, area.y1, t.fullWordWritten, error)) {
+            Fail(error);
+            return false;
+        }
+        ++glmWriteSequence_;
+        ForEachPageOfSpan(SpanOfRect(t.view, area), [&](std::uint32_t page) {
+            if (t.lastDraw < glmPageNewest_[page]) {
+                glmPageWrong_[page] = glmWriteSequence_;
+            } else {
+                glmPageNewest_[page] = t.lastDraw;
+            }
+        });
+        t.readOnGpu = true;
+        if (!gpu_->PatchFromGlm(t.spare, t.view.basePointer, t.view.bufferWidth, static_cast<std::uint32_t>(layout), area.x0,
+                                area.y0, area.x1, area.y1, 0xFFFFFFFFu, error)) {
+            Fail(error);
+            return false;
+        }
+        return true;
+    }
+
+    // Do the rectangles of a sprite batch fill the batch's rectangle (a clear drawn in strips)?
+    static bool Tiles(const writeback::BatchTranslation &t) {
+        std::int64_t area = 0;
+        for (const gpu::GpuDraw &d : t.draws) area += static_cast<std::int64_t>(d.x1 - d.x0 + 1) * (d.y1 - d.y0 + 1);
+        return area >= static_cast<std::int64_t>(t.rect.x1 - t.rect.x0 + 1) * (t.rect.y1 - t.rect.y0 + 1);
+    }
+
+    // Which size this batch is drawn at; both targets of a draw have the same one.
+    bool ChooseSize(const Batch &batch, const writeback::BatchTranslation &t, Target &frame, Target *depth, bool &clearBoth) {
+        namespace gf = gpu::gpufield;
+        const auto &f = t.state.fields;
+        bool small = frame.reduced;
+        if (t.frameView.bufferWidth < 8u) {
+            small = false;
+        } else {
+            const PixelRect all = depth ? Union(frame.valid, depth->valid) : frame.valid;
+            const bool covers = t.rect.x0 <= all.x0 && t.rect.y0 <= all.y0 && t.rect.x1 >= all.x1 && t.rect.y1 >= all.y1;
+            const bool whole = covers && !t.hasTexture && batch.cls == PrimClass::Sprite && t.rect.x1 - t.rect.x0 >= 400;
+            if (whole && f[gf::BlendOn] == 0 && f[gf::FogOn] == 0 && f[gf::DateOn] == 0 && f[gf::Ate] == 0 &&
+                (f[gf::Ztest] == 0 || f[gf::Ztst] == 1u) && Tiles(t)) {
+                // A clear: what it overwrites needs no copy; a lane it leaves alone does.
+                const bool depthWritten = depth && f[gf::Zmsk] == 0;
+                const bool colourWhole = f[gf::Fbmsk] == 0;
+                frame.sharp = false;
+                if (frame.reduced && !(colourWhole ? NeedSpare(frame) : FullSize(frame))) return false;
+                if (depth && depth->reduced && !(depthWritten ? NeedSpare(*depth) : FullSize(*depth))) return false;
+                if (frame.reduced) SwapSize(frame);
+                if (depth && depth->reduced) SwapSize(*depth);
+                clearBoth = colourWhole && (!depth || depthWritten) && NeedSpare(frame) && (!depth || NeedSpare(*depth));
+                return !failed_;
+            }
+            bool flat = true;
+            if (batch.cls == PrimClass::Triangle) {  // portraits of a menu lie at different depths, but each one is flat
+                for (size_t i = 0; i + 2u < batch.vertices.size() && flat; i += 3u) {
+                    flat = batch.vertices[i].z == batch.vertices[i + 1u].z && batch.vertices[i].z == batch.vertices[i + 2u].z;
+                }
+            } else {
+                for (const Vertex &v : batch.vertices) flat = flat && v.z == batch.vertices.front().z;
+            }
+            const bool solid = batch.cls == PrimClass::Triangle && depth && !flat && !(t.hasTexture && f[gf::TexFst] != 0u);
+            if (solid) {
+                small = !frame.sharp;
+            } else if (small && textureTarget_ < 0 && !whole && !(depth && !flat)) {
+                small = false;  // a bar, a letter: the 2D part of the picture begins
+                frame.sharp = true;
+            }
+        }
+        if (frame.reduced != small && !Resize(frame)) return false;
+        if (depth && depth->reduced != small && !Resize(*depth)) return false;
+        ++(small ? reducedBatches_ : fullBatches_);
         return true;
     }
 
@@ -2321,7 +2508,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
         std::string error;
         // A game profile may keep small effect targets at 1x in a scaled picture, like a lower shadow or
         // reflection resolution in a modern game (reflections, glow reductions; the picture's own target is wider).
-        const ImageId image = gpu_->CreateImage(width, height, !(profile_.effect_targets_at_1x && width <= 256u), error);
+        const ImageId image = gpu_->CreateImage(width, height, !low_ && !(profile_.effect_targets_at_1x && width <= 256u), error);
         if (image == kNoImage) {
             Fail(error);
             return nullptr;
@@ -5505,6 +5692,9 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
         Target *textureTarget = textureTarget_ >= 0 ? &targets_[static_cast<std::size_t>(textureTarget_)] : nullptr;
         if (textureTarget && textureTarget->alive && !ApplyDirty(*textureTarget)) return;
 
+        bool clearBoth = false;
+        if (low_ && !ChooseSize(batch, t, *frameTarget, depthTarget, clearBoth)) return;
+
         targetsTimer.Stop();
         DrawBatch draw;
         draw.frame = frameTarget->image;
@@ -5823,6 +6013,13 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
         {
             ScopedUs timer(clock_, &PhaseTimes::draw);
             drawn = gpu_->Draw(draw, error);
+            if (drawn && clearBoth) {
+                draw.frame = frameTarget->spare;
+                if (depthTarget) draw.depth = depthTarget->spare;
+                drawn = gpu_->Draw(draw, error);
+                draw.frame = frameTarget->image;
+                if (depthTarget) draw.depth = depthTarget->image;
+            }
             stats.specialisedBatches = gpu_->Stats().specialisedBatches;
             stats.computeFills = gpu_->Stats().computeFills;
             stats.selfCopies = gpu_->Stats().selfCopies;
@@ -5857,6 +6054,14 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
                 depthTarget->lastDrawVblank = vblanks_;
                 if (t.zView.psm == Psm::Z32) depthTarget->fullWordWritten = true;
                 if (depthIntoColour_) CarryDepthFillIntoColour(t, *frameTarget, number, draw.constantFill);
+            }
+        }
+        if (clearBoth) {
+            frameTarget->sameDraw = frameTarget->lastDraw;
+            frameTarget->sameChanges = frameTarget->imageChanges;
+            if (depthTarget) {
+                depthTarget->sameDraw = depthTarget->lastDraw;
+                depthTarget->sameChanges = depthTarget->imageChanges;
             }
         }
         ProbeAfterDraw(number, *frameTarget, depthTarget);
@@ -6431,7 +6636,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
             capture_.imageHeight < static_cast<std::uint32_t>(rows)) {
             if (capture_.image != kNoImage) gpu_->DestroyImage(capture_.image);
             capture_ = {};
-            capture_.image = gpu_->CreateImage(static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(rows), true, error);
+            capture_.image = gpu_->CreateImage(static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(rows), !low_, error);
             if (capture_.image == kNoImage) {
                 Fail(error);
                 return;
@@ -6606,7 +6811,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
         if (found && dbx >= 0 && dby >= 0) {
             if (!Grow(*found, static_cast<std::uint32_t>(dbx) + circuit.read_width,
                       static_cast<std::uint32_t>(dby) + circuit.read_height) ||
-                !ApplyDirty(*found)) {
+                !ApplyDirty(*found) || !FullSize(*found)) {
                 return false;
             }
             found->usedThisFrame = true;
@@ -6916,7 +7121,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
         std::string error;
         if (copy->colour == kNoImage || copy->width != frame.width || copy->height != frame.height) {
             if (copy->colour != kNoImage) gpu_->DestroyImage(copy->colour);
-            copy->colour = gpu_->CreateImage(frame.width, frame.height, true, error);
+            copy->colour = gpu_->CreateImage(frame.width, frame.height, !low_, error);
             copy->width = frame.width;
             copy->height = frame.height;
         }
@@ -7219,12 +7424,20 @@ void Renderer::SetProfile(const GameProfile &profile) {
     impl_->paletteSegments_ = impl_->paletteRows_ && profile.palette_segments;
 }
 Renderer::~Renderer() {
+    if (impl_->low_) {
+        std::fprintf(stderr, "[core2] reduced 3D picture: %llu batches small, %llu at 1x, %llu size changes with a copy, %llu vblanks\n",
+                     static_cast<unsigned long long>(impl_->reducedBatches_), static_cast<unsigned long long>(impl_->fullBatches_),
+                     static_cast<unsigned long long>(impl_->sizeCopies_), static_cast<unsigned long long>(impl_->vblanks_));
+    }
     PrintCore2Stats(impl_->stats, impl_->gpu_->Stats(), impl_->vblanks_, impl_->gpu_->BarrierReport(), impl_->frontEnd_.Clut());
 }
 
 void Renderer::SetScale(RasterScale scale, float shift) {
-    impl_->scale_ = scale;
-    impl_->shift_ = shift;
+    impl_->deviceScale_ = scale;
+    impl_->deviceShift_ = shift;
+    impl_->low_ = scale.Below1x();
+    impl_->scale_ = scale.AtLeast1x();
+    impl_->shift_ = impl_->low_ ? 1.0f : shift;
     impl_->frontEnd_.SetCullUncovered(!impl_->scale_.Above1x());  // IN-403
 }
 
@@ -7238,7 +7451,7 @@ bool Renderer::Init(const gpu::VulkanHandles &handles, std::string &error) {
     impl_->ProfileSwitches();
     impl_->gpu_ = &impl_->vk_;
     impl_->vk_.SetProfile(impl_->profile_);
-    if (!impl_->vk_.Init(handles, impl_->scale_, impl_->shift_, error)) return false;
+    if (!impl_->vk_.Init(handles, impl_->deviceScale_, impl_->deviceShift_, error)) return false;
     impl_->DeviceReady();
     return true;
 }
@@ -7248,7 +7461,7 @@ bool Renderer::Init(const coregs::dx11::Handles &handles, std::string &error) {
     impl_->ProfileSwitches();
     impl_->gpu_ = &impl_->dx11_;
     impl_->dx11_.SetProfile(impl_->profile_);
-    if (!impl_->dx11_.Init(handles, impl_->scale_, impl_->shift_, error)) return false;
+    if (!impl_->dx11_.Init(handles, impl_->deviceScale_, impl_->deviceShift_, error)) return false;
     impl_->DeviceReady();
     return true;
 }
@@ -7259,7 +7472,7 @@ bool Renderer::Init(const coregs::dx12::Handles &handles, std::string &error) {
     impl_->ProfileSwitches();
     impl_->gpu_ = &impl_->dx_;
     impl_->dx_.SetProfile(impl_->profile_);
-    if (!impl_->dx_.Init(handles, impl_->scale_, impl_->shift_, error)) return false;
+    if (!impl_->dx_.Init(handles, impl_->deviceScale_, impl_->deviceShift_, error)) return false;
     impl_->DeviceReady();
     return true;
 }

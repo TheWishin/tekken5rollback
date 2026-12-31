@@ -119,6 +119,20 @@ def disc_message(kind, message):
     return t("This file is not a readable PS2 disc image. Choose the image of your {disc} disc.", disc=P.disc)
 
 
+DISC_COPY = {
+    "not_disc": "This file is not a PlayStation 2 disc image.", "bin_missing": "{file} is missing. Put it in the same folder as the .cue file.",
+    "no_space": "Not enough space for the ISO. Free {mb} MB on the game’s drive and choose the file again.", "unreadable": "The disc image is damaged or incomplete. Make a fresh copy of your disc.",
+    "changed": "The disc image changed while it was read. Choose it again.", "cancelled": "Stopped. Choose your disc image again.",
+    "no_write": "The launcher cannot write the ISO to the game folder. Check that you may write there."}
+
+
+def copy_message(error):
+    """The sentence for a .cue or .bin that could not become an ISO (disc_image.DiscImageError)."""
+    if error.kind == "not_disc" and error.boot and error.boot != P.boot:
+        return disc_message("other", core.other_disc_text(error.boot))
+    return t(DISC_COPY[error.kind], file=str(error), mb=error.needed // 1_000_000 + 1)
+
+
 def auto_iso_choice(right, others):
     """(path to fill in or '', message, colour name) for the Build page's own image search: only a proven image of
     the supported disc is ever filled in."""
@@ -524,7 +538,7 @@ class App(tk.Tk):
                                  font=("Consolas", 9), relief="flat")
 
     def _resolution(self, key):
-        return {"auto": t("Auto"), "native": t("Native")}.get(key, core.RES_LABEL.get(key, key))
+        return {"auto": t("Auto"), "lowest": t("Lowest"), "lower": t("Low"), "native": t("Native")}.get(key, core.RES_LABEL.get(key, key))
 
     def refresh_play(self):
         if self._graphics_timer is None and not self._closing:      # the start, another setting, a game that ended
@@ -556,7 +570,7 @@ class App(tk.Tk):
         self.version_shown.set(t("Build id {build}", build=info["build_id"]) if info["build_id"] else "")
         self.lbl_summary.config(text=t("Resolution {res}   •   Sound {sound}   •   {aspect}",
                                        res=self._resolution(s["resolution"]),
-                                       sound=t("on") if s["sound"] else t("off"), aspect=s["aspect"])
+                                       sound=t("on") if s["sound"] else t("off"), aspect=t("16:9 (stretched)") if s["aspect"] == "stretched" else s["aspect"])
                                 + ("   •   " + t("Fullscreen") if s["fullscreen"] else ""))
         lr = s.get("last_run")
         if running:
@@ -769,7 +783,7 @@ class App(tk.Tk):
     def on_browse(self):
         if self.build_busy:
             return
-        patterns = " ".join("*." + e for e in P.extensions)
+        patterns = " ".join("*." + e for e in P.extensions + ["cue", "bin"])
         p = filedialog.askopenfilename(title=t("Choose your {disc} disc image", disc=P.disc_title),
                                        filetypes=[(t("Disc image"), patterns), (t("All files"), "*.*")])
         if p:
@@ -783,10 +797,46 @@ class App(tk.Tk):
             return
         self._iso_note(t("Checking the disc image..."), "muted")
         self.btn_verify.config(state="disabled")
-        threading.Thread(target=lambda: self.post("verified", path, *core.accept_iso(path)), daemon=True).start()
+        threading.Thread(target=self._verify, args=(path,), daemon=True).start()
+
+    def _verify(self, path):
+        """Background thread: a .cue or .bin becomes an ISO first; the field and the settings then name the ISO."""
+        shown = [-1]
+
+        def progress(done, total):
+            percent = done * 100 // total
+            if percent != shown[0]:
+                shown[0] = percent
+                self.post("iso_making", path, percent)
+        try:
+            iso = core.usable_iso(path, progress)
+        except core.disc_image.DiscImageError as error:
+            self.post("iso_refused", path, copy_message(error))
+            return
+        except Exception as error:  # noqa: BLE001 -- the button must come back
+            self.post("iso_refused", path, str(error))
+            return
+        if iso != path:
+            self.post("iso_made", path, iso)
+        self.post("verified", iso, *core.accept_iso(iso))
+
+    def ev_iso_making(self, path, percent):
+        if self.var_iso.get().strip().strip('"') == path:
+            self._iso_note(t("Making an ISO from your disc image: {percent}%. Your files stay as they are.", percent=percent), "muted")
+
+    def ev_iso_made(self, path, iso):
+        if self.var_iso.get().strip().strip('"') == path:
+            self.var_iso.set(iso)
+
+    def ev_iso_refused(self, path, text):
+        self.btn_verify.config(state="normal")
+        self._build_next = False
+        if self.var_iso.get().strip().strip('"') == path:
+            self._iso_note(text, "bad")
 
     def ev_verified(self, path, ok, msg, kind):
         self.btn_verify.config(state="normal")
+        build, self._build_next = getattr(self, "_build_next", False), False
         if self.build_busy or self.var_iso.get().strip().strip('"') != path:
             return
         self._iso_note(disc_message(kind, msg), "ok" if ok else "bad")
@@ -794,6 +844,8 @@ class App(tk.Tk):
             self.settings["iso"] = path
             self.save()
             self.refresh_play()
+            if build:
+                self.on_build()
 
     def _prereq_check(self):
         self.post("prereqs", core.check_prereqs())
@@ -871,6 +923,11 @@ class App(tk.Tk):
             text = t("Choose the image of your {disc} disc with Browse.", disc=P.disc)
             self._iso_note(text, "bad")
             messagebox.showinfo(TITLE, text)
+            return
+        if core.disc_image.convertible(iso):      # the build goes on by itself when the ISO is there
+            if str(self.btn_verify["state"]) != "disabled":
+                self.on_verify()
+            self._build_next = True
             return
         ok, msg, kind = core.accept_iso(iso)      # saved only when it is the supported disc
         if not ok:
@@ -1073,7 +1130,8 @@ class App(tk.Tk):
         toggle(display, "vsync", t("VSync (no tearing)"))
         toggle(display, "show_fps", t("Show the frame rate"))
         ttk.Label(display, text=t("Picture format")).pack(anchor="w", pady=(6, 0))
-        radios(display, "aspect", (("4:3", t("4:3 (original)")), ("16:9", t("16:9 (stretched)"))))
+        radios(display, "aspect", (("4:3", t("4:3 (original)")), ("16:9", t("16:9 (wider view)")),
+                                   ("stretched", t("16:9 (stretched)"))), per_row=2)
         gfx = group(left, t("Internal resolution"))
         radios(gfx, "resolution", [(k, self._resolution(k)) for k in core.RES_LABEL], per_row=2)
         self.lbl_res = note(gfx, t("Auto picks the step that fits your screen. Lower steps help slow graphics."))
@@ -1312,7 +1370,10 @@ def main():
         return 0
     if a.selftest:
         return selftest()
-    if not a.screenshot and not updater.startup():
+    first = a.screenshot or updater.startup()
+    if not a.screenshot:
+        core.linux_start()
+    if not first:
         return 0                              # this folder's launcher is open already: its window came forward
     enable_dpi_awareness()
     if core.IS_RELEASE and not a.screenshot and not writable_install(core.ROOT):

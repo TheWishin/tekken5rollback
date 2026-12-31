@@ -18,8 +18,10 @@ import time
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))  # python -I and embedded Python
+sys.path.append(str(ROOT / "launcher"))
 import compiler
 import disc
+import disc_image
 import translate
 
 STEPS = ("verify", "extract", "translate", "compile", "link", "publish")
@@ -215,6 +217,7 @@ class Build:
     def build(self):
         self.step(1, 0, "Checking your disc")
         profile = json.loads((self.root / "games" / self.args.game / "profile.json").read_text("utf-8"))
+        self.make_iso(profile)
         self.state["sha256"] = disc.verify_disc(self.args.iso, profile,
             lambda n, total: self.progress(n * 14 // total, "Checking your disc"))
         if self.finish_step("verify"):
@@ -253,6 +256,24 @@ class Build:
         self.state["complete"] = True
         self.progress(100, "Ready to play")
 
+    def make_iso(self, profile, only_made=False):
+        """A .cue or .bin becomes an ISO in "disc"; from here on the build and what it writes down name the ISO."""
+        if not disc_image.convertible(self.args.iso):
+            return
+        try:
+            iso = disc_image.to_iso(self.args.iso, self.root / "disc", profile["disc"]["size"],
+                                    cancelled=lambda: only_made or self.stopped.is_set() or self.cancel_file.exists())
+        except disc_image.DiscImageError as exc:
+            if exc.kind == "no_space":
+                raise BuildFailure("space", f"Free {exc.needed // MIB + 1} MB on the game drive and press Build again.", 3) from None
+            if exc.kind == "cancelled":
+                raise BuildFailure("cancelled", "Build cancelled. Press Build to continue.", 4) from None
+            if exc.kind == "no_write":
+                raise BuildFailure("access", f"Check that you can write to the game folder. {exc}") from None
+            raise disc.DiscError("not_iso", f"This disc image cannot be used ({exc.kind}). {exc}") from None
+        self.args.iso = Path(iso)
+        self.state["iso"] = iso
+
     def current(self):
         """True when the finished build in game/ was made from this image by these programs.
 
@@ -261,6 +282,7 @@ class Build:
         """
         try:
             state = json.loads((self.logs / "build_game_state.json").read_text("utf-8"))
+            self.make_iso({"disc": {"size": 0}}, only_made=True)
             image = self.args.iso.stat()
             if not (state.get("complete") is True and state.get("game") == self.args.game
                     and state.get("iso") == str(self.args.iso) and state.get("iso_size") == image.st_size
@@ -274,7 +296,7 @@ class Build:
                     and (self.work / "build_id.txt").read_text("ascii").strip() == build_id
                     and (state.get("dll_stat") == [dll.st_size, dll.st_mtime_ns]
                          or sha(self.work / "game.dll") == state.get("dll_sha256")))
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, BuildFailure, disc.DiscError):
             return False
 
     def sweep(self):
