@@ -1,5 +1,19 @@
 # Tekken 5 Rollback · Historial de cambios
 
+## 0.1.0-beta.4
+
+Tekken, Tekken 2 y Tekken 3 se pueden jugar en línea, llega Jinpachi y los PC lentos tienen menos trabajo.
+
+- **Tekken, Tekken 2 y Tekken 3 en línea:** los juegos antiguos de Arcade History funcionan ahora entre dos PC, con rollback. Para un desafío o una sala, los dos eligen el mismo juego en la lista de escenarios, por ejemplo **Tekken 3 (Arcade History)**. En el juego se entra con START y cada uno elige allí su luchador. Para salir, los dos mantienen START y pulsan SELECT. No cuenta como victoria ni como derrota. Si solo lo eligió uno, la partida es normal. A través de un servidor de retransmisión, la sesión termina a los 20 minutos.
+- **Jinpachi Mishima** se puede jugar. En Practice y VS Battle está en la imagen de Heihachi: Círculo elige al anciano y Triángulo al demonio. En línea aparece en la lista del launcher para partidas casuales. En las clasificatorias no se permite.
+- **Eddy Gordo** está en la imagen de Christie: Triángulo o Círculo.
+- **Más trajes en línea:** Jin, Law, Anna, Xiaoyu, Yoshimitsu, Lee, Asuka, Raven, Bruce y Ganryu tienen ahora sus trajes adicionales también en la lista del launcher.
+- **Arcade History:** han desaparecido las líneas finas en las imágenes y los textos de Tekken, Tekken 2 y Tekken 3 a resoluciones altas.
+- **Menos trabajo para los PC lentos:** mientras los juegos antiguos esperan la siguiente imagen, ya no ocupan el procesador. Tekken y Tekken 2 necesitan más o menos un tercio del tiempo de antes; Tekken 3, un 60 por ciento.
+- **Tarjetas gráficas lentas y antiguas:** con **Resolución interna → Auto**, el juego prueba ahora tu tarjeta durante medio segundo antes de empezar y elige la imagen más grande que puede dibujar 60 veces por segundo. En las tarjetas AMD, **Motor de renderizado → Auto** usa Direct3D 11, que allí es mucho más rápido. En nuestra prueba, un combate en la pequeña unidad gráfica de un procesador Ryzen pasó de 14 a 60 imágenes por segundo, con una imagen más pequeña. Además, un combate envía a la tarjeta más o menos una quinta parte de las órdenes de dibujo de antes.
+- **Linux:** `play-on-linux.sh` se puede seguir iniciando después de una actualización del launcher.
+- **Los dos jugadores necesitáis 0.1.0-beta.4** para una partida en línea. Después de actualizar, compila el juego una vez más: **COMPILAR JUEGO**. Las partidas guardadas y los ajustes se conservan.
+
 ## 0.1.0-beta.3
 
 Los combates muestran más, los PC lentos reciben más ayuda y se han corregido varios fallos.

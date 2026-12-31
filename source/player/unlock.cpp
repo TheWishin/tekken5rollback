@@ -20,6 +20,29 @@ void w32(uint8_t *ram, uint32_t a, uint32_t v) { std::memcpy(ram + a, &v, 4); }
 // 0x21D848 for 1 and 0x21D858 for the same Devil Within flag (stages 8, 15, 16).
 // The two save-dependent answers are replaced by "1" in these tables. The tables are program data and never part
 // of a save; the save's own counters and flags are left alone, so the game goes on earning fighters by itself.
+
+// Jinpachi has no cell. On the select screens where people pick both fighters (VS and Practice) he shares Heihachi's:
+// cross and square stay Heihachi, circle is the man and triangle the demon, the way the game itself keeps Eddy with
+// Christie. A fighter's costumes are a list of models at 0x3ABF88 + 8 * select id (address, u16 count, u16 how many can
+// be chosen). The longer list goes into the unused bytes between two parts of the program; everywhere else, and so for
+// the opponents the game draws, the entry is the game's own.
+void jinpachi(uint8_t *ram) {
+    constexpr uint32_t entry = 0x3ABF88 + 8 * 13, own = 0x152B90, longer = 0x130DE0, answer = 0x465B68 + 0x20;
+    constexpr uint32_t scene = 0x3A885C, mode = 0x3A83C0, yes = 0x218AC0, no = 0x218AB8;
+    const uint32_t list = r32(ram, entry);
+    if ((list != own && list != longer) || r32(ram, own) != 34 || r32(ram, own + 4) != 35) return;
+    const uint32_t m = r32(ram, mode);
+    const uint32_t at = r32(ram, scene);
+    const bool open = (at == 7 && m == 3) || (at == 6 && m == 7);
+    if (open == (list == longer)) return;
+    constexpr uint32_t models[4] = {34, 35, 75, 77};
+    for (int i = 0; i < 4; ++i) w32(ram, longer + 4 * i, open ? models[i] : 0);
+    w32(ram, entry, open ? longer : own);
+    w16(ram, entry + 4, open ? 4 : 2);
+    w16(ram, entry + 6, open ? 4 : 2);
+    w32(ram, answer + 36 * 75, open ? yes : no);
+    w32(ram, answer + 36 * 77, open ? yes : no);
+}
 bool tekken5(uint8_t *ram) {
     constexpr uint32_t models = 0x465B68, stages = 0x466AC8;
     constexpr uint32_t yes = 0x218AC0, no = 0x218AB8, earned = 0x2D1828, devil = 0x2D18A8;
@@ -29,11 +52,14 @@ bool tekken5(uint8_t *ram) {
         const auto p = r32(ram, models + 36 * i + 0x20);
         if (p != yes && p != no && p != earned && p != devil) return false;
     }
+    jinpachi(ram);
     bool changed = false;
     for (int i = 0; i < 80; ++i) {
         const auto at = models + 36 * i + 0x20;
         const auto p = r32(ram, at);
-        if (p == earned || p == devil) w32(ram, at, yes), changed = true;
+        // "0" is also the answer of the extra costumes (a fighter's third, Eddy as Christie's third and fourth) and of the
+        // four Jinpachi models, which no cell of the select screen shows; 79 belongs to no fighter.
+        if (p == earned || p == devil || (p == no && i < 75)) w32(ram, at, yes), changed = true;
     }
     for (int stage = 0; stage < 20; ++stage) {
         const auto at = stages + 12 * stage + 4;

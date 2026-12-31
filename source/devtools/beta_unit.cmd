@@ -1,7 +1,7 @@
 @echo off
 rem beta_unit.cmd <source folder> <output folder>
 rem Builds and runs the small unit tests that need no game, disc, window or network: netplay wire format and
-rem session, match drivers of both games, video mode, pads, bindings, HID reports. Exit code 0 = all passed.
+rem session, match drivers of both games, video mode, pads, bindings, HID reports, the size "Auto" takes. Exit code 0 = all passed.
 setlocal
 set SRC=%~1
 set OUT=%~2
@@ -23,6 +23,7 @@ call :one pads %SRC%\player\pads\pads.cpp %SRC%\player\pads\fake.cpp %SRC%\playe
 call :one bindings %SRC%\tests\player\bindings_test.cpp
 call :one messages %SRC%\tests\player\messages_test.cpp
 call :one hid_report %SRC%\tests\player\hid_report_test.cpp
+call :one auto_scale %SRC%\tests\player\auto_scale_test.cpp
 if defined FAILED (
   echo FAILED:%FAILED%
   exit /b 1

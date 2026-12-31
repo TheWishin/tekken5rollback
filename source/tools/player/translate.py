@@ -11,8 +11,8 @@ from disc import read_iso_file
 # SHA-256 over ordered relative names and content digests, never machine paths.
 # Refresh together with the reference audits when EE or VU1 output changes.
 EE_VU1_TREES = {
-    "tag1": "4ffa2d0c766aa01c88fa17441df8e05297052a2b7ff035c1461399de120d5a8f",
-    "t5ps2": "2411213dc3dfc1418da28bfc6400283364f9e3023a64efc634d423124d3cf78a",
+    "tag1": "19d075a7d41d20ac53917bc61c493881a6e7e24c33bff543ee44dbb925f0dedd",
+    "t5ps2": "c0ee0af346f2f7ca80238004039d033b33054d8c5a7c1696dbf289007b365776",
 }
 
 

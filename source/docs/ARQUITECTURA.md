@@ -59,13 +59,21 @@ No hay cuarto hilo: el IOP y el SPU2 cuestan unos 2 ms por fotograma, menos de l
 
 ## Ajustes de IronGS
 
-Son interruptores internos: hay que repetir la comparación de imágenes al cambiar de versión. `set_renderer_switches()` los pone. Decisión tomada al cerrar F4: se mantienen. Los cambios de IronGS están en `host/patches/irongs/` y se aplican en orden: 0001, 0002, 0003.
+Son interruptores internos: hay que repetir la comparación de imágenes al cambiar de versión. `set_renderer_switches()` los pone. Decisión tomada al cerrar F4: se mantienen. Los cambios de IronGS están en `host/patches/irongs/` y se aplican en orden: 0001, 0002, 0003, 0004.
 
 Tekken 5 sube unas 30 texturas por fotograma encima de un búfer que también se dibuja. IronGS combina esas escrituras bit a bit y espera a la GPU muchas veces. `COREGS_CORE2_PATCH_BITS=0` evita esa ruta. La imagen es idéntica en todas las comparaciones hechas.
 
 `COREGS_CORE2_CLEAR_WHOLE=0` evita un fallo. IronGS convierte el relleno de un búfer entero en un borrado de su imagen. Después de que el sol del escenario urbano dibuje un búfer de 128 × 128 sobre la memoria de texturas, ese camino deja todas las texturas en negro hasta el final de la sesión. El relleno como dibujo es correcto, y no cuesta más de forma medible.
 
 El parche `0003-csm2-palette-range` corrige la carga de paletas CSM2 (una fila de un búfer de 16 bits). IronGS declaraba leída toda la memoria del GS, así que cada carga devolvía a la CPU todos los búferes dibujados. Tekken 3, dentro de Arcade History, lo hace cientos de veces por fotograma y bajaba a menos de 3 imágenes por segundo. Con el parche solo cuentan las páginas de esa fila. Tekken 5 y Tekken Tag dan las mismas imágenes que antes.
+
+El parche `0004-old-console-art-lines` quita las líneas que Tekken 1, Tekken 2 y StarBlade mostraban a partir de 2x. IronGS mueve medio píxel los bordes de los sprites, pero no los triángulos: donde un suelo de triángulos tapa las filas de un sprite, asomaba media fila. Un lote con textura U/V (o sin textura) cuyos triángulos tienen todas las esquinas en píxeles enteros se mueve ahora con los sprites, y cada triángulo lee solo los téxeles que lee en la consola. Los combates y menús de Tekken 5 y Tekken Tag no cambian, salvo la barra del título de Tag.
+
+El parche `0005-sprite-layers-with-a-region` junta también los 280 sprites con los que Tekken 5 copia su imagen (140 zonas de 64 × 16, cada una sin y con mezcla). La regla del parche 0002 no aceptaba una región de textura (`CLAMP`, WMT 2). Un combate pasa de 354 a 71 lotes por imagen, idéntica bit a bit.
+
+## Tamaño automático de la imagen
+
+Con `PS2G_INTERNAL_RES=auto`, `player/measure.cpp` dibuja antes del arranque una imagen artificial de 12 capas durante unos 0,4 s y `auto_scale()` elige el mayor tamaño que cabe en el tiempo de una imagen. Los valores salen de una RTX 3090 y de la gráfica integrada de un Ryzen 7000 (2 unidades): un combate cuesta unas (tamaño² + 1,75) veces lo que cuesta la imagen de prueba a 1x. En Windows, las tarjetas AMD usan Direct3D 11 en automático: su controlador de Vulkan no compila los sombreadores especializados y se queda con el general, 1,7 veces más lento. Si con Vulkan no alcanza el tamaño de la pantalla, se mide también Direct3D 11 y gana el más rápido. Con Wine no se cambia nada.
 
 ## Campos entrelazados
 

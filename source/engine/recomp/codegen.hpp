@@ -5,6 +5,7 @@
 #include "snr2.hpp"
 
 #include <cstdint>
+#include <map>
 #include <set>
 #include <string>
 #include <utility>
@@ -17,6 +18,7 @@ struct CodegenOptions {
     std::uint32_t unit_bits = 14;
     std::set<std::uint32_t> probes;
     std::set<std::uint32_t> hooks;  // here the runtime may do the work itself: it then leaves the next pc
+    std::map<std::string, std::set<std::uint32_t>> marks;  // of one --program: jump targets the runtime is told about
 };
 
 struct Translation {

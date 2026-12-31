@@ -1,5 +1,19 @@
 # Tekken 5 Rollback · Änderungen
 
+## 0.1.0-beta.4
+
+Tekken, Tekken 2 und Tekken 3 sind online spielbar, Jinpachi ist dabei, und langsame PCs haben weniger zu tun.
+
+- **Tekken, Tekken 2 und Tekken 3 online:** Die alten Spiele der Arcade History laufen jetzt zwischen zwei PCs, mit Rollback. Für eine Herausforderung oder einen Raum wählen beide dasselbe Spiel in der Stage-Liste, zum Beispiel **Tekken 3 (Arcade History)**. Im Spiel steigt man mit START ein, und jeder wählt dort seinen Kämpfer. Zum Verlassen halten beide START und drücken SELECT. Das zählt weder als Sieg noch als Niederlage. Hat es nur einer ausgewählt, gibt es ein normales Match. Über einen Relay-Server endet so eine Sitzung nach 20 Minuten.
+- **Jinpachi Mishima** ist spielbar. In Practice und VS Battle liegt er auf Heihachis Bild: Kreis wählt den alten Mann, Dreieck den Dämon. Online steht er für Casual-Matches in der Liste des Launchers. In Ranglistenmatches ist er nicht erlaubt.
+- **Eddy Gordo** liegt auf Christies Bild: Dreieck oder Kreis.
+- **Mehr Kostüme online:** Jin, Law, Anna, Xiaoyu, Yoshimitsu, Lee, Asuka, Raven, Bruce und Ganryu haben ihre zusätzlichen Kostüme jetzt auch in der Liste des Launchers.
+- **Arcade History:** Die dünnen Linien durch Bilder und Texte von Tekken, Tekken 2 und Tekken 3 bei höheren Auflösungen sind weg.
+- **Weniger Arbeit für langsame PCs:** Während die alten Spiele auf das nächste Bild warten, belegen sie den Prozessor nicht mehr. Tekken und Tekken 2 brauchen noch etwa ein Drittel der bisherigen Zeit, Tekken 3 etwa 60 Prozent.
+- **Schwache und alte Grafikkarten:** Mit **Interne Auflösung → Automatisch** probiert das Spiel deine Karte jetzt vor dem Start etwa eine halbe Sekunde lang aus und nimmt das größte Bild, das sie 60-mal pro Sekunde schafft. Auf AMD-Karten nutzt **Renderer → Automatisch** jetzt Direct3D 11, das dort viel schneller ist. In unserem Test lief ein Kampf auf der kleinen Grafikeinheit eines Ryzen-Prozessors mit 60 statt 14 Bildern pro Sekunde, bei kleinerem Bild. Ein Kampf schickt außerdem nur noch etwa ein Fünftel der Zeichenaufträge an die Karte.
+- **Linux:** `play-on-linux.sh` lässt sich auch nach einem Update durch den Launcher starten.
+- **Für ein Online-Match braucht ihr beide 0.1.0-beta.4.** Erstelle das Spiel nach dem Update einmal neu: **Bauen → SPIEL ERSTELLEN**. Spielstände und Einstellungen bleiben.
+
 ## 0.1.0-beta.3
 
 Kämpfe zeigen mehr, langsame PCs bekommen mehr Hilfe, und mehrere Fehler sind weg.

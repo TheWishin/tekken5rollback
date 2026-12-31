@@ -6209,12 +6209,21 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
         auto ceilPixel = [](std::int32_t a) {  // 1/16 pixel -> ceil(a / 16)
             return a >= 0 ? (a + 15) / 16 : -((-a) / 16);
         };
-        // The bilinear taps of the native samples between edge A (position pa, coordinate ca) and edge B, in texels.
+        // The taps of the native samples between edge A (position pa, coordinate ca) and edge B, in texels. Unfiltered, a
+        // sample reads one texel: the one before it is none of its taps (a tile that starts at texel 256 of an atlas showed
+        // texel 255 of its neighbour as a line down its left edge at every scale above 1).
+        const bool filtered = t.state.fields[gf::TexLinear] != 0u;
         auto nativeTaps = [&](std::int32_t pa, std::int32_t pb, double ca, double cb, std::int64_t &lo, std::int64_t &hi) {
             const std::int32_t first = ceilPixel(std::min(pa, pb)), last = ceilPixel(std::max(pa, pb)) - 1;
             if (first > last) return;  // no native sample: the sprite adds no texel
             const double slope = (cb - ca) / static_cast<double>(pb - pa);
             const double c0 = ca + (first * 16.0 - pa) * slope, c1 = ca + (last * 16.0 - pa) * slope;
+            if (!filtered) {
+                lo = std::min(lo, static_cast<std::int64_t>(std::floor(std::min(c0, c1) / 16.0)));
+                hi = std::max(hi, static_cast<std::int64_t>(std::floor(std::max(c0, c1) / 16.0)));
+                sampled = true;
+                return;
+            }
             const double a = (std::min(c0, c1) - 8.0) / 16.0, b = (std::max(c0, c1) - 8.0) / 16.0;  // bilinear base
             const std::int64_t l = static_cast<std::int64_t>(std::floor(a));
             std::int64_t h = static_cast<std::int64_t>(std::floor(b));
@@ -6242,6 +6251,7 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
             const std::int64_t last = (std::int64_t{1} << f[log2]) - 1;
             if (lo > hi) return noop;
             if (f[mode] == 1u) { lo = std::max<std::int64_t>(lo, 0); hi = std::min(hi, last); }
+            else if (f[mode] == 3u) { if (lo < 0 || hi > 2047) return noop; }  // the limit comes before the mask (Tekken 3)
             else if (f[mode] != 0u || lo < 0 || hi > last) return noop;
             if (lo > hi || last > 2047) return noop;
             ++perSpriteNarrowed;
@@ -6277,14 +6287,95 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
         // first sprites by half a row). S/T carry the exact values; below 0 the shader repeats texel 0, as the native row does.
         bool exactUv = !scale_.IsWhole() && textureTarget_ >= 0 && t.hasTexture && !t.draws.empty() && t.state.fields[gf::TexFst] != 0u;
         for (const gpu::GpuDraw &d : t.draws) exactUv = exactUv && isSprite(d);
+        // The same limits for quads drawn as triangles (the old games of Tekken 5's Arcade History draw all their 2D art as
+        // strips, with U/V half a texel in): a triangle with legs along X and Y and U/V along them keeps to the texels the GS
+        // reads for it, any other triangle to those between its corners. Without them the last half row of a tile showed the first row
+        // of the next tile of the atlas: a line across the picture at every scale above 1. False: not a list of triangles.
+        const auto corners = [&](std::int32_t a, std::int32_t b, std::int32_t c, std::int64_t &lo, std::int64_t &hi) {
+            lo = (std::min({a, b, c}) - (filtered ? 8 : 0)) >> 4;  // every sample of a triangle lies between its corners
+            hi = ((std::max({a, b, c}) - (filtered ? 8 : 0)) >> 4) + (filtered ? 1 : 0);
+        };
+        const auto limitTriangles = [&](const gpu::GpuDraw &d) {
+            if (d.topology != gpu::GpuTopology::Triangles || d.count == 0u || d.count % 3u != 0u ||
+                d.first + d.count > t.vertices.size())
+                return false;
+            const bool sampledBefore = sampled;
+            for (std::uint32_t at = d.first; at < d.first + d.count; at += 3u) {
+                gpu::GpuVertex *v = &t.vertices[at];
+                std::int64_t sl = std::numeric_limits<std::int64_t>::max(), sh = std::numeric_limits<std::int64_t>::min();
+                std::int64_t tl = sl, th = sh;
+                for (int k = 0; k < 6; ++k) {
+                    const gpu::GpuVertex &p = v[k % 3], &q = v[(k + (k < 3 ? 1 : 2)) % 3], &r = v[(k + (k < 3 ? 2 : 1)) % 3];
+                    if (p.y != q.y || p.x != r.x || p.x == q.x || p.y == r.y) continue;  // the right angle, Q along X, R along Y
+                    const std::int32_t px = static_cast<std::int16_t>(p.x) + t.vertexBiasX, qx = static_cast<std::int16_t>(q.x) + t.vertexBiasX;
+                    const std::int32_t py = static_cast<std::int16_t>(p.y) + t.vertexBiasY, ry = static_cast<std::int16_t>(r.y) + t.vertexBiasY;
+                    if (p.u == r.u && p.v == q.v) {
+                        nativeTaps(px, qx, p.u, q.u, sl, sh);
+                        nativeTaps(py, ry, p.v, r.v, tl, th);
+                    } else if (p.u == q.u && p.v == r.v) {  // the texture lies on its side
+                        nativeTaps(py, ry, p.u, r.u, sl, sh);
+                        nativeTaps(px, qx, p.v, q.v, tl, th);
+                    }
+                    break;
+                }
+                if (sl > sh) corners(v[0].u, v[1].u, v[2].u, sl, sh);
+                if (tl > th) corners(v[0].v, v[1].v, v[2].v, tl, th);
+                const std::uint32_t limitS = packAxis(gf::WrapS, gf::TexLog2W, sl, sh), limitT = packAxis(gf::WrapT, gf::TexLog2H, tl, th);
+                float fs, ft;
+                std::memcpy(&fs, &limitS, 4);
+                std::memcpy(&ft, &limitT, 4);
+                for (int i = 0; i < 3; ++i) { v[i].s = fs; v[i].t = ft; }
+            }
+            sampled = sampledBefore;
+            return true;
+        };
+        // A sprite's edges move half a pixel (below), a triangle's do not: where a floor of triangles covers the rows of a
+        // sprite, half a row of the sprite came out above it, a line across Tekken 1's sky and Tekken 2's church. Corners
+        // between pixels need no such care, but a batch whose every triangle has its corners on whole pixels is 2D art, or
+        // the art of a console without fractions, and moves with the sprites. U/V follow, so the picture inside stays where
+        // the GS samples it, and limitTriangles keeps the new edge on the triangle's own texels. A picture with S/T/Q has no
+        // such limit: its batch stays where it is.
+        bool wholePixels = false;
+        for (const gpu::GpuDraw &d : t.draws) {
+            if (isSprite(d)) continue;
+            if (t.hasTexture && t.state.fields[gf::TexFst] == 0u) break;
+            wholePixels = d.topology == gpu::GpuTopology::Triangles && d.count % 3u == 0u && d.first + d.count <= t.vertices.size();
+            for (std::uint32_t at = d.first; wholePixels && at < d.first + d.count; ++at) {
+                const gpu::GpuVertex &v = t.vertices[at];
+                wholePixels = ((static_cast<std::int16_t>(v.x) + t.vertexBiasX) & 15) == 0 && ((static_cast<std::int16_t>(v.y) + t.vertexBiasY) & 15) == 0;
+            }
+            if (!wholePixels) break;
+        }
+        const auto moveTriangles = [&](const gpu::GpuDraw &d) {
+            for (std::uint32_t at = d.first; at < d.first + d.count; at += 3u) {
+                gpu::GpuVertex *v = &t.vertices[at];
+                const double x1 = static_cast<std::int16_t>(v[1].x) - static_cast<std::int16_t>(v[0].x), y1 = static_cast<std::int16_t>(v[1].y) - static_cast<std::int16_t>(v[0].y);
+                const double x2 = static_cast<std::int16_t>(v[2].x) - static_cast<std::int16_t>(v[0].x), y2 = static_cast<std::int16_t>(v[2].y) - static_cast<std::int16_t>(v[0].y);
+                const double area = x1 * y2 - x2 * y1;
+                if (area == 0.0) continue;  // draws nothing
+                const auto step = [&](double a, double b, double c) {  // half a pixel back along X and Y, of a value linear on the triangle
+                    return -8.0 * (((b - a) * y2 - (c - a) * y1) + ((c - a) * x1 - (b - a) * x2)) / area;
+                };
+                if (t.hasTexture) {
+                    const long du = std::lround(step(v[0].u, v[1].u, v[2].u)), dv = std::lround(step(v[0].v, v[1].v, v[2].v));
+                    const auto fits = [](long a, long b, long c, long by) { return std::min({a, b, c}) + by >= 0 && std::max({a, b, c}) + by <= 65535; };
+                    if (fits(v[0].u, v[1].u, v[2].u, du)) for (int i = 0; i < 3; ++i) v[i].u = static_cast<std::uint16_t>(v[i].u + du);
+                    if (fits(v[0].v, v[1].v, v[2].v, dv)) for (int i = 0; i < 3; ++i) v[i].v = static_cast<std::uint16_t>(v[i].v + dv);
+                }
+                for (int i = 0; i < 3; ++i) {
+                    v[i].x = static_cast<std::uint16_t>(v[i].x - 8);
+                    v[i].y = static_cast<std::uint16_t>(v[i].y - 8);
+                }
+            }
+        };
         std::uint64_t aligned = 0;
         for (const gpu::GpuDraw &d : t.draws) {
             if (d.topology != gpu::GpuTopology::Triangles || d.count != 6u || d.first + 6u > t.vertices.size()) {
                 uvClamp = false;
-                // Per-sprite UV clamp: a draw that is not one 6-vertex quad (e.g. the VS screen's FST triangle strips, one draw
-                // of 36 vertices) gets no per-sprite clamp in its S/T, so the batch must not ask the pixel stage for one:
-                // the real S/T bits would be read as texel limits (T 0.0326 -> rows clamped at 176: smeared portraits).
-                perSprite = false;
+                // Per-sprite UV clamp: every draw of the batch must carry limits in its S/T, or the pixel stage would read real
+                // S/T bits as texel limits (T 0.0326 -> rows clamped at 176: smeared portraits).
+                perSprite = perSprite && limitTriangles(d);  // the GS's own samples: before any corner moves
+                if (wholePixels) moveTriangles(d);
                 continue;
             }
             gpu::GpuVertex *v = &t.vertices[d.first];
@@ -6293,7 +6384,8 @@ struct Renderer::Impl final : public BatchSink, public SyncSink, public Transfer
                                 v[0].x != v[1].x && v[0].y != v[2].y;
             if (!sprite) {
                 uvClamp = false;
-                perSprite = false;
+                perSprite = perSprite && limitTriangles(d);  // the GS's own samples: before any corner moves
+                if (wholePixels) moveTriangles(d);
                 continue;
             }
             std::uint32_t clampS = 0, clampT = 0;

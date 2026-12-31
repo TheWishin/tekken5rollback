@@ -100,8 +100,14 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": false
+        },
+        {
+          "index": 2,
+          "name": "Costume 3",
+          "confirmed": true
         }
-      ]
+      ],
+      "extra_costumes": 1
     },
     {
       "id": "kazuya_mishima",
@@ -176,8 +182,14 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": false
+        },
+        {
+          "index": 2,
+          "name": "Costume 3",
+          "confirmed": true
         }
-      ]
+      ],
+      "extra_costumes": 1
     },
     {
       "id": "nina_williams",
@@ -214,8 +226,14 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": false
+        },
+        {
+          "index": 2,
+          "name": "Costume 3",
+          "confirmed": true
         }
-      ]
+      ],
+      "extra_costumes": 1
     },
     {
       "id": "ling_xiaoyu",
@@ -233,8 +251,24 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": false
+        },
+        {
+          "index": 2,
+          "name": "Costume 3",
+          "confirmed": true
+        },
+        {
+          "index": 3,
+          "name": "Costume 4",
+          "confirmed": true
+        },
+        {
+          "index": 4,
+          "name": "Costume 5",
+          "confirmed": true
         }
-      ]
+      ],
+      "extra_costumes": 3
     },
     {
       "id": "hwoarang",
@@ -290,8 +324,14 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": false
+        },
+        {
+          "index": 2,
+          "name": "Costume 3",
+          "confirmed": true
         }
-      ]
+      ],
+      "extra_costumes": 1
     },
     {
       "id": "king",
@@ -442,8 +482,14 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": false
+        },
+        {
+          "index": 2,
+          "name": "Costume 3",
+          "confirmed": true
         }
-      ]
+      ],
+      "extra_costumes": 1
     },
     {
       "id": "kuma",
@@ -508,8 +554,19 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": true
+        },
+        {
+          "index": 2,
+          "name": "Costume 3",
+          "confirmed": true
+        },
+        {
+          "index": 3,
+          "name": "Costume 4",
+          "confirmed": true
         }
-      ]
+      ],
+      "extra_costumes": 2
     },
     {
       "id": "feng_wei",
@@ -546,8 +603,14 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": true
+        },
+        {
+          "index": 2,
+          "name": "Costume 3",
+          "confirmed": true
         }
-      ]
+      ],
+      "extra_costumes": 1
     },
     {
       "id": "roger_jr",
@@ -603,8 +666,14 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": false
+        },
+        {
+          "index": 2,
+          "name": "Costume 3",
+          "confirmed": true
         }
-      ]
+      ],
+      "extra_costumes": 1
     },
     {
       "id": "wang_jinrei",
@@ -641,8 +710,14 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": false
+        },
+        {
+          "index": 2,
+          "name": "Costume 3",
+          "confirmed": true
         }
-      ]
+      ],
+      "extra_costumes": 1
     },
     {
       "id": "mokujin",
@@ -679,6 +754,26 @@
           "index": 1,
           "name": "Costume 2",
           "confirmed": false
+        }
+      ]
+    },
+    {
+      "id": "jinpachi_mishima",
+      "name": "Jinpachi Mishima",
+      "costumes": 2,
+      "index": 32,
+      "confirmed": true,
+      "casual": true,
+      "costume_options": [
+        {
+          "index": 0,
+          "name": "Jinpachi Mishima",
+          "confirmed": true
+        },
+        {
+          "index": 1,
+          "name": "Jinpachi (human form)",
+          "confirmed": true
         }
       ]
     }
@@ -763,6 +858,27 @@
       "name": "Final Stage 2",
       "index": 15,
       "confirmed": false
+    },
+    {
+      "key": "arcade_tekken1",
+      "name": "Tekken (Arcade History)",
+      "index": 101,
+      "confirmed": true,
+      "arcade": true
+    },
+    {
+      "key": "arcade_tekken2",
+      "name": "Tekken 2 (Arcade History)",
+      "index": 102,
+      "confirmed": true,
+      "arcade": true
+    },
+    {
+      "key": "arcade_tekken3",
+      "name": "Tekken 3 (Arcade History)",
+      "index": 103,
+      "confirmed": true,
+      "arcade": true
     }
   ],
   "save_file": "t5ps2.ps2",

@@ -72,6 +72,7 @@ def main():
     a.add_argument("--net-timeout", type=int, default=10)
     a.add_argument("--env", action="append", default=[], help="NAME=VALUE for both games, host:NAME=VALUE or join:NAME=VALUE for one")
     a.add_argument("--seed", type=int, default=0, help="another list of presses")
+    a.add_argument("--pads", help="FILE,FILE: the press files of both sides instead of random presses")
     a.add_argument("--dump", action="store_true", help="both sides write the state of every compared frame: state_diff.py")
     a.add_argument("--lockstep", action="store_true", help="the same match with input delay, to compare")
     o = a.parse_args()
@@ -120,7 +121,8 @@ def main():
             dll = (o.dll_join if side == "join" else None) or o.dll
             if dll:
                 env["PS2G_GAME_DLL"] = str(Path(dll).resolve())
-            pads = [presses(d / f"pad{n + 1}.txt", n, o.frames, o.case == "draw", o.seed) for n in (0, 1)]
+            pads = [Path(p).resolve() for p in o.pads.split(",")] if o.pads else \
+                [presses(d / f"pad{n + 1}.txt", n, o.frames, o.case == "draw", o.seed) for n in (0, 1)]
             exe = str(Path((o.exe_join if side == "join" else None) or o.exe).resolve())
             logs[side] = open(d / "log.txt", "wb")
             procs[side] = subprocess.Popen([exe, str(g["boot"]), "--disc", o.disc or str(g["disc"]), "--gs", side == "join" and o.gs_join or o.gs, "--threads", "ee-vu-gs",

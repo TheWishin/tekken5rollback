@@ -12,8 +12,15 @@ namespace net {
 bool Direct::start(std::string_view game, std::string_view fight, bool rematch, std::string &error) {
     match::FightLine line;
     const bool teams = fight.find('+') != std::string_view::npos;
-    if ((game != "tag1" && game != "t5ps2") || teams != (game == "tag1") || !match::parse(fight, line)) {
+    if ((game != "tag1" && game != "t5ps2") || teams != (game == "tag1") || !match::parse(fight, line) ||
+        (match::old(line.stage) && (teams || line.stage > 103))) {
         error = "invalid fight line for " + std::string(game);
+        return false;
+    }
+    if (!rematch) {
+        driver_.start(line);
+    } else if (!driver_.next(line)) {
+        error = "an old game needs a new start of the game";
         return false;
     }
     for (int i = 0; i < 4; ++i) {
@@ -21,8 +28,6 @@ bool Direct::start(std::string_view game, std::string_view fight, bool rematch, 
         costumes[i] = line.costume[i];
     }
     stage = line.stage;
-    if (rematch) driver_.next(line);
-    else driver_.start(line);
     return true;
 }
 

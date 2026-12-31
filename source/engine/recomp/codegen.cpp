@@ -77,7 +77,9 @@ class Generator {
 public:
     Generator(const Translation &t, const CodegenOptions &options)
         : image_(*t.image), p_(*t.program), links_(t.links), prefix_(t.prefix), relocatable_(t.relocatable), window_(t.fixed_module),
-          template_(t.template_module), options_(options), layout_(*t.program, options.unit_bits) {}
+          template_(t.template_module), options_(options), layout_(*t.program, options.unit_bits) {
+        if (const auto it = options.marks.find(t.name); it != options.marks.end()) marks_ = &it->second;
+    }
 
     std::vector<UnitRow> run() {
         add_required_entries();
@@ -225,7 +227,7 @@ private:
                 if (!labelled) throw std::runtime_error(std::format("hook at 0x{:08X}: no function, no jump target", a));
                 line(std::format("c.pc = 0u; probe(c, {}); if (c.pc) return;", pc(a)));
             }
-            if (options_.probes.count(a)) line(std::format("probe(c, {});", pc(a)));
+            if (options_.probes.count(a) || (marks_ && marks_->count(a))) line(std::format("probe(c, {});", pc(a)));
             const Insn i = at(a);
             const Flow fl = flow(i.op);
             if (fl == Flow::None) {
@@ -287,6 +289,84 @@ private:
         // continue while the value read (a timer count, 0..0xFFFF) is below this bound
         const std::uint64_t below = cmp->op == Sltiu ? static_cast<std::uint64_t>(imm) : (imm > 0 ? static_cast<std::uint64_t>(imm) : 0u);
         return std::format("hw::spin_wait_timer(c, {}, {}ull, {});", address(*load), below, cycles + 2);
+    }
+
+    // What an instruction of a waiting loop reads and writes: false for one that does more than load or compute.
+    struct Uses {
+        std::uint32_t reads = 0, writes = 0;  // a bit for each register
+        bool load = false;
+    };
+    static bool plain(const Insn &i, Uses &u) {
+        const auto bit = [](std::uint32_t r) { return r ? 1u << r : 0u; };
+        switch (i.op) {
+        case Sll: case Srl: case Sra: case Dsll: case Dsrl: case Dsra: case Dsll32: case Dsrl32: case Dsra32:
+            u = {bit(i.rt()), bit(i.rd())};
+            return true;
+        case Addu: case Subu: case And: case Or: case Xor: case Nor: case Slt: case Sltu: case Daddu: case Dsubu:
+            u = {bit(i.rs()) | bit(i.rt()), bit(i.rd())};
+            return true;
+        case Addiu: case Daddiu: case Slti: case Sltiu: case Andi: case Ori: case Xori:
+            u = {bit(i.rs()), bit(i.rt())};
+            return true;
+        case Lui:
+            u = {0, bit(i.rt())};
+            return true;
+        case Lb: case Lbu: case Lh: case Lhu: case Lw: case Lwu: case Ld:
+            u = {bit(i.rs()), bit(i.rt()), true};
+            return true;
+        case Beq: case Bne: case Beql: case Bnel:
+            u = {bit(i.rs()) | bit(i.rt()), 0};
+            return true;
+        case Blez: case Bgtz: case Bltz: case Bgez: case Blezl: case Bgtzl: case Bltzl: case Bgezl:
+            u = {bit(i.rs()), 0};
+            return true;
+        case J:
+            u = {};
+            return true;
+        default:
+            return false;
+        }
+    }
+
+    // A loop that only reads and tests, as the wait for the next picture in Tekken 1 and 2 of the Arcade History:
+    //     L: lw v0, 0(v1); nop; andi v0, v0, 4; nop...; beq v0, $0, L; nop
+    // Where it goes round again, every register it writes follows from what it has just read and from registers it leaves alone. As
+    // long as those words stay the same, each further round is the same round, and only an event can change them. The runtime
+    // takes the rounds until the next look for events off the budget at once (hw::spin_poll: only for memory and the interrupt
+    // status, otherwise nothing). Exact: the same last round, values, cycles, exits and preemptions.
+    std::string poll_loop(const Insn &back, std::uint32_t head) const {
+        const std::uint32_t end = back.pc + 8;  // behind the delay slot
+        if (window_ || relocatable_ || head > back.pc || end - head > 64 || !in_unit(head) || !in_unit(back.pc + 4)) return "";
+        std::vector<Insn> code;
+        std::uint32_t all = 0;
+        for (std::uint32_t a = head; a < end; a += 4) {
+            if (!p_.is_code(a) || (a != head && labels_.count(a)) || options_.hooks.count(a) || options_.probes.count(a)) return "";
+            const Insn i = at(a);
+            Uses u;
+            if (!plain(i, u)) return "";
+            const Flow f = flow(i.op);
+            // a way out in the middle: to an address outside, its delay slot runs either way
+            if (a != back.pc && f != Flow::None && (f != Flow::Branch || (i.branch_target_of() >= head && i.branch_target_of() < end))) return "";
+            all |= u.writes;
+            code.push_back(i);
+        }
+        std::uint32_t written = 0;
+        std::vector<std::string> words;
+        for (std::size_t k = 0; k < code.size(); ++k) {
+            Uses u;
+            plain(code[k], u);
+            if (u.reads & all & ~written) return "";  // carried over from the round before
+            written |= u.writes;
+            if (!u.load) continue;
+            for (std::size_t n = k; n < code.size(); ++n) {
+                Uses later;
+                plain(code[n], later);
+                if (later.writes & u.reads) return "";  // the address is no longer known at the end
+            }
+            words.push_back(address(code[k]));
+        }
+        if (words.empty() || words.size() > 2) return "";
+        return std::format("hw::spin_poll(c, {}, {}{}); ", (end - head) / 4, words[0], words.size() > 1 ? ", " + words[1] : "");
     }
 
     void line(const std::string &text) {
@@ -394,13 +474,13 @@ private:
         }
         switch (flow(i.op)) {
         case Flow::Branch:
-            line(std::format("{{ const bool t = {}; {} if (t) {{ {} }} }}", condition(i), slot, jump(t, a, where)));
+            line(std::format("{{ const bool t = {}; {} if (t) {{ {} }} }}", condition(i), slot, poll_loop(i, t) + jump(t, a, where)));
             break;
         case Flow::BranchLikely:
-            line(std::format("if ({}) {{ {} {} }}", condition(i), slot, jump(t, a, where)));
+            line(std::format("if ({}) {{ {} {} }}", condition(i), slot, poll_loop(i, t) + jump(t, a, where)));
             break;
         case Flow::Jump:
-            line(std::format("{{ {} {} }}", slot, jump(t, a, where)));
+            line(std::format("{{ {} {} }}", slot, poll_loop(i, t) + jump(t, a, where)));
             break;
         case Flow::JumpRegister:
             if (i.rs() == 31) {
@@ -838,6 +918,7 @@ private:
     std::string *capture_{};
     std::uint32_t pending_{};
     std::ostringstream out_;
+    const std::set<std::uint32_t> *marks_{};
 };
 
 }

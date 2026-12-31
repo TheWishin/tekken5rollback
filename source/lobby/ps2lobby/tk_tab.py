@@ -453,6 +453,13 @@ class OnlineTab:
         self.view = tk_views.OnlineView(self)
         self._set_account_view(False)
 
+    def _server_fighters(self, client):
+        """After a login: the fighters this server knows. A choice that an older one does not know becomes Random."""
+        self.table.extras = client.has_feature("more_fighters")
+        if not self.table.valid_team(self._char_key()):
+            self.selection = "random+random" if self.table.team == 2 else fighters.RANDOM
+            self.char_var.set(self.table.fighter_name(self.selection))
+
     def _set_account_view(self, logged_in):
         self.view.set_logged_in(logged_in)
 
@@ -951,6 +958,7 @@ class OnlineTab:
             self.name_var.set(me["name"])
             if mode in ("account", "register"):
                 self._remember_session(me["name"], client.session if remember else None, server_key=server_key)
+            self._server_fighters(client)
             self._make_driver()
             self._set_account_view(True)
             self._show_me()
@@ -1318,6 +1326,11 @@ class OnlineTab:
         self._save_cfg()
         strict = mode == "ranked" and bool(self.strict_var.get())
         key = self._char_key()
+        casual = self.table.casual_only(key) if mode == "ranked" else None
+        if casual:
+            self.status(t("{fighter} can only be used in casual matches. Choose another fighter for ranked.",
+                          fighter=casual))
+            return
         costumes = self._costumes(key)
         args = [key]
         if mode == "ranked" and (strict or costumes is not None):

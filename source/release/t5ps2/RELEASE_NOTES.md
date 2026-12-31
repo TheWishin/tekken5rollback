@@ -1,12 +1,10 @@
-# Tekken 5 Rollback 0.1.0-beta.3
+# Tekken 5 Rollback 0.1.0-beta.4
 
-**New in this version:** you can now choose a **BIN/CUE** copy of your disc, and there is a first version for **Linux and the Steam Deck**. 16:9 now shows more of the stage at both sides of a fight, **F9** switches in the game, and slow PCs get two lower picture settings. Tekken 3 in the Arcade History runs at full speed, and the fault with AMD graphics cards is repaired in the game itself. You now start the launcher with **Start Tekken 5 Rollback.cmd**, a short text file that anybody can read; Microsoft's virus scanner took small start programs like ours for a threat. The launcher no longer closes by itself on some PCs when a controller is connected.
+**New in this version:** **Tekken, Tekken 2 and Tekken 3** of the Arcade History can now be played **online with rollback**. For a challenge or a room, both choose the same game in the list of stages. In the game, START joins; to leave, both hold START and press SELECT. **Jinpachi Mishima** can be played in Practice, VS Battle and casual matches, and ten fighters have their extra costumes online. The thin lines in the old games' pictures at higher resolutions are gone, and the old games need much less processor time. **Weak and old graphics cards:** **Auto** tries out your card before the game starts and picks a size it can draw 60 times a second; on AMD cards it uses Direct3D 11, which is much faster there. All changes: `docs\CHANGELOG.md` in the download.
 
-**Both players need 0.1.0-beta.3.** It can't meet older versions online. After the update, build the game once again: **Build → BUILD GAME**. Your saves and settings stay.
+**Both players need 0.1.0-beta.4.** It can't meet older versions online. After the update, build the game once again: **Build → BUILD GAME**. Your saves and settings stay.
 
-**If you chose 16:9 in 0.1.0-beta.1:** back then the picture was only stretched. You now get the wider view. The stretched picture is still there as **16:9 (stretched)** under **Settings**. 4:3 stays the default.
-
-**If you have 0.1.0-beta.1:** its update button can't install this version. It says that the update is “damaged or not genuine”, only because the old launcher expects a start program that is gone. Your copy stays as it is. Download the ZIP once and extract it to a new folder. To keep your saves and settings, copy the folder `save` and the file `launcher\settings.json` from the old folder into it. Then build the game again. The update button of 0.1.0-beta.2 works.
+**If you have 0.1.0-beta.1:** its update button can't install this version. It says that the update is “damaged or not genuine”, only because the old launcher expects a start program that is gone. Download the ZIP once and extract it to a new folder. To keep your saves and settings, copy the folder `save` and the file `launcher\settings.json` from the old folder into the new one before you start it.
 
 This public beta is an open-source Windows x64 project by TheWishin. The launcher builds the PS2 game on your PC from your own disc. We'd like two players on separate PCs to try a casual online match and compare what they see.
 
@@ -16,7 +14,7 @@ This public beta is an open-source Windows x64 project by TheWishin. The launche
 
 - **Online matches through a lobby.** Pick an opponent, and both games start right in the fight. Loading can take up to a minute, and the window says so. The score goes back to the lobby. For a rematch you both click **Rematch** in the launcher; the game window opens again by itself.
 - **Rollback online.** The game shows your button at once and corrects the picture when the opponent did something else. You can switch to **Input delay** under **Settings → Online netcode**. When one of the two players chose input delay, both play with input delay. The match page shows what the game really uses.
-- **Sharper picture.** **Internal resolution** draws the 3D picture at 1080p, 1440p or 4K. **Auto** matches your screen and stays at 1080p on integrated graphics. **Native** looks like the console. **Anti-aliasing** smooths edges and can be switched off.
+- **Sharper picture.** **Internal resolution** draws the 3D picture at 1080p, 1440p or 4K. **Auto** matches your screen, or takes the largest size your graphics card can draw 60 times a second. **Native** looks like the console. **Anti-aliasing** smooths edges and can be switched off.
 - **All fighters from the start** when you play offline. Your save stays as it is, and the switch is in the settings.
 - **4:3 as on the console**, or 16:9 with more of the stage at both sides (**F9** in the game).
 - **A launcher in seven languages**: English, German, French, Spanish, Brazilian Portuguese, Japanese and Korean.

@@ -1864,6 +1864,8 @@ MESSAGES = {
         "Für einen Server mit eigenem (selbst signiertem) Zertifikat: sein "
         "SHA-256-Fingerabdruck, von dem, der ihn betreibt.\nLeer = kein Pinning (nimm "
         "tls://host:port für einen Server mit normalem Zertifikat).",
+    "{fighter} can only be used in casual matches. Choose another fighter for ranked.":
+        "{fighter} geht nur in Casual-Matches. Wähle für Ranked einen anderen Kämpfer.",
     "Searching for an opponent...": "Suche einen Gegner...",
     "Searching for an opponent (ranked: similar rank and a good connection, strict: "
     "within 150 rating points -- this can take a while)...":
@@ -2646,6 +2648,9 @@ MESSAGES = {
     "P2 (right)": "P2 (rechts)",
     "Challenges, invites, rooms:": "Herausforderungen, Einladungen, Räume:",
     "Random stage": "Zufällige Stage",
+    "{stage}: both players have to choose it. In the game START joins; to leave, both hold START and press SELECT.": "{stage}: Beide Spieler müssen es auswählen. Im Spiel steigt man mit START ein; zum Verlassen halten beide START und drücken SELECT.",
+    "{stage} needs both players to choose it: this is a normal match.": "{stage} geht nur, wenn beide es auswählen: Das hier ist ein normales Match.",
+    "wants to play {stage}: choose it too before you accept": "will {stage} spielen: Wähle es auch aus, bevor du annimmst",
     "wants to be P{n} on {stage}": "will P{n} sein, auf {stage}",
     "wants to be P{n}": "will P{n} sein",
     "wants to play on {stage}": "will auf {stage} spielen",

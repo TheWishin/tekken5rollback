@@ -29,6 +29,8 @@ public:
         std::uint64_t settings = 0;
         std::function<std::uint64_t()> result_settings;
         std::uint32_t hash_every = 10;
+        std::uint16_t keys = 0xfff6u;  // what a live pad may send
+        std::function<void(PadInput[2])> rule;  // what the game gets of both players' live pads in one frame; empty: what they sent
         // Run the deterministic match logic on each boundary, including replay.
         // The caller has already done this for the first live frame passed to begin().
         std::function<Frame(std::uint32_t)> match;

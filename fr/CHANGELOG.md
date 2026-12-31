@@ -1,5 +1,19 @@
 # Tekken 5 Rollback · Historique des versions
 
+## 0.1.0-beta.4
+
+Tekken, Tekken 2 et Tekken 3 se jouent en ligne, Jinpachi arrive et les PC lents ont moins de travail.
+
+- **Tekken, Tekken 2 et Tekken 3 en ligne :** les anciens jeux d'Arcade History fonctionnent maintenant entre deux PC, avec rollback. Pour un défi ou un salon, les deux joueurs choisissent le même jeu dans la liste des stages, par exemple **Tekken 3 (Arcade History)**. Dans le jeu, START fait entrer et chacun y choisit son combattant. Pour quitter, les deux maintiennent START et appuient sur SELECT. Cela ne compte ni comme victoire ni comme défaite. Si un seul l'a choisi, le match est normal. Par un serveur relais, la session se termine au bout de 20 minutes.
+- **Jinpachi Mishima** est jouable. En Practice et en VS Battle, il est sur l'image de Heihachi : Rond choisit le vieil homme, Triangle le démon. En ligne, il est dans la liste du launcher pour les matchs amicaux. Les matchs classés ne l'autorisent pas.
+- **Eddy Gordo** est sur l'image de Christie : Triangle ou Rond.
+- **Plus de costumes en ligne :** Jin, Law, Anna, Xiaoyu, Yoshimitsu, Lee, Asuka, Raven, Bruce et Ganryu ont maintenant leurs costumes supplémentaires dans la liste du launcher aussi.
+- **Arcade History :** les fines lignes dans les images et les textes de Tekken, Tekken 2 et Tekken 3 aux résolutions élevées ont disparu.
+- **Moins de travail pour les PC lents :** pendant que les anciens jeux attendent l'image suivante, ils n'occupent plus le processeur. Tekken et Tekken 2 demandent environ un tiers du temps d'avant, Tekken 3 environ 60 %.
+- **Cartes graphiques faibles et anciennes :** avec **Résolution interne → Auto**, le jeu essaie maintenant ta carte pendant une demi-seconde avant de démarrer et prend la plus grande image qu'elle peut dessiner 60 fois par seconde. Sur les cartes AMD, **Moteur de rendu → Auto** utilise Direct3D 11, bien plus rapide sur ces cartes. Dans notre test, un combat sur la petite puce graphique d'un processeur Ryzen est passé de 14 à 60 images par seconde, avec une image plus petite. Un combat envoie aussi à la carte environ cinq fois moins d'ordres de dessin.
+- **Linux :** `play-on-linux.sh` se lance toujours après une mise à jour par le launcher.
+- **Il faut 0.1.0-beta.4 aux deux joueurs** pour un match en ligne. Après la mise à jour, compile le jeu encore une fois : **COMPILER LE JEU**. Les sauvegardes et les réglages restent.
+
 ## 0.1.0-beta.3
 
 Les combats montrent davantage, les PC lents sont mieux aidés et plusieurs défauts ont disparu.

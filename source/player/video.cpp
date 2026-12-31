@@ -2,6 +2,7 @@
 // The SDL thread owns the HWND. After attachment only the GS thread submits work
 // to IronGS, including resize requests and readbacks of the composed picture.
 #include "video.hpp"
+#include "measure.hpp"
 #include "settings.hpp"
 #include "irongs_observer.hpp"
 #include "coregs/caps.h"
@@ -112,9 +113,29 @@ bool Video::start(const Settings &s, const char *title) {
 
 bool Video::start_renderer(const Settings &s, const coregs::GameProfile *profile) {
     if (software_) return true;
+    const bool any_api = s.renderer == "auto" && !std::getenv("COREGS_HW_API");
+    if (any_api) {
+        if (const std::string first = automatic_api(); !first.empty()) {
+            std::printf("[video] AMD on Windows: %s first\n", first.c_str());
+            _putenv_s("COREGS_HW_API", first.c_str());
+        }
+    }
     const bool integrated = s.resolution == "auto" && integrated_graphics(s.renderer);
-    const std::string scale = scale_text(s.resolution, screen_height_, integrated);
+    std::string scale = scale_text(s.resolution, screen_height_, integrated);
     if (integrated) std::puts("[video] integrated graphics: Auto stops at the 1080p step");
+    if (s.resolution == "auto") {
+        const int wanted = scale_of(s.resolution, screen_height_, integrated);
+        Measured card = measure_card(wanted);
+        if (any_api && card.api != "d3d11" && auto_scale(wanted, card.ms) < wanted && has_direct3d11()) {
+            _putenv_s("COREGS_HW_API", "d3d11");  // a weak card: perhaps it is faster the other way
+            const Measured other = measure_card(wanted);
+            if (other.ms > 0 && other.ms < card.ms * 0.85) card = other;
+            else _putenv_s("COREGS_HW_API", "");
+        }
+        const double fits = auto_scale(wanted, card.ms);
+        if (fits < wanted) std::printf("[video] Auto: %dx fits the screen, %gx is what this card draws in time\n", wanted, fits);
+        scale = size_text(fits);
+    }
     _putenv_s("COREGS_HW_SCALE", scale.c_str());
     if (open_renderer(scale, s, profile)) return true;
     if (s.renderer != "auto") return false;

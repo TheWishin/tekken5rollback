@@ -83,6 +83,10 @@ namespace hw {
 // negative (no preemption point); the iteration that leaves or preempts still runs as translated. Otherwise (other
 // addresses, a count that could wrap within the reads, a stopped timer with an event due) it does nothing.
 void spin_wait_timer(Cpu &c, std::uint32_t address, std::uint64_t below, std::int32_t cost);
+// Called where a loop that only reads one or two words and tests them goes round again, `cost` cycles a round. When only an event
+// can change those words (memory, the interrupt status), every round until the next look for events is the same: they are taken
+// off the budget at once, and the round that finds the budget used up runs as translated. Otherwise it does nothing.
+void spin_poll(Cpu &c, std::int32_t cost, std::uint32_t a, std::uint32_t b = 0u);
 }
 
 void syscall(Cpu &c, std::uint32_t pc);

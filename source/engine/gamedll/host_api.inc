@@ -67,4 +67,5 @@ X_NORETURN(57, void, ps2::vu0::broken, (std::uint32_t pc), (pc))
 #else
 X(57, void, ps2::vu0::broken, (std::uint32_t pc), (pc))
 #endif
+X(58, void, ps2::hw::spin_poll, (ps2::Cpu &c, std::int32_t cost, std::uint32_t a, std::uint32_t b), (c, cost, a, b))
 #endif

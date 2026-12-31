@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Launcher tests using only handmade ISO directory records and disposable files."""
+import ctypes
 import hashlib
 import json
 import os
@@ -7,7 +8,7 @@ from pathlib import Path
 import struct
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scratch import TemporaryDirectory
@@ -292,6 +293,18 @@ class LinuxStart(unittest.TestCase):
             done, calls = self.start(root, fonts=OSError("registry"))
             self.assertEqual((done, len(calls), calls[0][1]), (True, 1, root))
             self.assertEqual(calls[0][0][-3:], ["/bin/chmod", "755", "play-on-linux.sh"])
+
+    def test_the_linux_name_is_wines_answer(self):
+        kept, asked = ctypes.create_string_buffer("/home/pläyer/x y.sh".encode()), []
+
+        def ask(path):
+            asked.append(path)
+            return ctypes.addressof(kept) if path.endswith(".sh") else None
+        kernel = Mock(wine_get_unix_file_name=Mock(side_effect=ask))
+        self.assertEqual(core.linux_path(os.path.join("here", "x y.sh"), kernel), "/home/pläyer/x y.sh")
+        self.assertEqual(asked, [os.path.abspath(os.path.join("here", "x y.sh"))])
+        self.assertIsNone(core.linux_path("nothing", kernel))
+        self.assertIsNone(core.linux_path("x.sh", object()), "Windows has no such function")
 
     def test_nothing_on_windows_and_no_stop_in_a_folder_that_cannot_be_written(self):
         with TemporaryDirectory() as root:

@@ -68,7 +68,7 @@ struct Match::Impl {
         status(driver.phase(), n);
         if (live) fast = false;
         for (int p = 0; p < 2; ++p) {
-            if (live) ports[p].buttons &= 0xfff6u;
+            if (live) ports[p].buttons &= driver.keys();
             else {
                 ports[p] = {};
                 ports[p].buttons = scripted[p].buttons;

@@ -1,5 +1,19 @@
 # Tekken 5 Rollback · Changelog
 
+## 0.1.0-beta.4
+
+Tekken, Tekken 2 and Tekken 3 can be played online, Jinpachi joins, and slow PCs have less to do.
+
+- **Tekken, Tekken 2 and Tekken 3 online:** the old games of the Arcade History now run between two PCs, with rollback. For a challenge or a room, both choose the same game in the list of stages, for example **Tekken 3 (Arcade History)**. In the game, START joins, and each of you picks a fighter there. To leave, both hold START and press SELECT. It counts neither as a win nor as a loss. If only one of you chose it, you get a normal match. Through a relay server, such a session ends after 20 minutes.
+- **Jinpachi Mishima** can be played. In Practice and VS Battle he is on Heihachi's picture: Circle picks the old man, Triangle the demon. Online he is in the launcher's list for casual matches. Ranked matches don't allow him.
+- **Eddy Gordo** is on Christie's picture: Triangle or Circle.
+- **More costumes online:** Jin, Law, Anna, Xiaoyu, Yoshimitsu, Lee, Asuka, Raven, Bruce and Ganryu now have their extra costumes in the launcher's list, too.
+- **Arcade History:** the thin lines through the pictures and texts of Tekken, Tekken 2 and Tekken 3 at higher resolutions are gone.
+- **Less work for slow PCs:** while the old games wait for the next picture, they no longer keep the processor busy. Tekken and Tekken 2 need about a third of the time they needed before, Tekken 3 about 60 percent.
+- **Weak and old graphics cards:** with **Internal resolution → Auto** the game now tries out your card for about half a second before it starts, and takes the largest picture the card can draw 60 times a second. On AMD cards **Renderer → Auto** uses Direct3D 11, which is much faster there. In our test a fight on the small graphics unit inside a Ryzen processor went from 14 to 60 frames per second, with a smaller picture. A fight also sends about a fifth of the drawing jobs it sent before.
+- **Linux:** `play-on-linux.sh` can still be started after the launcher has updated itself.
+- **Both players need 0.1.0-beta.4** for an online match. After the update, build the game once again: **Build → BUILD GAME**. Saves and settings stay.
+
 ## 0.1.0-beta.3
 
 Fights show more, slow PCs get more help, and several faults are gone.

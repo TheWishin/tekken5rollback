@@ -1795,6 +1795,8 @@ MESSAGES = {
     "normal certificate).":
         "Pour un serveur avec son propre certificat (auto-signé) : son empreinte SHA-256, donnée par celui qui le "
         "gère.\nVide = pas d'épinglage (utilise tls://host:port pour un serveur avec un certificat normal).",
+    "{fighter} can only be used in casual matches. Choose another fighter for ranked.":
+        "{fighter} n’est utilisable qu’en match amical. Choisis un autre personnage pour le Ranked.",
     "Searching for an opponent...": "Recherche d'un adversaire...",
     "Searching for an opponent (ranked: similar rank and a good connection, strict: "
     "within 150 rating points -- this can take a while)...":
@@ -2585,6 +2587,9 @@ MESSAGES = {
     "P2 (right)": "P2 (droite)",
     "Challenges, invites, rooms:": "Défis, invitations, salons :",
     "Random stage": "Stage aléatoire",
+    "{stage}: both players have to choose it. In the game START joins; to leave, both hold START and press SELECT.": "{stage} : les deux joueurs doivent le choisir. Dans le jeu, START fait entrer ; pour quitter, les deux maintiennent START et appuient sur SELECT.",
+    "{stage} needs both players to choose it: this is a normal match.": "{stage} demande que les deux joueurs le choisissent : ceci est un match normal.",
+    "wants to play {stage}: choose it too before you accept": "veut jouer à {stage} : choisis-le aussi avant d'accepter",
     "wants to be P{n} on {stage}": "veut être P{n} sur {stage}",
     "wants to be P{n}": "veut être P{n}",
     "wants to play on {stage}": "veut jouer sur {stage}",

@@ -1,0 +1,34 @@
+IronGS Core 0.1.0-rc.2: fewer batches for Tekken 5's 2D copy too
+
+Tekken 5 copies its picture as Tekken Tag Tournament does (point 2 of patch 0002): 140 tiles of 64x16, each once without and
+once with blending. It limits the texture coordinates to a region (CLAMP, WMT 2), which the rule of patch 0002 did not take.
+The region tells which rows a tile can read at most, so the check that no layer draws into what the other one reads works with
+it as well. A picture of a fight: 354 batches before, 71 now, 2.7 submissions to the card instead of 11.4; the same bit for bit.
+
+Applies after 0004.
+---
+diff --git a/src/frontend/hw_front_end.cpp b/src/frontend/hw_front_end.cpp
+index 7e965df..62adb22 100644
+--- a/src/frontend/hw_front_end.cpp
++++ b/src/frontend/hw_front_end.cpp
+@@ -1295,12 +1295,18 @@ bool FrontEnd::LayerAllows(const Candidate& candidate) const {
+     // Neither layer may draw into what the other one reads. The rows the sprite reads, as the GS samples them.
+     const ContextRegs& ctx = aside_.state.ctx;
+     const Vertex &a = candidate.vertices[0], &b = candidate.vertices[1];
+-    if (b.y4 <= a.y4 || b.v < a.v || clampreg::Wmt(ctx.clamp) > 1u) {
++    if (b.y4 <= a.y4 || b.v < a.v) {
+         return false;
+     }
+     const int64_t lastRow = ((static_cast<int64_t>(b.y4) + 15) >> 4) - 1;
+     const int64_t lastV = a.v + (lastRow * 16 - a.y4) * static_cast<int64_t>(b.v - a.v) / (b.y4 - a.y4);
+-    const uint32_t rows = static_cast<uint32_t>(std::max<int64_t>((lastV + 8) >> 4, 0)) + 1u;  // the lower one of a bilinear pair
++    uint32_t rows = static_cast<uint32_t>(std::max<int64_t>((lastV + 8) >> 4, 0)) + 1u;  // the lower one of a bilinear pair
++    const uint32_t minv = static_cast<uint32_t>(BitRange(ctx.clamp, 24, 33)), maxv = static_cast<uint32_t>(BitRange(ctx.clamp, 34, 43));
++    if (clampreg::Wmt(ctx.clamp) == 2u) {  // a region: from its first row to its last one
++        rows = std::max(std::min(rows, maxv + 1u), minv + 1u);
++    } else if (clampreg::Wmt(ctx.clamp) == 3u) {  // the rows a mask leaves, moved by an offset
++        rows = (minv | maxv) + 1u;
++    }
+     const uint32_t texture = tex0::Tbp0(ctx.tex0), target = frame::Fbp(ctx.frame) * kBlocksPerPage;
+     if (rows > (1u << tex0::Th(ctx.tex0)) ||
+         (texture < target ? texture + FootprintBlocks(tex0::Tbw(ctx.tex0), rows) > target

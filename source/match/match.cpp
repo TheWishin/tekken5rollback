@@ -57,9 +57,19 @@ void Driver::start(const FightLine &line) {
     phase_ = Phase::Boot;
 }
 
-void Driver::next(const FightLine &line) {
+bool Driver::next(const FightLine &line) {
+    // After a fight the game waits at its select screen. After an old game the main program has started again and goes back to its
+    // Arcade History. There is no way from the one to the other: that needs a new start.
+    if (old(line.stage) != old(line_.stage)) return false;
+    const uint32_t restarted = entered_, last = line_.stage;
     start(line);
-    phase_ = Phase::Menus;
+    if (old(line.stage)) {
+        entered_ = restarted;
+        step_ = last;
+    } else {
+        phase_ = Phase::Menus;
+    }
+    return true;
 }
 
 void Driver::state(ps2::state::Stream &stream) {

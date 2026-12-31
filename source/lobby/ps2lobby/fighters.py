@@ -64,9 +64,18 @@ class Table:
             return t("Random") if key == RANDOM else (key or "?")
         return x.get("name") or t("Stage {number}", number=x["id"] + 1)
 
-    def selectable(self):
+    # Fighters for casual matches only (Jinpachi) and the third costumes: a launcher switches them off while its
+    # server does not know them (feature "more_fighters").
+    extras = True
+
+    def selectable(self, casual=False):
+        """The fighters of every match, also of a random draw; casual=True adds those for casual matches only."""
         return [x for x in self.fighters if not x.get("boss") and not x.get("unverified")
-                and x.get("selectable", True)]
+                and x.get("selectable", True) and (casual and self.extras or not x.get("casual"))]
+
+    def casual_only(self, key):
+        """The name of the pick's first fighter that ranked matches and tournaments do not take, or None."""
+        return next((self._f[k]["name"] for k in str(key or "").split("+") if self._f.get(k, {}).get("casual")), None)
 
     def valid_fighter(self, key):
         """Accept an individual pick or a team, including random slots."""
@@ -75,7 +84,7 @@ class Table:
         members = key.split("+")
         picks = [m for m in members if m != RANDOM]
         return (len(members) <= self.team and len(picks) == len(set(picks))
-                and set(picks).issubset({x["key"] for x in self.selectable()}))
+                and set(picks).issubset({x["key"] for x in self.selectable(casual=True)}))
 
     def valid_team(self, key):
         return self.valid_fighter(key) and (key == RANDOM or len(key.split("+")) == self.team)
@@ -84,7 +93,12 @@ class Table:
         return isinstance(key, str) and (key == RANDOM or key in self._s)
 
     def stage_pool(self, old_stages=False):
-        return [x["key"] for x in self.stages if old_stages or not x.get("t5")]
+        return [x["key"] for x in self.stages if not x.get("arcade") and (old_stages or not x.get("t5"))]
+
+    def arcade_games(self):
+        """The old games of Tekken 5's Arcade History, in the list of stages: casual matches only, when both players
+        chose the same one, and never drawn."""
+        return [x["key"] for x in self.stages if x.get("arcade")]
 
     def resolve_team(self, key, rng=None):
         """Fill random slots without replacing a chosen partner or drawing duplicates."""
@@ -118,7 +132,7 @@ class Table:
     def costume_choices(self, key):
         choices = self._f[key].get("costumes", 1)
         if isinstance(choices, int):
-            return tuple(range(choices))
+            return tuple(range(choices + (self._f[key].get("extra_costumes", 0) if self.extras else 0)))
         return tuple(c.get("index", i) if isinstance(c, dict) else c if type(c) is int else i
                      for i, c in enumerate(choices))
 

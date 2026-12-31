@@ -6,7 +6,7 @@ selected game's README with its relative links adjusted.
 
 | Game | Player documentation | Release notes | Social copy |
 |---|---|---|---|
-| t5ps2 | [Tekken 5 Rollback](../docs/t5ps2/README.md) | [0.1.0-beta.3](t5ps2/RELEASE_NOTES.md) | [Discord and tweet](../texts/t5ps2/ANNOUNCEMENTS.md) |
+| t5ps2 | [Tekken 5 Rollback](../docs/t5ps2/README.md) | [0.1.0-beta.4](t5ps2/RELEASE_NOTES.md) | [Discord and tweet](../texts/t5ps2/ANNOUNCEMENTS.md) |
 | tag1 | [Tekken Tag Rollback](../docs/tag1/README.md) | [0.1.0-beta.3](tag1/RELEASE_NOTES.md) | [Discord and tweet](../texts/tag1/ANNOUNCEMENTS.md) |
 
 ## Before packaging

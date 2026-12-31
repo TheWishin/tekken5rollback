@@ -39,7 +39,7 @@ class CliTests(unittest.TestCase):
         directory = root / "games" / game
         for folder in (directory, self.settings.parent, self.runtime.parent, self.mark.parent, root / "tools/player"):
             folder.mkdir(parents=True)
-        for name in ("gameprofile.py", "disc_probe.py", "ps2core.py", "ps2_cli.py"):
+        for name in ("gameprofile.py", "disc_image.py", "disc_probe.py", "ps2core.py", "ps2_cli.py"):
             shutil.copyfile(HERE.parent / name, self.settings.parent / name)
         shutil.copyfile(HERE / "fake_build.py", root / "tools/player/build_game.py")
         shutil.copyfile(HERE / "fake_player.py", root / "fake_player.py")
@@ -66,7 +66,7 @@ class CliTests(unittest.TestCase):
             args = [part.replace("{install}", str(self.root)).replace("{input:game}", str(self.iso))
                     for part in self.manifest["prepare"]["args"]]
         result = subprocess.run([sys.executable, *args], cwd=self.root.parent, env=dict(self.env, **environment),
-                                capture_output=True, encoding="utf-8", timeout=20,
+                                capture_output=True, encoding="utf-8", errors="replace", timeout=20,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result.stdout
@@ -124,3 +124,7 @@ class CliTests(unittest.TestCase):
         self.invoke(22)
         self.iso.write_bytes(b"not a disc")
         self.assertTrue(self.invoke(20).startswith("wrong-input game "))
+
+
+if __name__ == "__main__":
+    unittest.main()

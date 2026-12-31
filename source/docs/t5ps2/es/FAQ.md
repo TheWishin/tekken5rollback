@@ -4,11 +4,11 @@
 
 Usa Windows x64, una carpeta donde puedas guardar archivos y una ISO de tu propio disco original de **Tekken 5 USA (SLUS-21059 v1.00)**. Extrae el ZIP para jugadores con todas sus herramientas. El paquete de código fuente es para desarrolladores.
 
-**Mínimo:** un procesador de 2 núcleos y 4 hilos, y gráficos con Vulkan 1.2 o Direct3D 12 (nivel de características 12_0). El juego también arranca con una tarjeta que solo tenga Direct3D 11 (nivel 11_0). Usa la resolución interna nativa.
+**Mínimo:** un procesador de 2 núcleos y 4 hilos, y gráficos con Vulkan 1.2 o Direct3D 12 (nivel de características 12_0). El juego también arranca con una tarjeta que solo tenga Direct3D 11 (nivel 11_0). Deja **Resolución interna** en **Auto**: encuentra el tamaño que tu tarjeta puede dibujar.
 
 **Recomendado:** 4 núcleos y 8 hilos, y una tarjeta gráfica dedicada para 1080p o más.
 
-Estos valores se midieron en equipos simulados: partes de un Ryzen 9 7950X, no PC antiguos reales. Con 4 hilos, los combates sin conexión a resolución nativa fueron a 60 imágenes por segundo; con 2 hilos, a 60. La pequeña unidad gráfica de ese procesador también llegó a 60 a resolución nativa con 8 hilos, pero solo a 20 en 1080p. Los procesadores antiguos son más lentos por núcleo: [prueba primero sin conexión](QUICKSTART.md).
+Estos valores se midieron en equipos simulados: partes de un Ryzen 9 7950X, no PC antiguos reales. Con 4 hilos, los combates sin conexión a resolución nativa fueron a 60 imágenes por segundo; con 2 hilos, a 60. La pequeña unidad gráfica de ese procesador también llegó a 60 a resolución nativa con 8 hilos, pero solo a 20 en 1080p. Por eso **Auto** elige allí una imagen más pequeña. Los procesadores antiguos son más lentos por núcleo: [prueba primero sin conexión](QUICKSTART.md).
 
 ### ¿Cómo verifico mi ISO?
 

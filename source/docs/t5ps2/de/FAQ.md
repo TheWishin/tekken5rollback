@@ -4,11 +4,11 @@
 
 Windows x64, einen Ordner mit Schreibzugriff und ein ISO-Abbild deiner eigenen Originaldisc von **Tekken 5 USA (SLUS-21059 v1.00)**. Entpacke das Spielerpaket mit allen Werkzeugen. Das Quellcodearchiv ist für die Entwicklung gedacht.
 
-**Mindestens:** ein Prozessor mit 2 Kernen und 4 Threads und eine Grafik mit Vulkan 1.2 oder Direct3D 12 (Funktionsebene 12_0). Auch mit einer Karte, die nur Direct3D 11 (Funktionsebene 11_0) kann, startet das Spiel. Nimm die interne Auflösung „Nativ“.
+**Mindestens:** ein Prozessor mit 2 Kernen und 4 Threads und eine Grafik mit Vulkan 1.2 oder Direct3D 12 (Funktionsebene 12_0). Auch mit einer Karte, die nur Direct3D 11 (Funktionsebene 11_0) kann, startet das Spiel. Lass **Interne Auflösung** auf **Automatisch**: Das findet die Größe, die deine Karte schafft.
 
 **Empfohlen:** 4 Kerne und 8 Threads, für 1080p oder mehr eine eigene Grafikkarte.
 
-Diese Werte sind an Stellvertretern gemessen: an Teilen eines Ryzen 9 7950X, nicht an echten alten PCs. Mit 4 Threads liefen Offline-Kämpfe in nativer Auflösung mit 60 Bildern pro Sekunde, mit 2 Threads mit 60. Die kleine Grafikeinheit in diesem Prozessor schaffte nativ mit 8 Threads ebenfalls 60, in 1080p aber nur 20. Ältere Prozessoren sind pro Kern langsamer. Teste deshalb zuerst [offline](QUICKSTART.md).
+Diese Werte sind an Stellvertretern gemessen: an Teilen eines Ryzen 9 7950X, nicht an echten alten PCs. Mit 4 Threads liefen Offline-Kämpfe in nativer Auflösung mit 60 Bildern pro Sekunde, mit 2 Threads mit 60. Die kleine Grafikeinheit in diesem Prozessor schaffte nativ mit 8 Threads ebenfalls 60, in 1080p aber nur 20. **Automatisch** nimmt dort deshalb ein kleineres Bild. Ältere Prozessoren sind pro Kern langsamer. Teste deshalb zuerst [offline](QUICKSTART.md).
 
 ## Passt meine ISO?
 

@@ -121,25 +121,48 @@ void region(Cpu &c, std::uint32_t entry) {
     finish(c, ra);
 }
 
+std::uint32_t turned(std::uint32_t x, std::uint32_t a, std::uint32_t b, std::uint32_t n);
+
 // As many rounds as fit before the loop looks for an interrupt again; the last one is left to the game's own code.
 void spin(Cpu &c) {
     const Spin &s = g_game->spin;
     const std::uint32_t word = physical(c.r[28].w[0] + s.word), flag = physical(c.r[28].w[0] + s.flag);
     if (c.budget < 2 * s.cycles || load<std::uint32_t>(g_ram + flag) != 1) return;
     const std::uint32_t rounds = static_cast<std::uint32_t>(c.budget / s.cycles - 1);
-    std::uint32_t x = load<std::uint32_t>(g_ram + word), a = 5, b = 1;
-    for (std::uint32_t n = rounds; n; n >>= 1) {
-        if (n & 1) x = a * x + b;
-        b = a * b + b;
-        a *= a;
-    }
+    const std::uint32_t x = turned(load<std::uint32_t>(g_ram + word), 5, 1, rounds);
     std::memcpy(g_ram + word, &x, 4);
     c.budget -= static_cast<std::int32_t>(rounds) * s.cycles;
     g_rounds += rounds;
 }
 
+// x = a x + b, n times.
+std::uint32_t turned(std::uint32_t x, std::uint32_t a, std::uint32_t b, std::uint32_t n) {
+    for (; n; n >>= 1) {
+        if (n & 1) x = a * x + b;
+        b = a * b + b;
+        a *= a;
+    }
+    return x;
+}
+
+// Tekken 3 of the Arcade History (T3.BIN 0019D330) waits for the next picture turning two random numbers: its own r = 5r + 1 and
+// x = 69069 (x + 1), while the word at gp - 6D8C hex is zero. 18 cycles a round; the last rounds are left to the game's own code.
+constexpr std::uint32_t kTekken3Wait = 0x0019D330u;
+void tekken3_wait(Cpu &c) {
+    constexpr std::int32_t kRound = 18;
+    const auto reg = [&c](int n) { return c.r[n].w[0]; };
+    const std::uint32_t flag = physical(reg(28) - 0x6D8Cu), r = physical(reg(28) - 0x6DF0u), x = physical(reg(17) + 0x7838u);
+    if (reg(16) != 69069u || c.budget < 2 * kRound || flag >= kRamSize || r >= kRamSize || x >= kRamSize || load<std::uint32_t>(g_ram + flag)) return;
+    const std::uint32_t rounds = static_cast<std::uint32_t>(c.budget / kRound - 1);
+    const std::uint32_t r1 = turned(load<std::uint32_t>(g_ram + r), 5, 1, rounds), x1 = turned(load<std::uint32_t>(g_ram + x), 69069u, 69069u, rounds);
+    std::memcpy(g_ram + r, &r1, 4);
+    std::memcpy(g_ram + x, &x1, 4);
+    c.budget -= static_cast<std::int32_t>(rounds) * kRound;
+}
+
 // The hook leaves c.pc at 0 when the game's code goes on as it is.
 bool hook(Cpu &c, std::uint32_t pc) {
+    if (pc == kTekken3Wait) tekken3_wait(c);  // a mark in the translation of T3.BIN alone
     if (!g_game) return true;
     if (pc == g_game->spin.at) spin(c);
     else if (g_enabled && !g_inside) region(c, pc);

@@ -221,6 +221,12 @@ void spin_wait_timer(Cpu &c, std::uint32_t address, std::uint64_t below, std::in
     c.budget -= static_cast<std::int32_t>(k * cost);
 }
 
+void spin_poll(Cpu &c, std::int32_t cost, std::uint32_t a, std::uint32_t b) {
+    const auto steady = [](std::uint32_t x) { return x < kRamSize || (x & ~(kScratchpadSize - 1u)) == 0x70000000u || x == kIntcStat || x == kIntcMask; };
+    if (cost <= 0 || c.budget < cost || !steady(a) || !steady(b)) return;
+    c.budget -= c.budget / cost * cost;
+}
+
 std::uint32_t read32(std::uint32_t a) {
     if (a == kIntcStat) return g_intc_stat | (kernel::interruptible() ? g_intc_latched : 0u);
     if (a == kIntcMask) return g_intc_mask;

@@ -70,7 +70,7 @@ import ssl
 import threading
 import time
 
-from . import proto
+from . import fighters, proto
 from .compatibility import CAP as COMPAT_CAP, wire_compatible
 from .handover import MatchTicket, match_casual, match_unlocks
 from .i18n import t
@@ -397,6 +397,7 @@ class LobbyClient(TourCalls, SpectateClientMixin):
                                                 "client": CLIENT_NAME, "build": self.build.as_wire(),
                                                 "caps": ["delta", "notices"] + (["blind_ready"] if self.blind_ready else [])
                                                 + (["old_stages"] if self.old_stages else [])
+                                                + (["arcade_games"] if fighters.table().arcade_games() else [])
                                                 + (["ingame_pick"] if self.ingame_pick else [])
                                                 + (["sets"] if self.sets else [])
                                                 + (["nat2"] if self.nat2 else [])

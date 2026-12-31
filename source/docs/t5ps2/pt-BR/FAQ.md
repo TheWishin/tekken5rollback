@@ -4,11 +4,11 @@
 
 Use Windows x64, uma pasta onde possa gravar arquivos e uma ISO do seu disco original de PlayStation 2 de **Tekken 5 USA (SLUS-21059 v1.00)**.
 Extraia o pacote para jogadores com todas as ferramentas. O arquivo de código-fonte é para desenvolvedores.
-**Mínimo:** um processador de 2 núcleos e 4 threads, e vídeo com Vulkan 1.2 ou Direct3D 12 (nível de recurso 12_0). O jogo também abre com uma placa que só tenha Direct3D 11 (nível 11_0). Use a resolução interna nativa.
+**Mínimo:** um processador de 2 núcleos e 4 threads, e vídeo com Vulkan 1.2 ou Direct3D 12 (nível de recurso 12_0). O jogo também abre com uma placa que só tenha Direct3D 11 (nível 11_0). Deixe **Resolução interna** em **Auto**: ele encontra o tamanho que a sua placa consegue desenhar.
 
 **Recomendado:** 4 núcleos e 8 threads, e uma placa de vídeo dedicada para 1080p ou mais.
 
-Esses valores foram medidos em configurações simuladas: partes de um Ryzen 9 7950X, não PCs antigos de verdade. Com 4 threads, as lutas offline em resolução nativa rodaram a 60 quadros por segundo; com 2 threads, a 60. O pequeno vídeo integrado desse processador também chegou a 60 em resolução nativa com 8 threads, mas só a 20 em 1080p. Processadores antigos são mais lentos por núcleo: [teste offline primeiro](QUICKSTART.md).
+Esses valores foram medidos em configurações simuladas: partes de um Ryzen 9 7950X, não PCs antigos de verdade. Com 4 threads, as lutas offline em resolução nativa rodaram a 60 quadros por segundo; com 2 threads, a 60. O pequeno vídeo integrado desse processador também chegou a 60 em resolução nativa com 8 threads, mas só a 20 em 1080p. Por isso o **Auto** escolhe ali uma imagem menor. Processadores antigos são mais lentos por núcleo: [teste offline primeiro](QUICKSTART.md).
 
 ## Como confiro a ISO?
 

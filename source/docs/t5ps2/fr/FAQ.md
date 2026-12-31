@@ -8,14 +8,14 @@ L’archive des sources sert au développement.
 
 **Minimum :** un processeur à 2 cœurs et 4 threads, et une carte graphique avec Vulkan 1.2 ou Direct3D 12
 (niveau de fonctionnalité 12_0). Le jeu démarre aussi avec une carte limitée à Direct3D 11 (niveau 11_0).
-Choisis la résolution interne native.
+Laisse **Résolution interne** sur **Auto** : le jeu trouve la taille que ta carte peut dessiner.
 
 **Recommandé :** 4 cœurs et 8 threads, et une carte graphique dédiée pour le 1080p ou plus.
 
 Ces valeurs ont été mesurées sur des configurations simulées : des parties d’un Ryzen 9 7950X, pas de vrais
 vieux PC. Avec 4 threads, les combats hors ligne en résolution native tournaient à 60 images par seconde ; avec
 2 threads, à 60. La petite puce graphique de ce processeur tenait aussi 60 en natif avec 8 threads,
-mais seulement 20 en 1080p. Les anciens processeurs sont plus lents par cœur :
+mais seulement 20 en 1080p. **Auto** y prend donc une image plus petite. Les anciens processeurs sont plus lents par cœur :
 [fais d’abord un essai hors ligne](QUICKSTART.md).
 
 ## Comment vérifier mon ISO ?

@@ -123,7 +123,7 @@ RollbackDriver::Checked RollbackDriver::check(std::uint32_t f, bool finished) {
         const auto k = confirmed_;
         PadInput actual;
         if (!peer_->remote(k, &actual)) return fail("remote history expired"), Checked::failed;
-        actual.buttons &= ~0x9u;
+        actual.buttons &= hooks_.keys;
         if (slot(k).match.live && !(slot(k).remote == actual)) {
             if (!slot(k).kept || !rb::rewind(first_ + k)) return fail("rollback history expired"), Checked::failed;
             ++rollbacks_;
@@ -174,7 +174,7 @@ RollbackDriver::Checked RollbackDriver::read_pad(std::uint32_t f) {
     peer_->set_lead(lead);
     peer_->set_period(period_ms_);
     auto input = hooks_.sample(f);
-    input.buttons &= ~0x9u;
+    input.buttons &= hooks_.keys;
     peer_->set_local(f + delay_, input);
     // Lost time is not made up for by a rush: the peer is asked to wait instead.
     if (now - due_ > 50ms) due_ = now;
@@ -274,13 +274,14 @@ RollbackDriver::Result RollbackDriver::apply(std::uint32_t f) {
         const auto me = peer_->slot();
         if (!peer_->local(f, &pair[me])) return fail("local history expired");
         peer_->remote_or_predict(f, &pair[1 - me], &known);
+        for (PadInput &p : pair) p.buttons &= hooks_.keys;
+        s.remote = pair[1 - me];
+        if (hooks_.rule) hooks_.rule(pair);
         for (int i = 0; i < 2; ++i) {
-            pair[i].buttons &= ~0x9u;  // no online pause or select
             s.active[i] = !(pair[i] == PadInput{});
             pads.buttons[i] = pair[i].buttons;
             std::copy_n(pair[i].axes, 4, pads.axes[i]);
         }
-        s.remote = pair[1 - me];
     }
     rb::set_pads(pads);
     rb::show(first_ + f);  // guessed or not: drawn at once

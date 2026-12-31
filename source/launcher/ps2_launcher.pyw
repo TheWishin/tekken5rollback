@@ -675,7 +675,7 @@ class App(tk.Tk):
         files.grid(row=0, column=0, sticky="we", padx=8, pady=(8, 4))
         files.columnconfigure(1, weight=1)
         self.var_iso = tk.StringVar(value=self.settings.get("iso", ""))
-        ttk.Label(files, text=t("Disc image")).grid(row=0, column=0, sticky="w", padx=(0, 8))
+        ttk.Label(files, text=t("Disc image") + " (ISO, BIN/CUE)").grid(row=0, column=0, sticky="w", padx=(0, 8))
         self.ent_iso = ttk.Entry(files, textvariable=self.var_iso)
         self.ent_iso.grid(row=0, column=1, sticky="we")
         ttk.Button(files, text=t("Browse…"), command=self.on_browse).grid(row=0, column=2, padx=(8, 0))
@@ -785,7 +785,7 @@ class App(tk.Tk):
             return
         patterns = " ".join("*." + e for e in P.extensions + ["cue", "bin"])
         p = filedialog.askopenfilename(title=t("Choose your {disc} disc image", disc=P.disc_title),
-                                       filetypes=[(t("Disc image"), patterns), (t("All files"), "*.*")])
+                                       filetypes=[(t("Disc image") + " (ISO, BIN/CUE)", patterns), (t("All files"), "*.*")])
         if p:
             self.var_iso.set(os.path.normpath(p))
             self.on_verify()            # saves the path only when it is the supported disc

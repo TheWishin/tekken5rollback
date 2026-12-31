@@ -254,7 +254,10 @@ void boundary() {
         if (g_mode == Mode::replay) {
             against_reference(x, hash);
             const u64 d = 1 + g_rollbacks % g_depth;
-            if (x >= g_first + d) go_back(x - d, x);
+            if (x >= g_first + d) {
+                go_back(x - d, x);
+                if (g_seed) rb::set_pads(g_truth[(x - d) % kKept]);
+            }
         } else if (g_mode == Mode::net) {
             if (x >= g_first + g_depth) {
                 if (!same(g_used[known % kKept], g_truth[known % kKept])) {

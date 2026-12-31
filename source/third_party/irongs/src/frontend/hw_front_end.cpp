@@ -1295,12 +1295,18 @@ bool FrontEnd::LayerAllows(const Candidate& candidate) const {
     // Neither layer may draw into what the other one reads. The rows the sprite reads, as the GS samples them.
     const ContextRegs& ctx = aside_.state.ctx;
     const Vertex &a = candidate.vertices[0], &b = candidate.vertices[1];
-    if (b.y4 <= a.y4 || b.v < a.v || clampreg::Wmt(ctx.clamp) > 1u) {
+    if (b.y4 <= a.y4 || b.v < a.v) {
         return false;
     }
     const int64_t lastRow = ((static_cast<int64_t>(b.y4) + 15) >> 4) - 1;
     const int64_t lastV = a.v + (lastRow * 16 - a.y4) * static_cast<int64_t>(b.v - a.v) / (b.y4 - a.y4);
-    const uint32_t rows = static_cast<uint32_t>(std::max<int64_t>((lastV + 8) >> 4, 0)) + 1u;  // the lower one of a bilinear pair
+    uint32_t rows = static_cast<uint32_t>(std::max<int64_t>((lastV + 8) >> 4, 0)) + 1u;  // the lower one of a bilinear pair
+    const uint32_t minv = static_cast<uint32_t>(BitRange(ctx.clamp, 24, 33)), maxv = static_cast<uint32_t>(BitRange(ctx.clamp, 34, 43));
+    if (clampreg::Wmt(ctx.clamp) == 2u) {  // a region: from its first row to its last one
+        rows = std::max(std::min(rows, maxv + 1u), minv + 1u);
+    } else if (clampreg::Wmt(ctx.clamp) == 3u) {  // the rows a mask leaves, moved by an offset
+        rows = (minv | maxv) + 1u;
+    }
     const uint32_t texture = tex0::Tbp0(ctx.tex0), target = frame::Fbp(ctx.frame) * kBlocksPerPage;
     if (rows > (1u << tex0::Th(ctx.tex0)) ||
         (texture < target ? texture + FootprintBlocks(tex0::Tbw(ctx.tex0), rows) > target

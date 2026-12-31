@@ -481,8 +481,11 @@ int main(int argc, char **argv) {
             options.output = out;
             if (!probes_path.empty())
                 for (std::uint32_t a : read_entries(probes_path).main) options.probes.insert(a);
-            if (!hooks_path.empty())
-                for (std::uint32_t a : read_entries(hooks_path).main) options.hooks.insert(a);
+            if (!hooks_path.empty()) {
+                const Entries hooks = read_entries(hooks_path);
+                options.hooks.insert(hooks.main.begin(), hooks.main.end());
+                for (const auto &[program, at] : hooks.modules) options.marks[program].insert(at.begin(), at.end());
+            }
             generate(translations, options);
         }
     } catch (const std::exception &error) {

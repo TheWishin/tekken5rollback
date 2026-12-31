@@ -736,6 +736,16 @@
    "kind": "words",
    "hex": "7420697320616c7265616479206f7065",
    "what": "Common words of our own text (docs/t5ps2/CHANGELOG.md); the disc's program has the same words in a message."
-  }
+  },
+ {
+  "kind": "words",
+  "hex": "20706572736f6e616a65207061726120",
+  "what": "Common words of our own translation (lobby/ps2lobby/i18n_es.py); Tekken Tag Tournament's program has the same words in a message."
+ },
+ {
+  "kind": "words",
+  "hex": "20706572736f6e6e61676520706f757220",
+  "what": "Common words of our own translation (lobby/ps2lobby/i18n_fr.py); Tekken Tag Tournament's program has the same words in a message."
+ }
  ]
 }

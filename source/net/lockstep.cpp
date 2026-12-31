@@ -713,6 +713,8 @@ void rollback_boundary() {
         hooks.settings = match_settings();
         hooks.result_settings = result_settings;
         hooks.hash_every = g.hash_every;
+        hooks.keys = g.direct.keys();
+        hooks.rule = [](PadInput pads[2]) { S().direct.rule(pads); };
         hooks.match = [](std::uint32_t frame) {
             State &g = S();
             RollbackDriver::Frame m;
@@ -855,7 +857,7 @@ void vblank() {
             const auto target = f + g.delay;
             log_pad(target);
             auto input = g.read_pad ? g.read_pad() : from_script(g.script[g.slot], target);
-            input.buttons &= 0xfff6u;  // no Start/Select during an online fight
+            input.buttons &= g.direct.keys();  // no Start/Select during an online fight
             g.t->set_local(target, input);
             if (g.t->wait_remote(f, UINT32_MAX) <= f) return peer_failed("waiting for input");
             if (check_desync()) return;
@@ -866,8 +868,8 @@ void vblank() {
             g.lead_min = std::min(g.lead_min, lead);
             g.lead_max = std::max(g.lead_max, lead);
         }
+        if (!g.offline) g.direct.rule(pads);
         for (int side = 0; side < 2; ++side) {
-            if (!g.offline) pads[side].buttons &= 0xfff6u;
             if (!(pads[side] == PadInput{})) ++g.pad_frames[side];
         }
         if (scripted && (f == g.end || f == g.round_end)) complete(f);

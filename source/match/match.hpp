@@ -28,6 +28,9 @@ struct Memory {
     void write32(uint32_t addr, uint32_t value);
 };
 
+// The old games of Tekken 5's Arcade History stand in a fight line as the stages 101 (Tekken), 102 (Tekken 2) and 103 (Tekken 3).
+constexpr bool old(int stage) { return stage > 100; }
+
 class Driver {
 public:
     void start(const FightLine &line);
@@ -35,10 +38,12 @@ public:
     Phase phase() const { return phase_; }
     int wins(int side) const { return side == 0 || side == 1 ? wins_[side] : 0; }
     int winner() const { return winner_; }
-    void next(const FightLine &line);
+    bool next(const FightLine &line);  // the next fight in the same game; false: not from where the game stands now
     void state(ps2::state::Stream &stream);
 
 private:
+    void arcade(uint32_t frame, const Memory &memory, PadState out[2], bool &live);
+
     FightLine line_{};
     Phase phase_ = Phase::Idle;
     uint8_t wins_[2]{}, winner_ = 0;

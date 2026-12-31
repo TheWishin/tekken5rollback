@@ -63,6 +63,32 @@ The u32 pointers at 3A88D0 and 3A88D4 in the frame 1680 dump point to
 fields at +3E, +40 and +42 hex. At frame 1801 in `swap`, the game also
 filled u16 pairs at 1706A4, 1706A8 and 1706B4 with those values.
 
+### Hidden choices of the select screen
+
+A fighter's costumes are a list of models at 3ABF88 + 8 * select ID: u32
+address, u16 count, u16 how many can be chosen. The confirm button picks the
+entry: Cross 0, Square 1, Triangle 2, Circle 3, modulo that number. Christie
+(select ID 8) has models 21 to 24. 23 and 24 are Eddy, so Circle and Triangle
+give Eddy. Jinpachi (models 75 to 78, select ID 30) has no cell and no player
+costume. `player/unlock.cpp` lends him Circle (77, the man) and Triangle (75,
+the demon) of Heihachi's cell while VS select (scene 7, mode 3) or Practice
+select (scene 6, mode 7) is open. Online he is fighter 32 of
+`match/match_t5ps2.cpp`; the models go into the choice records above.
+
+### The old games of the Arcade History
+
+Tekken 1, 2 and 3 are programs of their own at the same addresses as the main
+one. One instruction tells them apart: Tekken 1 has 8C620000 at 141770,
+Tekken 2 has 0C0487D8 at 120000, Tekken 3 has 0C0654BA at 19D330. Online they
+are "stages" 101, 102 and 103 of a fight line. The two games start counting
+60 frames after the program appears. FREE PLAY is on, and each player joins
+with START. Leaving is START held, then SELECT twice: once to the old title,
+once back to Tekken 5. Online the game sees SELECT only while both players
+hold START and SELECT, so nobody can end the game alone.
+
+Tekken 3 waits for the next picture in a loop at 19D330. `hooks.txt` lets the
+host skip the rest of that wait; the game state stays the same.
+
 ## Gameplay and results
 
 | P1 | P2 | Type | Meaning and evidence |

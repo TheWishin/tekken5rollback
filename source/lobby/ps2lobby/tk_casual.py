@@ -153,6 +153,12 @@ class CasualUI:
         self.tab._save_cfg()
         if self.ok():
             self.tab.call(self.client.set_casual_prefs, side, stage)
+        if self.arcade(stage):
+            self.tab.status(t("{stage}: both players have to choose it. In the game START joins; to leave, both hold "
+                              "START and press SELECT.", stage=self.tab.table.stage_name(stage)))
+
+    def arcade(self, stage):
+        return bool((self.tab.table.stage(stage) or {}).get("arcade"))
 
     def on_left(self):
         """Save screen side at once; the next casual match reads it, including an explicit reset to dealt."""
@@ -204,7 +210,9 @@ class CasualUI:
         wish = wish if isinstance(wish, dict) else {}
         side, stage = wish.get("side"), wish.get("stage") or fighters.RANDOM
         name = self.tab.table.stage_name(stage) if stage != fighters.RANDOM else None
-        if side in (0, 1) and name:
+        if self.arcade(stage):
+            text = t("wants to play {stage}: choose it too before you accept", stage=name)
+        elif side in (0, 1) and name:
             text = t("wants to be P{n} on {stage}", n=side + 1, stage=name)
         elif side in (0, 1):
             text = t("wants to be P{n}", n=side + 1)
@@ -224,6 +232,9 @@ class CasualUI:
         stage = (ev.get("fight") or {}).get("stage")
         if self.side in (0, 1) and self.side != slot and not ev.get("rematch_of"):    # (a rematch keeps or swaps)
             self.tab.status(t("You both wanted P{n}: a coin flip made you P{m}.", n=self.side + 1, m=slot + 1))
+        elif self.arcade(self.stage) and stage != self.stage:
+            self.tab.status(t("{stage} needs both players to choose it: this is a normal match.",
+                              stage=self.tab.table.stage_name(self.stage)))
         elif self.stage != fighters.RANDOM and stage and stage != self.stage:
             self.tab.status(t("Your opponent wanted another stage: a coin flip chose {stage}.",
                               stage=self.tab.table.stage_name(stage)))

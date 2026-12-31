@@ -1743,6 +1743,8 @@ MESSAGES = {
     "normal certificate).":
         "자체(자체 서명) 인증서를 쓰는 서버용: 서버 운영자에게 받은 SHA-256 지문.\n비워 두면 고정하지 않습니다 (일반 "
         "인증서를 쓰는 서버는 tls://host:port 사용).",
+    "{fighter} can only be used in casual matches. Choose another fighter for ranked.":
+        "{fighter} 캐릭터는 일반 매치에서만 사용할 수 있습니다. Ranked에서는 다른 캐릭터를 선택하세요.",
     "Searching for an opponent...": "상대를 찾는 중...",
     "Searching for an opponent (ranked: similar rank and a good connection, strict: "
     "within 150 rating points -- this can take a while)...":
@@ -2497,6 +2499,9 @@ MESSAGES = {
     "P2 (right)": "P2 (오른쪽)",
     "Challenges, invites, rooms:": "도전, 초대, 방:",
     "Random stage": "랜덤 스테이지",
+    "{stage}: both players have to choose it. In the game START joins; to leave, both hold START and press SELECT.": "{stage}: 두 플레이어가 모두 선택해야 합니다. 게임에서는 START로 참가하고, 나가려면 둘 다 START를 누른 채 SELECT를 누릅니다.",
+    "{stage} needs both players to choose it: this is a normal match.": "{stage}은(는) 두 플레이어가 모두 선택해야 합니다. 이번에는 일반 대전입니다.",
+    "wants to play {stage}: choose it too before you accept": "{stage}을(를) 하고 싶어 합니다. 수락하기 전에 같은 것을 선택하세요",
     "wants to be P{n} on {stage}": "P{n}, {stage} 희망",
     "wants to be P{n}": "P{n} 희망",
     "wants to play on {stage}": "{stage} 희망",

@@ -166,7 +166,9 @@ int prepare(Video &video, Settings settings, const std::string &game) {
     _putenv_s("COREGS_HW_SHADER_PREPARE", "1");  // the states are compiled below, not by the renderer's own worker
     Turn turn;
     turn.take(DWORD(limit) * 1000);
-    if (!video.start_renderer(settings)) return kNoGraphics;
+    Settings any_size = settings;  // the big programs draw every size: "Auto" tries out the card when they are there
+    if (any_size.resolution == "auto") any_size.resolution = "native";
+    if (!video.start_renderer(any_size)) return kNoGraphics;
     if (seconds_since(from) > 3) keep_programs(video);
     std::printf("[prepare] 60\n[prepare] drawing programs after %.1f s\n", seconds_since(from));
     programs = false;

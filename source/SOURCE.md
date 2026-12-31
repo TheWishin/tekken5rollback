@@ -1,7 +1,7 @@
-# Corresponding source of Tekken 5 Rollback and Tekken Tag Rollback 0.1.0-beta.3
+# Corresponding source of Tekken 5 Rollback and Tekken Tag Rollback 0.1.0-beta.4
 
 This archive holds the complete corresponding source of the programs in the two player downloads
-of version 0.1.0-beta.3 (Windows x64): the game program `ps2play.exe`, the translators `eerecomp.exe`
+of version 0.1.0-beta.4 (Windows x64): the game program `ps2play.exe`, the translators `eerecomp.exe`
 and `vurecomp.exe`, the disc reader `t5disc.exe`, the build tools, and also the launcher, its start
 program and the lobby client.
 
@@ -9,7 +9,7 @@ program and the lobby client.
   `tools/player/licenses/PROJECT.txt`); parts under Apache-2.0 (`LICENSE-Apache-2.0.txt`, `NOTICE`); MIT for `launcher/` and `lobby/ps2lobby/`; the upstream
   licences in `UPSTREAM.md`, `release/THIRD_PARTY_NOTICES.md`, `release/legal/` and inside
   `third_party/`.
-- Built from commit `296ff8a32085ccbcfb433b2b225c0e0fb45ef141` of the project's tree.
+- Built from commit `58d8e7bca245fe9458ca488881be53136d62a559` of the project's tree.
 - `third_party/` holds the sources of what the game program is linked with: SDL3, SPIRV-Cross,
   Vulkan-Headers and glslang as they were built, and IronGS Core (the renderer, Apache-2.0) as its
   author published it with Tekken 4 Native Recomp 0.3.0, with our changes from

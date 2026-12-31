@@ -169,7 +169,7 @@ class CharSelect:
     def choices(self):
         """[(key, name)]: Random first, then every fighter a player can pick, by the name shown (A to Z)."""
         picks = []
-        for fighter in self.tab.table.selectable():
+        for fighter in self.tab.table.selectable(casual=True):
             key = fighter["key"]
             picks.append((key, fighter["name"]))
             for n, name in _variants(fighter).items():
@@ -286,7 +286,7 @@ class CharSelect:
         ttk.Label(head, text=hint, style="Card.Faint.TLabel").grid(row=0, column=1, sticky="w", padx=(px(12), 0))
         old = None
         if not table.legacy:
-            options = sorted({n for f in table.selectable() for n in table.costume_choices(f["key"])
+            options = sorted({n for f in table.selectable(casual=True) for n in table.costume_choices(f["key"])
                               if n not in _variants(f)})
             if len(options) > 1:
                 stored = self.tab.cfg.get("costumes")

@@ -1760,6 +1760,8 @@ MESSAGES = {
     "normal certificate).":
         "独自（自己署名）証明書のサーバー用：運営者から受け取った SHA-256 フィンガープリント。\n空欄 = 固定しない（通"
         "常の証明書のサーバーには tls://host:port を使用）。",
+    "{fighter} can only be used in casual matches. Choose another fighter for ranked.":
+        "{fighter}はカジュアル対戦でのみ使えます。Ranked では別のキャラクターを選んでください。",
     "Searching for an opponent...": "対戦相手を検索中...",
     "Searching for an opponent (ranked: similar rank and a good connection, strict: "
     "within 150 rating points -- this can take a while)...":
@@ -2524,6 +2526,9 @@ MESSAGES = {
     "P2 (right)": "P2（右）",
     "Challenges, invites, rooms:": "対戦申し込み・招待・ルーム：",
     "Random stage": "ランダムステージ",
+    "{stage}: both players have to choose it. In the game START joins; to leave, both hold START and press SELECT.": "{stage}：2人とも選ぶ必要があります。ゲーム内ではSTARTで参加し、終了するには2人ともSTARTを押しながらSELECTを押します。",
+    "{stage} needs both players to choose it: this is a normal match.": "{stage}は2人とも選んだときだけ始まります。これは通常の対戦です。",
+    "wants to play {stage}: choose it too before you accept": "{stage}で遊びたがっています。承諾する前に同じものを選んでください",
     "wants to be P{n} on {stage}": "P{n}・{stage} を希望",
     "wants to be P{n}": "P{n} を希望",
     "wants to play on {stage}": "{stage} を希望",

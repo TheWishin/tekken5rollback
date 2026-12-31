@@ -84,4 +84,50 @@ int main() {
     driver.frame(4700, m, pad, live);
     assert(driver.phase() == Phase::MatchOver && driver.winner() == 0);
     assert(driver.wins(0) == 2 && driver.wins(1) == 2 && proven(driver) && !proven(driver, false));
+    // An old game of the Arcade History: the way there, both players in it until it is gone, and the next one from there.
+    {
+        std::vector<uint8_t> memory(0x500000);
+        Memory o{memory.data()};
+        uint32_t f = 0;
+        uint16_t seen = 0;
+        int rights = 0;
+        bool in = false;
+        const auto run = [&](uint32_t frames) {
+            seen = 0;
+            rights = 0;
+            uint16_t before = 0;
+            for (uint32_t end = f + frames; f < end; ++f) {
+                PadState p[2]{};
+                in = false;
+                driver.frame(f, o, p, in);
+                assert(!p[1].buttons);
+                rights += p[0].buttons == 1 << 5 && before != p[0].buttons;
+                seen |= before = p[0].buttons;
+            }
+        };
+        assert(parse("0,1,102,2,60", line));
+        driver.start(line);
+        run(1650);
+        assert(!in && rights == 1 && (seen & 1 << 4) && !(seen & 1 << 6) && driver.phase() == Phase::Boot);
+        o.write32(0x120000, 0x0c0487d8);        // Tekken 2 is there
+        run(30);
+        assert(!in && driver.phase() == Phase::Loading);
+        run(100);
+        assert(in && !seen && driver.phase() == Phase::Fight && !proven(driver));
+        o.write32(0x120000, 0);
+        run(1);
+        assert(!in && proven(driver) && !proven(driver, false) && !driver.winner());
+        run(1);
+        assert(driver.phase() == Phase::Idle);
+        FightLine fight;
+        assert(parse("0,1,6,2,40,0,1", fight) && !driver.next(fight) && driver.phase() == Phase::Idle);
+        assert(parse("0,1,103,2,60", line) && driver.next(line));
+        run(740);
+        assert(!in && rights == 1 && !(seen & 1 << 3) && !(seen & 1 << 4));
+        o.write32(0x19d330, 0x0c0654ba);        // Tekken 3
+        run(100);
+        assert(in && driver.phase() == Phase::Fight);
+        driver.start(fight);
+        assert(!driver.next(line));             // no way from a fight's select screen to an old game
+    }
 }

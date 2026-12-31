@@ -1,0 +1,2 @@
+# Where the runtime may take over the game's waiting (eerecomp --hooks): facts in engine/runtime/src/skips.cpp.
+T3.BIN:19d330  # Tekken 3 of the Arcade History: the wait for the next picture
